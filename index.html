@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>펜션 안내 영상 만들기 · 사장님 설문지</title>
+<style>
+  :root { --bg:#EDF1EE; --ink:#222; --sub:#5f5f5f; --acc:#2F6B4F; --accSoft:#E6F0EA; --line:#D9E0DB; --req:#C0392B; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background:var(--bg); color:var(--ink); font-size:17px; line-height:1.5; }
+  .wrap { max-width:720px; margin:0 auto; padding:0 14px 40px; }
+
+  header { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--line); }
+  header .in { max-width:720px; margin:0 auto; padding:12px 16px 10px; }
+  header b { font-size:18px; }
+  .prog { margin-top:6px; display:flex; align-items:center; gap:10px; font-size:14px; color:var(--sub); }
+  .bar { flex:1; height:8px; background:#EAE7E1; border-radius:8px; overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; background:var(--acc); transition:width .3s; }
+
+  .intro { padding:20px 4px 6px; color:var(--sub); font-size:16px; }
+  .intro strong { color:var(--ink); }
+  .req { color:var(--req); font-weight:700; }
+
+  section { background:#fff; border:1px solid var(--line); border-radius:14px; margin-top:16px; overflow:hidden; }
+  section h2 { font-size:17px; padding:12px 16px; background:var(--accSoft); color:var(--acc); }
+  .f { display:grid; grid-template-columns:1fr; gap:6px; padding:14px 16px; border-top:1px solid #F0EDE8; }
+  .f:first-of-type { border-top:0; }
+  .f.hide { display:none; }
+  .f.miss { background:#FDF1EF; }
+  .f > label, .f > .lb { font-weight:700; font-size:16px; }
+  .f .help { display:block; font-weight:400; font-size:14px; color:var(--sub); }
+  @media (min-width:600px) {
+    .f { grid-template-columns:150px 1fr; gap:14px; align-items:start; }
+    .f > label, .f > .lb { padding-top:10px; }
+  }
+
+  input[type=text], input[type=tel], textarea { width:100%; border:1.5px solid var(--line); border-radius:10px; padding:11px 12px; font-size:17px; font-family:inherit; resize:vertical; background:#fff; }
+  input:focus, textarea:focus { outline:none; border-color:var(--acc); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:1.5px solid var(--line); background:#fff; border-radius:24px; padding:9px 16px; font-size:16px; color:var(--ink); cursor:pointer; }
+  .chip.on { border-color:var(--acc); background:var(--accSoft); color:var(--acc); font-weight:700; }
+  .other { margin-top:8px; display:none; }
+  .other.show { display:block; }
+
+  .file { display:block; border:2px dashed var(--line); border-radius:12px; padding:16px; text-align:center; color:var(--sub); cursor:pointer; }
+  .file input { display:none; }
+  .thumbs { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .thumbs img { width:64px; height:64px; object-fit:cover; border-radius:8px; }
+
+  .look { display:flex; gap:14px; flex-wrap:wrap; }
+  .mini { width:130px; flex:none; border-radius:12px; overflow:hidden; border:1px solid var(--line); font-size:12px; }
+  .mini .h { padding:16px 8px 12px; text-align:center; }
+  .mini .h b { display:block; font-size:14px; }
+  .mini .t { display:flex; justify-content:space-around; padding:8px 4px; }
+  .mini .t span { text-align:center; line-height:1.3; }
+  .mini .t b { display:block; font-size:14px; }
+  .lk { flex:1; min-width:180px; display:flex; flex-direction:column; gap:10px; }
+  .lk .chip { padding:7px 13px; font-size:15px; }
+  .sw { display:flex; gap:10px; }
+  .sw button { width:36px; height:36px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1.5px var(--line); cursor:pointer; }
+  .sw button.on { box-shadow:0 0 0 3px var(--acc); }
+  .cname { font-size:15px; color:var(--sub); }
+
+  .agree { display:flex; gap:10px; align-items:flex-start; font-weight:400; }
+  .agree input { width:24px; height:24px; margin-top:2px; accent-color:var(--acc); flex:none; }
+
+  .send { display:block; width:100%; margin-top:20px; border:0; background:var(--acc); color:#fff; border-radius:14px; padding:16px; font-size:18px; font-weight:700; cursor:pointer; }
+  .note { text-align:center; color:var(--sub); font-size:14px; margin-top:10px; }
+  .done { display:none; background:#fff; border:1px solid var(--line); border-radius:14px; padding:28px 20px; margin-top:20px; text-align:center; }
+  .done.show { display:block; }
+  .done h2 { font-size:20px; margin-bottom:6px; }
+  .done p { color:var(--sub); font-size:15px; }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <b>🏡 펜션 안내 영상 만들기 · 사장님 설문지</b>
+  <div class="prog"><div class="bar"><i id="bar"></i></div><span id="cnt">0 / 0 채움</span></div>
+</div></header>
+
+<div class="wrap">
+  <p class="intro">사장님, 아래 칸을 채워 주시면 <strong>손님께 보낼 펜션 안내 영상과 안내 페이지</strong>를 만들어 드려요.<br>
+  <span class="req">✱</span> 표시만 꼭 채우시고, 나머지는 아는 것만 적으셔도 돼요. 중간에 나가셔도 이어서 쓸 수 있어요.</p>
+  <form id="form" autocomplete="off"></form>
+  <button class="send" id="send">보내기</button>
+  <p class="note">보내 주시면 영상이 완성된 뒤 카톡으로 보내 드려요.</p>
+  <div class="done" id="done"><h2>보내 주셔서 감사합니다! 🎬</h2>
+    <p>영상이 완성되면 카톡으로 보내 드릴게요.<br>※ 지금은 미리보기라 실제로 저장되지는 않아요 (2단계에서 구글 시트 연결)</p></div>
+</div>
+
+<script>
+/* ───────── 설문 항목 (여기만 고치면 설문지가 바뀜) ─────────
+   type: text · tel · long · one(하나 고르기) · many(여러 개) · photo · look · agree
+   req: 꼭 채우기 · when: 앞 답에 따라 보이기 · other: "직접 입력" 버튼 */
+const SECTIONS = [
+  { title:"① 기본 정보", items:[
+    { id:"name",  type:"text", label:"펜션 이름", req:true, ph:"예) 솔숲 펜션" },
+    { id:"owner", type:"text", label:"사장님 호칭", help:"영상에서 이렇게 소개해요", ph:"예) 김 사장님 부부" },
+    { id:"phone", type:"tel",  label:"연락처", req:true, help:"손님 급할 때 연락처", ph:"010-0000-0000" },
+    { id:"addr",  type:"text", label:"내비 검색어", help:"주소도 괜찮아요", ph:"예) 가평 설악면 솔숲펜션" },
+    { id:"ci",    type:"one",  label:"체크인", req:true, opts:["14시","15시","16시"], other:true },
+    { id:"co",    type:"one",  label:"체크아웃", req:true, opts:["10시","11시","12시"], other:true }
+  ]},
+  { title:"② 시설 안내", items:[
+    { id:"park",   type:"one",  label:"주차", opts:["펜션 바로 앞","별도 주차장","객실 앞 1대씩"], other:true },
+    { id:"wifi",   type:"one",  label:"와이파이", opts:["돼요","안 돼요"] },
+    { id:"wifipw", type:"text", label:"와이파이 이름 / 비밀번호", help:"손님 안내 페이지에만 보여요", ph:"예) solsup / 12345678", when:a=>a.wifi==="돼요" },
+    { id:"bbq",    type:"one",  label:"바비큐", opts:["돼요","안 돼요"] },
+    { id:"bbqfee", type:"one",  label:"바비큐 이용료", opts:["무료","2만원","3만원"], other:true, when:a=>a.bbq==="돼요" },
+    { id:"pet",    type:"one",  label:"반려동물", opts:["돼요","소형견만","안 돼요"] },
+    { id:"trash",  type:"text", label:"분리수거 장소", ph:"예) 주차장 옆 초록 창고" },
+    { id:"out",    type:"many", label:"퇴실 때 부탁", help:"여러 개 골라도 돼요", opts:["설거지","쓰레기 분리","이불 정리","키 반납","보일러 끄기"], other:true }
+  ]},
+  { title:"③ 손님이 자주 묻는 것", items:[
+    { id:"faq",  type:"long", label:"자주 받는 질문", help:"적어 주신 건 AI가 대신 답해 드려요", ph:"예) 근처 마트 몇 시까지 해요? 계곡 가까워요?" },
+    { id:"best", type:"text", label:"펜션 자랑 한마디", help:"영상 첫 장면에 들어가요", ph:"예) 밤에 별이 정말 잘 보여요" }
+  ]},
+  { title:"④ 사진", items:[
+    { id:"photo", type:"photo", label:"펜션 사진", help:"전경 · 객실 · 바비큐장 · 주차장 · 분리수거장. 있는 것만 올려도 되고, 카톡으로 보내셔도 돼요" }
+  ]},
+  { title:"⑤ 안내 페이지 디자인", items:[
+    { id:"look", type:"look", label:"스타일 · 색상", help:"누르면 미리보기가 바뀌어요" }
+  ]},
+  { title:"⑥ 동의", items:[
+    { id:"agree", type:"agree", label:"정보 사용 동의", req:true, text:"적어 주신 정보와 사진을 손님 안내 영상 · 페이지 제작에 쓰는 데 동의합니다." }
+  ]}
+];
+
+const STYLES = {
+  hotel:  { name:"호텔", colors:[["블랙 & 골드","#1C1B19","#B8975A","#FAFAF8","#1C1B19","#fff"],["네이비 & 샴페인","#1B2A41","#C9B37E","#F8F9FA","#1B2A41","#fff"],["포레스트 & 브라스","#1F3A2E","#B08D57","#F8FAF8","#1F3A2E","#fff"],["버건디 & 로즈골드","#4A1C24","#D4A593","#FBF9F9","#4A1C24","#fff"],["차콜 & 실버","#2E3133","#B9BCC0","#F9F9F9","#2E3133","#fff"]] },
+  simple: { name:"심플", colors:[["화이트 & 블랙","#111111","#111111","#FFFFFF","#F2F2F2","#111111"],["화이트 & 블루","#1F4E8C","#1F4E8C","#FFFFFF","#EEF3F9","#14345E"],["화이트 & 그린","#2F6B4F","#2F6B4F","#FFFFFF","#EEF5F1","#1E4634"],["화이트 & 테라코타","#A94F2A","#A94F2A","#FFFFFF","#F8EFEA","#6E3219"],["그레이 & 머스터드","#3A3A3A","#B8890F","#FFFFFF","#F1F1EF","#2A2A2A"]] },
+  cute:   { name:"귀여움", colors:[["딸기우유","#C2557A","#FFB3C7","#FFF7F9","#FFE3EC","#7A2A46"],["민트초코","#2F7D6D","#8FD3C1","#F5FCFA","#DDF4EE","#1F5247"],["레몬","#9A7612","#F2CF55","#FFFDF3","#FFF4C2","#5E4A0E"],["하늘","#3B76B5","#A9CFF5","#F6FAFE","#DCEBFA","#1E4C7A"],["라벤더","#7A5CB8","#CDB9F2","#FAF8FE","#EAE2FA","#4B3577"]] },
+  rustic: { name:"시골", colors:[["황토 & 나무","#7A4E2D","#C58B4E","#F7F0E4","#7A4E2D","#fff"],["논밭 초록","#4F6B2F","#A9B86A","#F5F3E7","#4F6B2F","#fff"],["기와 & 먹","#3B3F45","#B08A5A","#F4F1EA","#3B3F45","#fff"],["감 & 볏짚","#A84E28","#E0B25C","#F8F1E3","#A84E28","#fff"],["들꽃 보라","#6B4F7A","#D8A7B1","#F6F1EE","#6B4F7A","#fff"]] },
+  modern: { name:"모던", colors:[["블루","#185FA5","#85B7EB","#FFFFFF","#185FA5","#fff"],["그린","#1D7A52","#7FCFA7","#FFFFFF","#1D7A52","#fff"],["오렌지","#C9531F","#F5B48F","#FFFFFF","#C9531F","#fff"],["퍼플","#5B4BC4","#B3AAF0","#FFFFFF","#5B4BC4","#fff"],["블랙","#1E1E1E","#9A9A9A","#FFFFFF","#1E1E1E","#fff"]] }
+};
+
+/* ───────── 답 (휴대폰에 임시 저장 → 나갔다 와도 이어서) ───────── */
+// ▼ 구글 Apps Script 웹 앱 주소 (배포 후 받은 주소를 따옴표 안에 붙여 넣기. 비어 있으면 미리보기 모드)
+const SERVER = "https://script.google.com/macros/s/AKfycbyLCsk5_XLE5q3o04Fn1U85_wdpPM1Gptdyt7UJFUQZZUyul4otz432fg32yZ-kDzAVjQ/exec";
+
+const KEY = "pensionSurvey2";
+const FILES = [];   // 고른 사진 (보내기 누를 때 줄여서 올림)
+let A = {};
+try { A = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+if (!A.look) A.look = { s:"hotel", c:0 };
+A.photo = 0;   // 사진은 휴대폰에 저장 안 되니 다시 열면 0장
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e) {} refresh(); };
+const ITEMS = SECTIONS.flatMap(s => s.items);
+const filled = v => Array.isArray(v) ? v.length > 0 : v !== undefined && v !== "" && v !== false && v !== 0;
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+
+function refresh() {
+  ITEMS.forEach(q => { if (q.when) document.getElementById("f_" + q.id).classList.toggle("hide", !q.when(A)); });
+  ITEMS.forEach(q => { if (filled(A[q.id])) document.getElementById("f_" + q.id)?.classList.remove("miss"); });
+  const shown = ITEMS.filter(q => (!q.when || q.when(A)) && q.type !== "look");
+  const done = shown.filter(q => filled(A[q.id])).length;
+  document.getElementById("bar").style.width = (done / shown.length * 100) + "%";
+  document.getElementById("cnt").textContent = `${done} / ${shown.length} 채움`;
+}
+
+function build() {
+  const form = document.getElementById("form");
+  SECTIONS.forEach(s => {
+    const sec = el("section"); sec.appendChild(el("h2", "", s.title));
+    s.items.forEach(q => {
+      const f = el("div", "f"); f.id = "f_" + q.id;
+      const lb = el(["text","tel","long"].includes(q.type) ? "label" : "div", "lb");
+      if (lb.tagName === "LABEL") lb.htmlFor = "i_" + q.id;
+      lb.textContent = q.label;
+      if (q.req) lb.insertAdjacentHTML("beforeend", ' <span class="req">✱</span>');
+      if (q.help) lb.appendChild(el("span", "help")).textContent = q.help;
+      f.append(lb, field(q)); sec.appendChild(f);
+    });
+    form.appendChild(sec);
+  });
+  refresh();
+}
+
+function field(q) {
+  const box = el("div");
+  if (q.type === "text" || q.type === "tel" || q.type === "long") {
+    const i = el(q.type === "long" ? "textarea" : "input"); i.id = "i_" + q.id;
+    if (q.type === "long") i.rows = 3; else i.type = q.type;
+    if (q.type === "tel") i.inputMode = "numeric";
+    i.placeholder = q.ph || ""; i.value = A[q.id] || "";
+    i.oninput = () => { A[q.id] = i.value.trim(); save(); };
+    box.appendChild(i);
+  }
+  if (q.type === "one" || q.type === "many") {
+    const chips = el("div", "chips"), oth = el("input", "other"); oth.type = "text"; oth.placeholder = "직접 적어 주세요";
+    const multi = q.type === "many";
+    let cur = A[q.id] ?? (multi ? [] : "");
+    const isOther = v => v && !q.opts.includes(v);
+    const sync = () => {
+      [...chips.children].forEach(c => {
+        const on = c.dataset.o === "__other"
+          ? (multi ? cur.some(isOther) : isOther(cur)) || oth.classList.contains("show")
+          : (multi ? cur.includes(c.dataset.o) : cur === c.dataset.o);
+        c.classList.toggle("on", on);
+      });
+    };
+    q.opts.forEach(o => {
+      const c = el("button", "chip"); c.type = "button"; c.textContent = o; c.dataset.o = o;
+      c.onclick = () => {
+        if (multi) cur = cur.includes(o) ? cur.filter(x => x !== o) : [...cur, o];
+        else { cur = cur === o ? "" : o; oth.classList.remove("show"); }
+        A[q.id] = cur; sync(); save();
+      };
+      chips.appendChild(c);
+    });
+    if (q.other) {
+      const c = el("button", "chip"); c.type = "button"; c.textContent = "✏️ 직접 입력"; c.dataset.o = "__other";
+      c.onclick = () => { oth.classList.toggle("show"); if (oth.classList.contains("show")) oth.focus(); else { oth.value = ""; oth.oninput(); } sync(); };
+      oth.oninput = () => {
+        const v = oth.value.trim();
+        cur = multi ? [...cur.filter(x => q.opts.includes(x)), ...(v ? [v] : [])] : v;
+        A[q.id] = cur; sync(); save();
+      };
+      const old = multi ? cur.find(isOther) : (isOther(cur) ? cur : "");
+      if (old) { oth.value = old; oth.classList.add("show"); }
+      chips.appendChild(c);
+    }
+    box.append(chips); if (q.other) box.append(oth); sync();
+  }
+  if (q.type === "photo") {
+    const lab = el("label", "file", '<input type="file" accept="image/*" multiple><div style="font-size:28px">📷</div><b>사진 고르기</b><div>앨범에서 여러 장 한 번에 골라도 돼요</div>');
+    const th = el("div", "thumbs"), inp = lab.querySelector("input");
+    inp.onchange = () => {
+      th.innerHTML = ""; FILES.length = 0; FILES.push(...inp.files); A.photo = FILES.length; save();
+      lab.querySelector("b").textContent = `${inp.files.length}장 골랐어요 ✓`;
+      [...inp.files].slice(0, 12).forEach(f => { const i = new Image(); i.src = URL.createObjectURL(f); th.appendChild(i); });
+    };
+    box.append(lab, th);
+  }
+  if (q.type === "look") box.appendChild(lookBox());
+  if (q.type === "agree") {
+    const l = el("label", "agree"), c = el("input"); c.type = "checkbox"; c.checked = !!A.agree;
+    c.onchange = () => { A.agree = c.checked; save(); };
+    l.append(c, document.createTextNode(q.text)); box.appendChild(l);
+  }
+  return box;
+}
+
+function lookBox() {
+  const wrap = el("div", "look"), mini = el("div", "mini"), lk = el("div", "lk");
+  const chips = el("div", "chips"), sw = el("div", "sw"), cname = el("div", "cname");
+  const paint = () => {
+    const { s, c } = A.look, [n, ink, acc, paper, hero, heroT] = STYLES[s].colors[c];
+    mini.style.background = paper;
+    mini.innerHTML = `<div class="h" style="background:${hero};color:${heroT}"><b></b><div style="width:24px;height:2px;margin:6px auto 0;background:${acc}"></div></div>
+      <div class="t" style="color:${ink}"><span>입실<b>${(A.ci || "15시")}</b></span><span>퇴실<b>${(A.co || "11시")}</b></span></div>
+      <div style="margin:0 8px 10px;padding:6px;border-radius:8px;text-align:center;background:${ink};color:${paper}">▶ 영상 보기</div>`;
+    mini.querySelector("b").textContent = A.name || "우리 펜션";
+    [...chips.children].forEach(b => b.classList.toggle("on", b.dataset.k === s));
+    sw.innerHTML = "";
+    STYLES[s].colors.forEach((col, i) => {
+      const b = el("button", i === c ? "on" : ""); b.type = "button"; b.title = col[0]; b.setAttribute("aria-label", col[0]);
+      b.style.background = `linear-gradient(135deg, ${col[4]} 50%, ${col[2]} 50%)`;
+      b.onclick = () => { A.look.c = i; save(); paint(); }; sw.appendChild(b);
+    });
+    cname.textContent = `${STYLES[s].name} · ${n}`;
+  };
+  Object.entries(STYLES).forEach(([k, v]) => {
+    const b = el("button", "chip"); b.type = "button"; b.dataset.k = k; b.textContent = v.name;
+    b.onclick = () => { A.look = { s:k, c:0 }; save(); paint(); }; chips.appendChild(b);
+  });
+  lk.append(chips, sw, cname); wrap.append(mini, lk);
+  document.addEventListener("input", paint);   // 이름 · 시간 적으면 미리보기에 바로 반영
+  document.addEventListener("click", e => { if (e.target.closest(".chip")) setTimeout(paint); });
+  paint();
+  return wrap;
+}
+
+document.getElementById("send").onclick = () => {
+  document.querySelectorAll(".f.miss").forEach(f => f.classList.remove("miss"));
+  const miss = ITEMS.filter(q => q.req && !filled(A[q.id]));
+  if (miss.length) {
+    miss.forEach(q => document.getElementById("f_" + q.id).classList.add("miss"));
+    document.getElementById("f_" + miss[0].id).scrollIntoView({ behavior:"smooth", block:"center" });
+    return;
+  }
+  submit();
+};
+
+/* ───────── 보내기: 답 → 시트, 사진 → 드라이브 ───────── */
+const post = body => fetch(SERVER, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(body) }).then(r => r.json());
+
+// 휴대폰 사진(5~10MB)을 긴 변 1600px JPEG(약 0.3~0.6MB)로 줄이기
+function shrink(file) {
+  return new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const cv = document.createElement("canvas"); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(img.src); ok(cv.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = no; img.src = URL.createObjectURL(file);
+  });
+}
+
+async function submit() {
+  const btn = document.getElementById("send"), note = document.querySelector(".note");
+  const finish = () => {
+    btn.style.display = "none"; note.style.display = "none";
+    document.getElementById("done").classList.add("show");
+    document.getElementById("done").scrollIntoView({ behavior:"smooth" });
+  };
+  if (!SERVER) { document.querySelector("#done p").innerHTML = "영상이 완성되면 카톡으로 보내 드릴게요.<br>※ 미리보기 모드라 저장되지 않았어요 (서버 주소를 넣으면 저장돼요)"; return finish(); }
+
+  btn.disabled = true; btn.textContent = "보내는 중…";
+  try {
+    const st = STYLES[A.look.s];
+    const res = await post({ kind:"answers", a:{ ...A, look:{ style:st.name, color:st.colors[A.look.c][0] } } });
+    if (!res.ok) throw new Error(res.error);
+    let fail = 0;
+    for (let i = 0; i < FILES.length; i++) {
+      btn.textContent = `사진 올리는 중… ${i + 1} / ${FILES.length}`;
+      try { const r = await post({ kind:"photo", id:res.id, n:i + 1, data:await shrink(FILES[i]) }); if (!r.ok) fail++; } catch (e) { fail++; }
+    }
+    if (fail) document.querySelector("#done p").innerHTML = `영상이 완성되면 카톡으로 보내 드릴게요.<br>사진 ${fail}장은 올라가지 않았어요. 카톡으로 보내 주세요 🙏`;
+    else document.querySelector("#done p").textContent = "영상이 완성되면 카톡으로 보내 드릴게요.";
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    finish();
+  } catch (e) {
+    btn.disabled = false; btn.textContent = "다시 보내기";
+    note.textContent = "인터넷이 잠깐 끊겼나 봐요. 적으신 내용은 그대로 있으니 다시 눌러 주세요.";
+    note.style.color = "var(--req)";
+  }
+}
+
+build();
+</script>
+</body>
+</html>
