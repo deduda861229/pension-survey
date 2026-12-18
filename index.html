@@ -61,6 +61,31 @@
   .sw button.on { box-shadow:0 0 0 3px var(--acc); }
   .cname { font-size:15px; color:var(--sub); }
 
+  /* 장면 고르기 */
+  .f.wide { grid-template-columns:1fr !important; }
+  .f.wide > .lb { padding-top:0; }
+  .rec { width:100%; border:0; background:var(--acc); color:#fff; border-radius:12px; padding:14px; font-size:17px; font-weight:700; cursor:pointer; }
+  .scount { display:flex; align-items:center; gap:10px; margin:12px 0 4px; font-size:15px; font-weight:700; }
+  .scount .bar { height:10px; }
+  .scount.ok { color:var(--acc); } .scount.no { color:var(--req); }
+  .fixed { font-size:14px; color:var(--sub); background:#F4F6F5; border-radius:10px; padding:8px 12px; margin:8px 0 4px; }
+  .grp { margin-top:14px; font-size:14px; font-weight:700; color:var(--sub); }
+  .grp + .chips { margin-top:6px; }
+  .chip.full { opacity:.35; }
+  .scard { border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:10px; background:#fff; }
+  .scard h3 { font-size:16px; margin-bottom:2px; }
+  .scard h3 small { font-weight:400; color:var(--sub); font-size:13px; }
+  .scard .tip { font-size:14px; color:var(--sub); margin-bottom:8px; }
+  .sph { display:flex; gap:10px; align-items:center; border:2px dashed var(--line); border-radius:10px; padding:10px; cursor:pointer; color:var(--sub); font-size:15px; }
+  .sph.has { border-style:solid; border-color:var(--acc); color:var(--acc); font-weight:700; }
+  .sph input { display:none; }
+  .sph img { width:56px; height:56px; object-fit:cover; border-radius:8px; }
+  .sph .ic { width:56px; height:56px; border-radius:8px; background:#F4F6F5; display:flex; align-items:center; justify-content:center; font-size:24px; flex:none; }
+  .ours { font-size:15px; color:var(--acc); background:var(--accSoft); border-radius:10px; padding:10px; }
+  .scard .q { margin-top:10px; font-size:15px; font-weight:700; }
+  .scard .q input { margin-top:4px; }
+  .picked-h { margin-top:18px; font-size:15px; font-weight:700; }
+
   .agree { display:flex; gap:10px; align-items:flex-start; font-weight:400; }
   .agree input { width:24px; height:24px; margin-top:2px; accent-color:var(--acc); flex:none; }
 
@@ -85,7 +110,7 @@
   <button class="send" id="send">보내기</button>
   <p class="note">보내 주시면 영상이 완성된 뒤 카톡으로 보내 드려요.</p>
   <div class="done" id="done"><h2>보내 주셔서 감사합니다! 🎬</h2>
-    <p>영상이 완성되면 카톡으로 보내 드릴게요.<br>※ 지금은 미리보기라 실제로 저장되지는 않아요 (2단계에서 구글 시트 연결)</p></div>
+    <p>영상이 완성되면 카톡으로 보내 드릴게요.</p></div>
 </div>
 
 <script>
@@ -115,8 +140,8 @@ const SECTIONS = [
     { id:"faq",  type:"long", label:"자주 받는 질문", help:"적어 주신 건 AI가 대신 답해 드려요", ph:"예) 근처 마트 몇 시까지 해요? 계곡 가까워요?" },
     { id:"best", type:"text", label:"펜션 자랑 한마디", help:"영상 첫 장면에 들어가요", ph:"예) 밤에 별이 정말 잘 보여요" }
   ]},
-  { title:"④ 사진", items:[
-    { id:"photo", type:"photo", label:"펜션 사진", help:"전경 · 객실 · 바비큐장 · 주차장 · 분리수거장. 있는 것만 올려도 되고, 카톡으로 보내셔도 돼요" }
+  { title:"④ 영상에 넣을 장면 고르기", items:[
+    { id:"scenes", type:"scenes", label:"장면 5~8개 고르기", req:true, help:"고른 장면에만 사진을 올리시면 돼요. 사진이 없어도 영상은 만들어져요" }
   ]},
   { title:"⑤ 안내 페이지 디자인", items:[
     { id:"look", type:"look", label:"스타일 · 색상", help:"누르면 미리보기가 바뀌어요" }
@@ -125,6 +150,33 @@ const SECTIONS = [
     { id:"agree", type:"agree", label:"정보 사용 동의", req:true, text:"적어 주신 정보와 사진을 손님 안내 영상 · 페이지 제작에 쓰는 데 동의합니다." }
   ]}
 ];
+
+/* 영상 장면 20개 (scene-recipes.html 의 레시피와 같은 id) */
+const SCENES = [
+  {id:"road",g:"도착·입실",name:"오시는 길",photo:"마지막 갈림길 또는 입구 간판",tip:"차에서 보이는 방향으로, 간판이 보이게",ask:"헷갈리는 갈림길이 있나요? (예: 다리 건너 바로 오른쪽)"},
+  {id:"park",g:"도착·입실",name:"주차",photo:"주차장 전체",tip:"차 2~3대 들어간 모습이면 더 좋아요"},
+  {id:"checkin",g:"도착·입실",name:"체크인 방법",photo:"현관문 · 도어락 · 키 보관함",tip:"번호판이 안 보이게 살짝 비켜서",ask:"입실은 어떻게 하나요? (도어락 비번 문자 / 사장님이 맞이 / 키 보관함)"},
+  {id:"wifi",g:"도착·입실",name:"와이파이",photo:"거실 공유기 또는 비밀번호 안내판",tip:"비밀번호는 영상에 안 나와요"},
+  {id:"room",g:"객실·시설",name:"객실 둘러보기",photo:"객실 넓게 1장 (가능하면 2~3장)",tip:"불 다 켜고, 문 쪽에서 방 안쪽으로",ask:"객실에 준비된 것 (수건 · 드라이어 · 세면도구 · 기타)"},
+  {id:"kitchen",g:"객실·시설",name:"주방 · 취사",photo:"주방 싱크대 · 조리도구",tip:"그릇이 보이게 찬장 살짝 열고",ask:"주방에 없는 것이 있나요? (예: 전자레인지 없음)"},
+  {id:"heat",g:"객실·시설",name:"난방 · 에어컨",photo:"보일러 · 에어컨 리모컨",tip:"버튼이 보이게 가까이",ask:"보일러·에어컨 쓸 때 주의할 점"},
+  {id:"bbq",g:"객실·시설",name:"바비큐",photo:"바비큐장 전체",tip:"그릴이 보이게, 낮에",ask:"바비큐 가능 시간 (예: 17~22시)"},
+  {id:"fire",g:"객실·시설",name:"불멍 · 캠프파이어",photo:"화로대 · 불멍 자리",tip:"저녁에 불 피운 모습이면 최고",ask:"불멍 요금 · 장작 준비 방법"},
+  {id:"pool",g:"객실·시설",name:"수영장",photo:"수영장 전체",tip:"물이 차 있는 맑은 날",ask:"수영장 운영 기간 · 시간 · 온수 여부"},
+  {id:"nature",g:"즐길 거리",name:"계곡 · 주변 자연",photo:"근처 계곡 · 산책길",tip:"펜션에서 걸어가는 길이면 더 좋아요",ask:"걸어서 몇 분? 물 깊이 주의할 점"},
+  {id:"night",g:"즐길 거리",name:"별 · 야경 · 사계절",photo:"밤하늘 · 야경 · 계절 풍경",tip:"휴대폰 야간 모드로"},
+  {id:"food",g:"즐길 거리",name:"근처 맛집",photo:"사장님 추천 식당 1곳 (간판 · 음식)",tip:"식당 허락 받고 찍기",ask:"추천 맛집 이름 · 거리 · 대표 메뉴"},
+  {id:"play",g:"즐길 거리",name:"놀거리 · 관광지",photo:"근처 관광지 1곳",tip:"인터넷 사진 말고 직접 찍은 것",ask:"추천 놀거리 2~3곳 (이름 · 차로 몇 분)"},
+  {id:"store",g:"즐길 거리",name:"근처 마트 · 편의점",photo:"(우리가 준비) 편의점 · 빙수 사진",tip:"사장님은 사진 안 주셔도 돼요",ours:1},
+  {id:"pet",g:"규칙·퇴실",name:"반려동물",photo:"반려견 놀 수 있는 마당 (가능한 펜션만)",tip:"안 되는 펜션은 사진 없이 카드로"},
+  {id:"quiet",g:"규칙·퇴실",name:"조용한 시간",photo:"밤의 펜션 외관",tip:"불 켜진 밤 사진",ask:"조용히 해야 하는 시간 (예: 22시)"},
+  {id:"trash",g:"규칙·퇴실",name:"분리수거",photo:"분리수거 장소",tip:"통 이름표가 보이게"},
+  {id:"checkout",g:"규칙·퇴실",name:"퇴실 방법",photo:"정리된 객실 또는 키 반납 장소",tip:"깔끔하게 정리된 모습"},
+  {id:"proud",g:"규칙·퇴실",name:"사장님 자랑 한마디",photo:"펜션에서 제일 자랑하고 싶은 곳",tip:"제일 예쁜 사진 1장"}
+];
+const GROUP_ICON = { "도착·입실":"🚗", "객실·시설":"🛏", "즐길 거리":"🌲", "규칙·퇴실":"🗑" };
+const RECOMMEND = ["road","park","checkin","room","bbq","trash","checkout"];
+const SMIN = 5, SMAX = 8;
 
 const STYLES = {
   hotel:  { name:"호텔", colors:[["블랙 & 골드","#1C1B19","#B8975A","#FAFAF8","#1C1B19","#fff"],["네이비 & 샴페인","#1B2A41","#C9B37E","#F8F9FA","#1B2A41","#fff"],["포레스트 & 브라스","#1F3A2E","#B08D57","#F8FAF8","#1F3A2E","#fff"],["버건디 & 로즈골드","#4A1C24","#D4A593","#FBF9F9","#4A1C24","#fff"],["차콜 & 실버","#2E3133","#B9BCC0","#F9F9F9","#2E3133","#fff"]] },
@@ -139,21 +191,23 @@ const STYLES = {
 const SERVER = "https://script.google.com/macros/s/AKfycbyLCsk5_XLE5q3o04Fn1U85_wdpPM1Gptdyt7UJFUQZZUyul4otz432fg32yZ-kDzAVjQ/exec";
 
 const KEY = "pensionSurvey2";
-const FILES = [];   // 고른 사진 (보내기 누를 때 줄여서 올림)
+const SPHOTO = {};  // 장면별 사진 { bbq: File } (보내기 누를 때 줄여서 올림)
 let A = {};
 try { A = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 if (!A.look) A.look = { s:"hotel", c:0 };
-A.photo = 0;   // 사진은 휴대폰에 저장 안 되니 다시 열면 0장
+if (!Array.isArray(A.scenes)) A.scenes = [];
+if (!A.sceneAns) A.sceneAns = {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e) {} refresh(); };
 const ITEMS = SECTIONS.flatMap(s => s.items);
 const filled = v => Array.isArray(v) ? v.length > 0 : v !== undefined && v !== "" && v !== false && v !== 0;
+const ok = q => q.type === "scenes" ? A.scenes.length >= SMIN && A.scenes.length <= SMAX : filled(A[q.id]);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 
 function refresh() {
   ITEMS.forEach(q => { if (q.when) document.getElementById("f_" + q.id).classList.toggle("hide", !q.when(A)); });
-  ITEMS.forEach(q => { if (filled(A[q.id])) document.getElementById("f_" + q.id)?.classList.remove("miss"); });
+  ITEMS.forEach(q => { if (ok(q)) document.getElementById("f_" + q.id)?.classList.remove("miss"); });
   const shown = ITEMS.filter(q => (!q.when || q.when(A)) && q.type !== "look");
-  const done = shown.filter(q => filled(A[q.id])).length;
+  const done = shown.filter(ok).length;
   document.getElementById("bar").style.width = (done / shown.length * 100) + "%";
   document.getElementById("cnt").textContent = `${done} / ${shown.length} 채움`;
 }
@@ -163,7 +217,7 @@ function build() {
   SECTIONS.forEach(s => {
     const sec = el("section"); sec.appendChild(el("h2", "", s.title));
     s.items.forEach(q => {
-      const f = el("div", "f"); f.id = "f_" + q.id;
+      const f = el("div", q.type === "scenes" ? "f wide" : "f"); f.id = "f_" + q.id;
       const lb = el(["text","tel","long"].includes(q.type) ? "label" : "div", "lb");
       if (lb.tagName === "LABEL") lb.htmlFor = "i_" + q.id;
       lb.textContent = q.label;
@@ -222,16 +276,7 @@ function field(q) {
     }
     box.append(chips); if (q.other) box.append(oth); sync();
   }
-  if (q.type === "photo") {
-    const lab = el("label", "file", '<input type="file" accept="image/*" multiple><div style="font-size:28px">📷</div><b>사진 고르기</b><div>앨범에서 여러 장 한 번에 골라도 돼요</div>');
-    const th = el("div", "thumbs"), inp = lab.querySelector("input");
-    inp.onchange = () => {
-      th.innerHTML = ""; FILES.length = 0; FILES.push(...inp.files); A.photo = FILES.length; save();
-      lab.querySelector("b").textContent = `${inp.files.length}장 골랐어요 ✓`;
-      [...inp.files].slice(0, 12).forEach(f => { const i = new Image(); i.src = URL.createObjectURL(f); th.appendChild(i); });
-    };
-    box.append(lab, th);
-  }
+  if (q.type === "scenes") box.appendChild(sceneBox());
   if (q.type === "look") box.appendChild(lookBox());
   if (q.type === "agree") {
     const l = el("label", "agree"), c = el("input"); c.type = "checkbox"; c.checked = !!A.agree;
@@ -239,6 +284,86 @@ function field(q) {
     l.append(c, document.createTextNode(q.text)); box.appendChild(l);
   }
   return box;
+}
+
+/* ───────── 장면 고르기 ───────── */
+function sceneBox() {
+  const wrap = el("div");
+  const rec = el("button", "rec", "⭐ 추천 7개로 채우기"); rec.type = "button";
+  const cnt = el("div", "scount", '<div class="bar"><i></i></div><span></span>');
+  const fixed = el("div", "fixed", "🎬 처음 <b>사장님 인사</b>와 끝 <b>배달 안내</b>는 항상 들어가요 (고르지 않으셔도 돼요)");
+  const picks = el("div"), list = el("div");
+  wrap.append(rec, cnt, fixed, picks, list);
+
+  const groups = [...new Set(SCENES.map(s => s.g))];
+  groups.forEach(g => {
+    picks.appendChild(el("div", "grp", `${GROUP_ICON[g] || ""} ${g}`));
+    const chips = el("div", "chips");
+    SCENES.filter(s => s.g === g).forEach(s => {
+      const c = el("button", "chip"); c.type = "button"; c.dataset.s = s.id; c.textContent = s.name;
+      c.onclick = () => {
+        if (A.scenes.includes(s.id)) { A.scenes = A.scenes.filter(x => x !== s.id); delete SPHOTO[s.id]; }
+        else if (A.scenes.length >= SMAX) { flash(); return; }
+        else A.scenes = [...A.scenes, s.id];
+        draw();
+      };
+      chips.appendChild(c);
+    });
+    picks.appendChild(chips);
+  });
+  rec.onclick = () => {
+    if (A.scenes.length && !confirm("지금 고른 장면을 추천 7개로 바꿀까요?")) return;
+    Object.keys(SPHOTO).forEach(k => { if (!RECOMMEND.includes(k)) delete SPHOTO[k]; });
+    A.scenes = [...RECOMMEND]; draw();
+  };
+  let msg = "";
+  const flash = () => { msg = `최대 ${SMAX}개까지예요. 하나를 빼고 골라 주세요`; draw(); msg = ""; };
+
+  function draw() {
+    const n = A.scenes.length, good = n >= SMIN && n <= SMAX;
+    cnt.className = "scount " + (good ? "ok" : n ? "no" : "");
+    cnt.querySelector("i").style.width = Math.min(n / SMAX, 1) * 100 + "%";
+    cnt.querySelector("span").textContent = msg || (n < SMIN ? `${n}개 골랐어요 · ${SMIN - n}개 더 골라 주세요` : `${n}개 골랐어요 ✓ (5~8개)`);
+    picks.querySelectorAll(".chip").forEach(c => {
+      const on = A.scenes.includes(c.dataset.s);
+      c.classList.toggle("on", on); c.classList.toggle("full", !on && n >= SMAX);
+      c.textContent = (on ? "✓ " : "") + SCENES.find(s => s.id === c.dataset.s).name;
+    });
+    // 고른 장면 카드 (레시피 순서 = 영상 순서)
+    list.innerHTML = "";
+    const chosen = SCENES.filter(s => A.scenes.includes(s.id));
+    if (chosen.length) list.appendChild(el("div", "picked-h", "📷 고른 장면마다 사진 1장씩 (영상에 나오는 순서예요)"));
+    chosen.forEach((s, i) => {
+      const card = el("div", "scard");
+      card.appendChild(el("h3")).innerHTML = `${i + 1}. ${s.name} <small>· ${s.photo}</small>`;
+      if (s.ours) { card.appendChild(el("div", "ours", "🏪 이 장면 사진은 저희가 준비해요. 안 올리셔도 돼요.")); list.appendChild(card); return; }
+      card.appendChild(el("div", "tip")).textContent = "💡 " + s.tip;
+      const ph = el("label", "sph"), inp = el("input"); inp.type = "file"; inp.accept = "image/*";
+      const paintPh = () => {
+        const f = SPHOTO[s.id];
+        ph.classList.toggle("has", !!f);
+        ph.innerHTML = ""; ph.appendChild(inp);
+        if (f) { const im = new Image(); im.src = f.url; ph.append(im, document.createTextNode("사진 넣었어요 ✓ (누르면 바꾸기)")); }
+        else { ph.append(el("span", "ic", "📷"), document.createTextNode("사진 올리기 (없으면 그냥 두셔도 돼요)")); }
+      };
+      inp.onchange = () => {
+        const f = inp.files[0]; if (!f) return;
+        if (SPHOTO[s.id]) URL.revokeObjectURL(SPHOTO[s.id].url);
+        SPHOTO[s.id] = { file:f, url:URL.createObjectURL(f) }; paintPh();
+      };
+      paintPh(); card.appendChild(ph);
+      if (s.ask) {
+        const q = el("label", "q"); q.textContent = s.ask;
+        const t = el("input"); t.type = "text"; t.value = A.sceneAns[s.id] || ""; t.placeholder = "아는 것만 적어 주세요";
+        t.oninput = () => { A.sceneAns[s.id] = t.value.trim(); save(); };
+        q.appendChild(t); card.appendChild(q);
+      }
+      list.appendChild(card);
+    });
+    save();
+  }
+  draw();
+  return wrap;
 }
 
 function lookBox() {
@@ -273,7 +398,7 @@ function lookBox() {
 
 document.getElementById("send").onclick = () => {
   document.querySelectorAll(".f.miss").forEach(f => f.classList.remove("miss"));
-  const miss = ITEMS.filter(q => q.req && !filled(A[q.id]));
+  const miss = ITEMS.filter(q => q.req && !ok(q));
   if (miss.length) {
     miss.forEach(q => document.getElementById("f_" + q.id).classList.add("miss"));
     document.getElementById("f_" + miss[0].id).scrollIntoView({ behavior:"smooth", block:"center" });
@@ -311,12 +436,17 @@ async function submit() {
   btn.disabled = true; btn.textContent = "보내는 중…";
   try {
     const st = STYLES[A.look.s];
-    const res = await post({ kind:"answers", a:{ ...A, look:{ style:st.name, color:st.colors[A.look.c][0] } } });
+    const chosen = SCENES.filter(s => A.scenes.includes(s.id));
+    const res = await post({ kind:"answers", a:{ ...A, look:{ style:st.name, color:st.colors[A.look.c][0] },
+      scenes: chosen.map(s => s.name).join(", "),
+      sceneIds: chosen.map(s => s.id).join(","),
+      sceneAns: chosen.filter(s => A.sceneAns[s.id]).map(s => `[${s.name}] ${A.sceneAns[s.id]}`).join("\n") } });
     if (!res.ok) throw new Error(res.error);
     let fail = 0;
-    for (let i = 0; i < FILES.length; i++) {
-      btn.textContent = `사진 올리는 중… ${i + 1} / ${FILES.length}`;
-      try { const r = await post({ kind:"photo", id:res.id, n:i + 1, data:await shrink(FILES[i]) }); if (!r.ok) fail++; } catch (e) { fail++; }
+    const ups = chosen.filter(s => SPHOTO[s.id]);
+    for (let i = 0; i < ups.length; i++) {
+      btn.textContent = `사진 올리는 중… ${i + 1} / ${ups.length}`;
+      try { const r = await post({ kind:"photo", id:res.id, n:ups[i].id, data:await shrink(SPHOTO[ups[i].id].file) }); if (!r.ok) fail++; } catch (e) { fail++; }
     }
     if (fail) document.querySelector("#done p").innerHTML = `영상이 완성되면 카톡으로 보내 드릴게요.<br>사진 ${fail}장은 올라가지 않았어요. 카톡으로 보내 주세요 🙏`;
     else document.querySelector("#done p").textContent = "영상이 완성되면 카톡으로 보내 드릴게요.";
