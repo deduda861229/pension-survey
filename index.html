@@ -126,6 +126,9 @@
   .ft-m { display:none; padding:10px 14px 12px; border-top:1px dashed var(--line); }
   .ft.on .ft-m { display:block; }
   .ft-m input[type=text] { font-size:16px; padding:9px 11px; }
+  .ft-m label.sub { display:block; margin:0 0 10px; font-size:14px; font-weight:700; color:var(--ink); }
+  .ft-m label.sub span { display:block; margin-bottom:4px; }
+  label.rec { display:block; text-align:center; margin:12px 0 8px; }
   .app { display:inline-flex; align-items:center; gap:4px; margin-top:8px; font-size:14px; font-weight:400; color:var(--sub); cursor:pointer; }
   .app input { width:18px; height:18px; accent-color:var(--acc); }
   .lb .app { display:flex; margin-top:4px; }
@@ -237,8 +240,7 @@ const FEATS0 = [
   { id:"nature", title:"🏞️ 계곡 · 자연 · 레저 · 즐길거리", sub:"계곡 · 노래방 · 놀이 · 수상레저 · 별", items:[
     ["valley","계곡 (걸어서 갈 수 있어요)","예) 걸어서 3분"],["depth","물 깊이 주의","예) 비 온 뒤 출입 금지"],["water","수상레저 연결","예) 바나나보트 할인"],
     ["walk","산책길",""],["star","별 보기 좋아요",""],
-    ["sing","노래방","예) 관리동 2층 · 객실 안"],["singtime","노래방 사용 가능 시간","예) 10~22시 (밤 10시 이후 금지)"],["singfee","노래방 요금","예) 1시간 1만원 · 무료"],
-    ["singbook","노래방 미리 예약","예) 사장님께 카톡으로 예약"],["singrule","노래방 주의사항","예) 마이크 정리 · 음료 반입 금지"],
+    ["sing","노래방","",["위치 | 예) 관리동 2층 · 객실 안","사용 가능 시간 | 예) 10~22시 (밤 10시 이후 금지)","주의사항 | 예) 마이크 정리 · 음료 반입 금지"]],
     ["table","탁구 · 포켓볼 · 게임기",""],["board","보드게임 · 장난감 대여",""],["bike","자전거 대여","예) 1시간 5,000원"] ]},
   { id:"svc",    title:"📱 손님 앱 서비스", sub:"앱에서 손님이 할 수 있는 것", items:[
     ["bbqbook","바비큐 시간 예약","손님이 앱에서 시간을 골라요"],["order","추가 주문 (숯 · 장작 · 튜브 등)","주문이 사장님께 바로 와요"],["req","요청함 (수건 · 고장 등)","손님 요청이 사장님께 와요"],
@@ -504,16 +506,22 @@ function field(q) {
 function featBox(cat) {
   const wrap = el("div", "feats"); const S = A.f[cat.id] = A.f[cat.id] || {};
   wrap.appendChild(el("p", "fhint", "우리 펜션에 있는 것만 눌러 주세요. 없으면 그냥 두셔도 돼요."));
-  cat.items.forEach(([k, name, ph]) => {
+  cat.items.forEach(([k, name, ph, subs]) => {
     const row = el("div", "ft"), b = el("button", "ft-b"); b.type = "button";
     b.innerHTML = `<i aria-hidden="true"></i><span>${name}</span>`;
     const more = el("div", "ft-m"), note = el("input"); note.type = "text"; note.placeholder = ph && ph.startsWith("예)") ? ph : "메모 (안 적어도 돼요)";
     const sw = el("label", "app"), c = el("input"); c.type = "checkbox";
     sw.append(c, document.createTextNode(" 📱 앱에 보이기"));
     if (ph && !ph.startsWith("예)")) more.appendChild(el("p", "fhint", ph));
-    more.append(note, sw);
-    const paint = () => { const v = S[k] || {}; row.classList.toggle("on", !!v.on); b.setAttribute("aria-pressed", !!v.on); note.value = v.note || ""; c.checked = v.app !== false; };
-    b.onclick = () => { S[k] = { ...(S[k] || {}), on:!(S[k] && S[k].on) }; paint(); save(); if (S[k].on) note.focus({ preventScroll:true }); };
+    const subIn = (subs || []).map((s, j) => {   // 세부 칸: "이름 | 예시"
+      const [lab, ex] = s.split("|").map(x => x.trim()), w = el("label", "sub"), i = el("input"); i.type = "text"; i.placeholder = ex || "";
+      const sp = el("span"); sp.textContent = lab; w.append(sp, i);
+      i.oninput = () => { const v = { ...(S[k] || { on:true }) }; v.v = [...(v.v || [])]; v.v[j] = i.value.trim(); S[k] = v; save(); };
+      more.appendChild(w); return i;
+    });
+    if (subIn.length) more.append(sw); else more.append(note, sw);
+    const paint = () => { const v = S[k] || {}; row.classList.toggle("on", !!v.on); b.setAttribute("aria-pressed", !!v.on); note.value = v.note || ""; c.checked = v.app !== false; subIn.forEach((i, j) => i.value = (v.v || [])[j] || ""); };
+    b.onclick = () => { S[k] = { ...(S[k] || {}), on:!(S[k] && S[k].on) }; paint(); save(); if (S[k].on) (subIn[0] || note).focus({ preventScroll:true }); };
     note.oninput = () => { S[k] = { ...(S[k] || { on:true }), note:note.value.trim() }; save(); };
     c.onchange = () => { S[k] = { ...(S[k] || { on:true }), app:c.checked }; save(); };
     row.append(b, more); wrap.appendChild(row); paint();
@@ -528,7 +536,7 @@ function badges() {
   });
 }
 const featText = () => FEATS.map(c => { const S = A.f[c.id] || {}; const on = c.items.filter(([k]) => S[k] && S[k].on);
-  return on.length ? `[${c.title}] ` + on.map(([k, n]) => n + (S[k].note ? `(${S[k].note})` : "") + (S[k].app === false ? " ·앱X" : "")).join(", ") : ""; }).filter(Boolean).join("\n");
+  return on.length ? `[${c.title}] ` + on.map(([k, n, , subs]) => n + (subs ? ((S[k].v || []).map((x, j) => x ? subs[j].split("|")[0].trim() + ": " + x : "").filter(Boolean).join(", ").replace(/^(.+)$/, "($1)")) : "") + (S[k].note ? `(${S[k].note})` : "") + (S[k].app === false ? " ·앱X" : "")).join(", ") : ""; }).filter(Boolean).join("\n");
 
 /* ───────── 사장님 인사: 사진 · 목소리 올리기 ───────── */
 function mediaBox(q) {
@@ -876,7 +884,9 @@ function admFeats(b) {
     d.append(fld(c, "title", "카테고리 이름 (이모지 포함)"), fld(c, "sub", "작은 설명"));
     c.items.forEach((it, j) => {
       const r = el("div", "item");
-      r.append(fld(it, 1, `항목 ${j + 1}`), fld(it, 2, "메모 칸 예시 / 설명"), mover(c.items, j, () => c.items.splice(j, 1)));
+      const sb = { s:(it[3] || []).join("\n") }, sf = fld(sb, "s", "세부 칸 (한 줄에 하나 · \"이름 | 예시\" · 비우면 메모 한 칸)", { long:1, rows:2 });
+      sf.querySelector("textarea").addEventListener("input", () => { const a = sb.s.split("\n").map(x => x.trim()).filter(Boolean); if (a.length) it[3] = a; else it.length = 3; });
+      r.append(fld(it, 1, `항목 ${j + 1}`), fld(it, 2, "메모 칸 예시 / 설명"), sf, mover(c.items, j, () => c.items.splice(j, 1)));
       d.appendChild(r);
     });
     d.appendChild(addBtn("➕ 항목 더하기", () => c.items.push([nid("i"), "새 항목", ""])));
