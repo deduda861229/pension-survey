@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>펜션 안내 영상 만들기 · 사장님 설문지</title>
+<title>펜션 안내 만들기 · 사장님 설문지</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@700&display=swap">
 <style>
   :root { --bg:#EDF1EE; --ink:#222; --sub:#5f5f5f; --acc:#2F6B4F; --accSoft:#E6F0EA; --line:#D9E0DB; --req:#C0392B; }
   * { box-sizing:border-box; margin:0; padding:0; }
@@ -55,6 +56,17 @@
   .mini .t span { text-align:center; line-height:1.3; }
   .mini .t b { display:block; font-size:14px; }
   .lk { flex:1; min-width:180px; display:flex; flex-direction:column; gap:10px; }
+  /* 화면 테마 = 스타일 + 색을 하나로 (손님 앱과 같은 10가지) */
+  .look.th-mode { flex-direction:column; align-items:stretch; }
+  .look.th-mode .mini { width:170px; align-self:center; box-shadow:0 8px 24px rgba(0,0,0,.12); }
+  .themes { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .th { display:block; padding:0; border:2px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; text-align:left; cursor:pointer; font:inherit; transition:transform .15s ease; }
+  .th:active { transform:scale(.98); }
+  .th.on { border-color:var(--acc); box-shadow:0 0 0 2px var(--acc) inset; }
+  .th i { display:flex; align-items:flex-end; justify-content:space-between; height:44px; padding:6px 10px; font-style:normal; font-size:17px; font-weight:800; }
+  .th i u { width:14px; height:14px; border-radius:50%; border:2px solid rgba(255,255,255,.85); }
+  .th b { display:block; padding:6px 10px 8px; font-size:14px; color:#222; }
+  .th b small { display:block; font-size:12px; font-weight:400; color:#777; }
   .lk .chip { padding:7px 13px; font-size:15px; }
   .sw { display:flex; gap:10px; }
   .sw button { width:36px; height:36px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1.5px var(--line); cursor:pointer; }
@@ -86,6 +98,46 @@
   .scard .q input { margin-top:4px; }
   .picked-h { margin-top:18px; font-size:15px; font-weight:700; }
 
+  /* 눌러서 열고 닫는 칸 */
+  .intro2 { margin:8px 4px 0; padding:12px 14px; background:#fff; border:1px solid var(--line); border-radius:12px; font-size:15px; color:var(--sub); }
+  .intro2 b { color:var(--acc); }
+  section.acc { margin-top:10px; }
+  .acc-h { display:flex; align-items:center; gap:10px; width:100%; min-height:64px; padding:12px 16px; border:0; background:#fff; text-align:left; font:inherit; color:var(--ink); cursor:pointer; }
+  .acc-h .t { flex:1; font-size:17px; font-weight:700; line-height:1.35; }
+  .acc-h .t small { display:block; font-size:13.5px; font-weight:400; color:var(--sub); margin-top:2px; }
+  .acc-h .bd { font-size:13px; font-weight:700; color:var(--acc); background:var(--accSoft); border-radius:999px; padding:3px 10px; display:none; }
+  .acc-h .bd.has { display:inline-block; }
+  .acc-h .cv { width:10px; height:10px; border-right:2.5px solid #9AA59E; border-bottom:2.5px solid #9AA59E; transform:rotate(45deg); margin:-4px 4px 0 4px; transition:transform .25s ease; flex:none; }
+  section.acc.open .acc-h { background:var(--accSoft); }
+  section.acc.open .acc-h .cv { transform:rotate(-135deg); margin-top:4px; border-color:var(--acc); }
+  .acc-b { display:grid; grid-template-rows:0fr; transition:grid-template-rows .3s ease; }
+  .acc-b > * { overflow:hidden; min-height:0; }
+  .acc-b { display:none; }
+  section.acc.open .acc-b { display:block; border-top:1px solid var(--line); }
+  .fhint { font-size:14px; color:var(--sub); margin-bottom:8px; }
+  .feats { display:flex; flex-direction:column; gap:8px; }
+  .ft { border:1.5px solid var(--line); border-radius:12px; overflow:hidden; transition:border-color .15s ease; }
+  .ft.on { border-color:var(--acc); }
+  .ft-b { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:10px 14px; border:0; background:#fff; font:inherit; font-size:16px; text-align:left; color:var(--ink); cursor:pointer; }
+  .ft-b i { width:24px; height:24px; border:2px solid #C3CCC6; border-radius:7px; flex:none; position:relative; transition:background .15s ease, border-color .15s ease; }
+  .ft.on .ft-b { background:var(--accSoft); font-weight:700; color:var(--acc); }
+  .ft.on .ft-b i { background:var(--acc); border-color:var(--acc); }
+  .ft.on .ft-b i::after { content:""; position:absolute; left:7px; top:2px; width:6px; height:12px; border:solid #fff; border-width:0 2.5px 2.5px 0; transform:rotate(45deg); }
+  .ft-m { display:none; padding:10px 14px 12px; border-top:1px dashed var(--line); }
+  .ft.on .ft-m { display:block; }
+  .ft-m input[type=text] { font-size:16px; padding:9px 11px; }
+  .app { display:inline-flex; align-items:center; gap:4px; margin-top:8px; font-size:14px; font-weight:400; color:var(--sub); cursor:pointer; }
+  .app input { width:18px; height:18px; accent-color:var(--acc); }
+  .lb .app { display:flex; margin-top:4px; }
+
+  /* 💡 사장님 제안 메모 */
+  section.idea { margin-top:22px; border:1.5px solid #E7C873; background:#FFFBEF; }
+  section.idea h2 { background:#FFF3CF; color:#7A5A0E; }
+  section.idea .f { border-top:0; }
+  section.idea .chips { margin:10px 0; }
+  section.idea .chip { font-size:14.5px; padding:8px 13px; background:#fff; border-color:#EBD9A6; }
+  section.idea textarea { background:#fff; border-color:#EBD9A6; min-height:150px; }
+
   .agree { display:flex; gap:10px; align-items:flex-start; font-weight:400; }
   .agree input { width:24px; height:24px; margin-top:2px; accent-color:var(--acc); flex:none; }
 
@@ -106,6 +158,7 @@
 <div class="wrap">
   <p class="intro">사장님, 아래 칸을 채워 주시면 <strong>손님께 보낼 펜션 안내 영상과 안내 페이지</strong>를 만들어 드려요.<br>
   <span class="req">✱</span> 표시만 꼭 채우시고, 나머지는 아는 것만 적으셔도 돼요. 중간에 나가셔도 이어서 쓸 수 있어요.</p>
+  <p class="intro2">① 기본 정보 아래 칸들은 <b>눌러서 열어 보세요.</b> 우리 펜션에 있는 것만 체크하시면, 체크한 것만 손님 화면에 나와요.</p>
   <form id="form" autocomplete="off"></form>
   <button class="send" id="send">보내기</button>
   <p class="note">보내 주시면 영상이 완성된 뒤 카톡으로 보내 드려요.</p>
@@ -117,36 +170,71 @@
 /* ───────── 설문 항목 (여기만 고치면 설문지가 바뀜) ─────────
    type: text · tel · long · one(하나 고르기) · many(여러 개) · photo · look · agree
    req: 꼭 채우기 · when: 앞 답에 따라 보이기 · other: "직접 입력" 버튼 */
+/* ───────── 펜션 특징 카테고리 (눌러서 열고 닫음 · 여기만 고치면 항목이 바뀜) ─────────
+   항목마다: 있어요 체크 → 메모(선택) · 📱 앱에 보이기 */
+const FEATS = [
+  { id:"bbq",    title:"🔥 바비큐 · 불멍", sub:"그릴 · 숯 · 이용료 · 장작", items:[
+    ["own","객실 개별 바비큐","예) 객실 앞 테라스"],["shared","공용 바비큐장","예) 주차장 옆"],["char","숯 · 그릴 준비해 드려요","예) 숯 추가 5,000원"],
+    ["fee","이용료 있어요","예) 2만원 (2인 기준)"],["time","이용 시간이 정해져 있어요","예) 17~22시"],["fire","불멍 · 장작","예) 장작 1망 15,000원"],["meat","고기 세트 판매","예) 2인 39,000원"] ]},
+  { id:"pool",   title:"🏊 풀빌라 · 수영장", sub:"개별·공용 수영장 · 온수 · 안전", items:[
+    ["private","객실 개별 수영장",""],["shared","공용 수영장",""],["warm","온수 (따뜻한 물)","예) 1박 5만원 · 미리 말씀해 주세요"],
+    ["hours","운영 기간 · 시간","예) 6~9월, 10~21시"],["tube","튜브 · 구명조끼 대여","예) 튜브 5,000원"],["shallow","아이용 얕은 곳",""],["rule","안전 수칙","예) 보호자와 함께, 음식 금지"] ]},
+  { id:"kids",   title:"🧸 키즈", sub:"놀이 시설 · 아기 용품 · 안전", items:[
+    ["room","키즈 놀이방",""],["play","미끄럼틀 · 트램펄린 · 모래놀이",""],["crib","아기 침대",""],["chair","아기 의자",""],
+    ["bath","아기 욕조",""],["safe","안전 문 · 모서리 보호대",""],["kpool","키즈 수영장",""] ]},
+  { id:"pet",    title:"🐶 애견 동반", sub:"크기 · 마리 수 · 요금 · 운동장", items:[
+    ["small","소형견 가능","예) 7kg 이하"],["big","중·대형견 가능",""],["count","마리 수 제한","예) 2마리까지"],["fee","추가 요금","예) 1마리 1만원"],
+    ["run","애견 운동장",""],["goods","펫 용품 준비 (배변패드 · 식기)",""],["no","들어가면 안 되는 곳","예) 침대 · 소파 위"],["ppool","애견 수영장",""] ]},
+  { id:"glamp",  title:"⛺ 글램핑 · 카라반", sub:"전기 · 난방 · 화장실 · 데크", items:[
+    ["power","전기 사용","예) 콘센트 2구"],["heat","난방 (전기장판 · 난로)",""],["wc","개별 화장실 · 샤워",""],["wc2","공용 화장실 · 샤워","예) 관리동 1층"],["deck","개별 데크",""] ]},
+  { id:"couple", title:"💑 커플 · 독채", sub:"사생활 · 기념일 · 스파", items:[
+    ["alone","독채 (다른 손님과 안 마주쳐요)",""],["party","기념일 꾸미기","예) 풍선 · 가랜드 3만원"],["cake","꽃 · 케이크 준비",""],
+    ["spa","스파 · 월풀",""],["movie","빔프로젝터 · 넷플릭스",""] ]},
+  { id:"group",  title:"👥 단체 · 워크숍", sub:"세미나실 · 노래방 · 운동장", items:[
+    ["seminar","세미나실","예) 30명, 빔 있음"],["sing","노래방",""],["sport","족구장 · 운동장",""],["gbbq","단체 바비큐",""],["kitchen","대형 주방",""] ]},
+  { id:"nature", title:"🏞️ 계곡 · 자연 · 레저", sub:"계곡 · 산책 · 별 · 수상레저", items:[
+    ["valley","계곡 (걸어서 갈 수 있어요)","예) 걸어서 3분"],["depth","물 깊이 주의","예) 비 온 뒤 출입 금지"],["water","수상레저 연결","예) 바나나보트 할인"],
+    ["walk","산책길",""],["star","별 보기 좋아요",""] ]},
+  { id:"svc",    title:"📱 손님 앱 서비스", sub:"앱에서 손님이 할 수 있는 것", items:[
+    ["bbqbook","바비큐 시간 예약","손님이 앱에서 시간을 골라요"],["order","추가 주문 (숯 · 장작 · 튜브 등)","주문이 사장님께 바로 와요"],["req","요청함 (수건 · 고장 등)","손님 요청이 사장님께 와요"],
+    ["fac","부대시설 예약 (노래방 · 스파 등)",""],["video","안내 영상",""] ]}
+];
 const SECTIONS = [
-  { title:"① 기본 정보", items:[
-    { id:"name",  type:"text", label:"펜션 이름", req:true, ph:"예) 솔숲 펜션" },
+  { title:"① 우리 펜션 기본 정보", common:true, items:[
+    { id:"name",  type:"text", label:"펜션 이름", req:true, ph:"예) 솔숲 펜션", always:true },
     { id:"owner", type:"text", label:"사장님 호칭", help:"영상에서 이렇게 소개해요", ph:"예) 김 사장님 부부" },
     { id:"phone", type:"tel",  label:"연락처", req:true, help:"손님 급할 때 연락처", ph:"010-0000-0000" },
     { id:"addr",  type:"text", label:"내비 검색어", help:"주소도 괜찮아요", ph:"예) 가평 설악면 솔숲펜션" },
     { id:"ci",    type:"one",  label:"체크인", req:true, opts:["14시","15시","16시"], other:true },
-    { id:"co",    type:"one",  label:"체크아웃", req:true, opts:["10시","11시","12시"], other:true }
-  ]},
-  { title:"② 시설 안내", items:[
+    { id:"co",    type:"one",  label:"체크아웃", req:true, opts:["10시","11시","12시"], other:true },
     { id:"park",   type:"one",  label:"주차", opts:["펜션 바로 앞","별도 주차장","객실 앞 1대씩"], other:true },
     { id:"wifi",   type:"one",  label:"와이파이", opts:["돼요","안 돼요"] },
-    { id:"wifipw", type:"text", label:"와이파이 이름 / 비밀번호", help:"손님 안내 페이지에만 보여요", ph:"예) solsup / 12345678", when:a=>a.wifi==="돼요" },
-    { id:"bbq",    type:"one",  label:"바비큐", opts:["돼요","안 돼요"] },
-    { id:"bbqfee", type:"one",  label:"바비큐 이용료", opts:["무료","2만원","3만원"], other:true, when:a=>a.bbq==="돼요" },
-    { id:"pet",    type:"one",  label:"반려동물", opts:["돼요","소형견만","안 돼요"] },
+    { id:"wifipw", type:"text", label:"와이파이 이름 / 비밀번호", ph:"예) solsup / 12345678", when:a=>a.wifi==="돼요" },
     { id:"trash",  type:"text", label:"분리수거 장소", ph:"예) 주차장 옆 초록 창고" },
-    { id:"out",    type:"many", label:"퇴실 때 부탁", help:"여러 개 골라도 돼요", opts:["설거지","쓰레기 분리","이불 정리","키 반납","보일러 끄기"], other:true }
-  ]},
-  { title:"③ 손님이 자주 묻는 것", items:[
+    { id:"out",    type:"many", label:"퇴실 때 부탁", help:"여러 개 골라도 돼요", opts:["설거지","쓰레기 분리","이불 정리","키 반납","보일러 끄기"], other:true },
     { id:"faq",  type:"long", label:"자주 받는 질문", help:"적어 주신 건 AI가 대신 답해 드려요", ph:"예) 근처 마트 몇 시까지 해요? 계곡 가까워요?" },
     { id:"best", type:"text", label:"펜션 자랑 한마디", help:"영상 첫 장면에 들어가요", ph:"예) 밤에 별이 정말 잘 보여요" }
   ]},
-  { title:"④ 영상에 넣을 장면 고르기", items:[
+  ...FEATS.map(c => ({ title:c.title, sub:c.sub, acc:true, cat:c.id, items:[{ id:"cat_" + c.id, type:"feats", cat:c }] })),
+  { title:"🎬 영상에 넣을 장면", sub:"장면 5~8개 · 고른 장면만 사진", acc:true, items:[
     { id:"scenes", type:"scenes", label:"장면 5~8개 고르기", req:true, help:"고른 장면에만 사진을 올리시면 돼요. 사진이 없어도 영상은 만들어져요" }
   ]},
-  { title:"⑤ 안내 페이지 디자인", items:[
-    { id:"look", type:"look", label:"스타일 · 색상", help:"누르면 미리보기가 바뀌어요" }
+  { title:"🎨 손님 화면 테마", sub:"카드 10개 중 하나", acc:true, items:[
+    { id:"look", type:"look", label:"화면 테마", help:"카드 하나만 고르면 돼요 · 누르면 위 미리보기가 바뀌어요" }
   ]},
-  { title:"⑥ 동의", items:[
+  { title:"🙋 사장님 인사 (선택)", sub:"얼굴 사진 · 목소리", acc:true, items:[
+    { id:"face",  type:"media", label:"사장님 정면 사진 1장", accept:"image/*",
+      help:"영상 첫 인사에서 사장님 얼굴이 말하는 모습으로 만들어요. 밝은 곳에서, 얼굴이 화면 가운데 오게" },
+    { id:"voice", type:"media", label:"사장님 목소리 (10초~1분)", accept:"video/*,audio/*", maxMB:20,
+      help:"이 목소리로 영상 속 안내를 읽어 드려요. 길수록 자연스러워요 (1분이면 가장 좋아요). 영상이 크면 휴대폰 녹음 앱 파일도 돼요",
+      script:"안녕하세요, ○○펜션 사장 ○○○입니다. 저희 펜션에 오시는 길부터 체크인, 바비큐, 퇴실까지 미리 안내해 드릴게요. 편하게 쉬다 가세요." },
+    { id:"voiceAgree", type:"agree", label:"얼굴 · 목소리 사용 동의", reqIf:a => !!(MEDIA.face || MEDIA.voice), when:a => !!(MEDIA.face || MEDIA.voice),
+      text:"제 얼굴 사진과 목소리로 AI가 이 펜션 안내 영상을 만드는 데 동의합니다. 이 펜션 안내에만 쓰고, 요청하면 지워요." }
+  ]},
+  { title:"💡 사장님 제안 메모", idea:true, items:[
+    { id:"idea", type:"idea", label:"편하게 적어 주세요", help:"이런 게 있으면 좋겠다, 우리 펜션만의 특별한 것, 손님이 자주 불편해하는 것… 무엇이든 좋아요. 읽어 보고 다음 버전에 반영해 드릴게요." }
+  ]},
+  { title:"✅ 동의", items:[
     { id:"agree", type:"agree", label:"정보 사용 동의", req:true, text:"적어 주신 정보와 사진을 손님 안내 영상 · 페이지 제작에 쓰는 데 동의합니다." }
   ]}
 ];
@@ -188,34 +276,46 @@ const STYLES = {
 
 /* ───────── 답 (휴대폰에 임시 저장 → 나갔다 와도 이어서) ───────── */
 // ▼ 구글 Apps Script 웹 앱 주소 (배포 후 받은 주소를 따옴표 안에 붙여 넣기. 비어 있으면 미리보기 모드)
-const SERVER = "https://script.google.com/macros/s/AKfycbyLCsk5_XLE5q3o04Fn1U85_wdpPM1Gptdyt7UJFUQZZUyul4otz432fg32yZ-kDzAVjQ/exec";
+// v2 시험본: 진짜 응답이 쌓이지 않게 비워 둠. survey-server-v2.gs 를 배포한 뒤 그 주소를 넣으세요.
+// (지금 온라인 설문지 서버 주소: https://script.google.com/macros/s/AKfycbyLCsk5_XLE5q3o04Fn1U85_wdpPM1Gptdyt7UJFUQZZUyul4otz432fg32yZ-kDzAVjQ/exec )
+const SERVER = "https://script.google.com/macros/s/AKfycbyLCsk5_XLE5q3o04Fn1U85_wdpPM1Gptdyt7UJFUQZZUyul4otz432fg32yZ-kDzAVjQ/exec";   // 2026-12-20 v3 서버(버전 4) 연결
 
-const KEY = "pensionSurvey2";
+const KEY = "pensionSurvey3";
 const SPHOTO = {};  // 장면별 사진 { bbq: File } (보내기 누를 때 줄여서 올림)
+const MEDIA = {};   // 사장님 인사 { face: File, voice: File }
 let A = {};
 try { A = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 if (!A.look) A.look = { s:"hotel", c:0 };
 if (!Array.isArray(A.scenes)) A.scenes = [];
 if (!A.sceneAns) A.sceneAns = {};
+if (!A.f) A.f = {};        // 특징 { pool: { warm: { on:true, note:"", app:true } } }
+if (!A.hideApp) A.hideApp = {};  // 기본 정보 중 앱에 안 보일 것
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e) {} refresh(); };
 const ITEMS = SECTIONS.flatMap(s => s.items);
 const filled = v => Array.isArray(v) ? v.length > 0 : v !== undefined && v !== "" && v !== false && v !== 0;
-const ok = q => q.type === "scenes" ? A.scenes.length >= SMIN && A.scenes.length <= SMAX : filled(A[q.id]);
+const ok = q => q.type === "feats" ? Object.values(A.f[q.cat.id] || {}).some(x => x.on) : q.type === "media" ? !!MEDIA[q.id] : q.type === "scenes" ? A.scenes.length >= SMIN && A.scenes.length <= SMAX : filled(A[q.id]);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 
 function refresh() {
-  ITEMS.forEach(q => { if (q.when) document.getElementById("f_" + q.id).classList.toggle("hide", !q.when(A)); });
+  ITEMS.forEach(q => { if (q.when) document.getElementById("f_" + q.id)?.classList.toggle("hide", !q.when(A)); });
   ITEMS.forEach(q => { if (ok(q)) document.getElementById("f_" + q.id)?.classList.remove("miss"); });
-  const shown = ITEMS.filter(q => (!q.when || q.when(A)) && q.type !== "look");
+  const shown = ITEMS.filter(q => (!q.when || q.when(A)) && q.type !== "look" && q.type !== "media" && q.type !== "feats" && q.type !== "idea");
   const done = shown.filter(ok).length;
   document.getElementById("bar").style.width = (done / shown.length * 100) + "%";
   document.getElementById("cnt").textContent = `${done} / ${shown.length} 채움`;
+  if (typeof badges === "function") badges();
 }
 
 function build() {
   const form = document.getElementById("form");
   SECTIONS.forEach(s => {
-    const sec = el("section"); sec.appendChild(el("h2", "", s.title));
+    const sec = el("section", s.acc ? "acc" : s.idea ? "idea" : ""); let host = sec;
+    if (s.acc) {
+      const h = el("button", "acc-h"); h.type = "button"; h.setAttribute("aria-expanded", "false");
+      h.innerHTML = `<span class="t">${s.title}<small>${s.sub || ""}</small></span><span class="bd"></span><span class="cv" aria-hidden="true"></span>`;
+      host = el("div", "acc-b"); h.onclick = () => { const open = !sec.classList.contains("open"); sec.classList.toggle("open", open); h.setAttribute("aria-expanded", open); };
+      sec.dataset.k = s.cat || s.items[0].id; sec.append(h, host);
+    } else sec.appendChild(el("h2", "", s.title));
     s.items.forEach(q => {
       const f = el("div", q.type === "scenes" ? "f wide" : "f"); f.id = "f_" + q.id;
       const lb = el(["text","tel","long"].includes(q.type) ? "label" : "div", "lb");
@@ -223,7 +323,13 @@ function build() {
       lb.textContent = q.label;
       if (q.req) lb.insertAdjacentHTML("beforeend", ' <span class="req">✱</span>');
       if (q.help) lb.appendChild(el("span", "help")).textContent = q.help;
-      f.append(lb, field(q)); sec.appendChild(f);
+      if (s.common && !q.always) {   // 📱 앱에 보이기 (기본 켜짐)
+        const sw = el("label", "app"), c = el("input"); c.type = "checkbox"; c.checked = !A.hideApp[q.id];
+        c.onchange = () => { A.hideApp[q.id] = !c.checked; save(); }; sw.append(c, document.createTextNode(" 📱 앱에 보이기")); f._app = sw;
+      }
+      if (q.type === "idea") f.className = "f wide";
+      if (q.type === "feats") { f.className = "f wide"; f.append(field(q)); } else { const fb = field(q); if (f._app) fb.appendChild(f._app); f.append(lb, fb); }
+      host.appendChild(f);
     });
     form.appendChild(sec);
   });
@@ -276,15 +382,80 @@ function field(q) {
     }
     box.append(chips); if (q.other) box.append(oth); sync();
   }
+  if (q.type === "feats") box.appendChild(featBox(q.cat));
+  if (q.type === "idea") {   // 💡 제안 메모: 버튼을 누르면 첫 문장이 들어가요
+    const chips = el("div", "chips"), ta = el("textarea"); ta.id = "i_idea"; ta.rows = 6;
+    ta.placeholder = "예) 체크인 전에 짐만 맡길 수 있다는 안내도 넣고 싶어요.\n예) 우리 펜션은 아침에 빵을 구워 드려요. 이것도 자랑하고 싶어요.";
+    ta.value = A.idea || "";
+    ta.oninput = () => { A.idea = ta.value.trim(); save(); };
+    [["➕ 이런 항목도 있으면 좋겠어요","이런 항목도 있으면 좋겠어요: "],["⭐ 우리 펜션만의 특별한 것","우리 펜션만의 특별한 것: "],["😓 손님이 자주 불편해하는 것","손님이 자주 불편해하는 것: "],["💬 앱·영상에 바라는 점","앱·영상에 바라는 점: "]].forEach(([t, s]) => {
+      const c = el("button", "chip"); c.type = "button"; c.textContent = t;
+      c.onclick = () => { ta.value = (ta.value.trim() ? ta.value.trimEnd() + "\n" : "") + s; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.oninput(); };
+      chips.appendChild(c);
+    });
+    box.append(chips, ta);
+  }
+  if (q.type === "media") box.appendChild(mediaBox(q));
   if (q.type === "scenes") box.appendChild(sceneBox());
   if (q.type === "look") box.appendChild(lookBox());
   if (q.type === "agree") {
-    const l = el("label", "agree"), c = el("input"); c.type = "checkbox"; c.checked = !!A.agree;
-    c.onchange = () => { A.agree = c.checked; save(); };
+    const l = el("label", "agree"), c = el("input"); c.type = "checkbox"; c.checked = !!A[q.id];
+    c.onchange = () => { A[q.id] = c.checked; save(); };
     l.append(c, document.createTextNode(q.text)); box.appendChild(l);
   }
   return box;
 }
+
+/* ───────── 펜션 특징: 있어요 체크 → 메모 · 앱에 보이기 ───────── */
+function featBox(cat) {
+  const wrap = el("div", "feats"); const S = A.f[cat.id] = A.f[cat.id] || {};
+  wrap.appendChild(el("p", "fhint", "우리 펜션에 있는 것만 눌러 주세요. 없으면 그냥 두셔도 돼요."));
+  cat.items.forEach(([k, name, ph]) => {
+    const row = el("div", "ft"), b = el("button", "ft-b"); b.type = "button";
+    b.innerHTML = `<i aria-hidden="true"></i><span>${name}</span>`;
+    const more = el("div", "ft-m"), note = el("input"); note.type = "text"; note.placeholder = ph && ph.startsWith("예)") ? ph + " (안 적어도 돼요)" : "메모 (안 적어도 돼요)";
+    const sw = el("label", "app"), c = el("input"); c.type = "checkbox";
+    sw.append(c, document.createTextNode(" 📱 앱에 보이기"));
+    if (ph && !ph.startsWith("예)")) more.appendChild(el("p", "fhint", ph));
+    more.append(note, sw);
+    const paint = () => { const v = S[k] || {}; row.classList.toggle("on", !!v.on); b.setAttribute("aria-pressed", !!v.on); note.value = v.note || ""; c.checked = v.app !== false; };
+    b.onclick = () => { S[k] = { ...(S[k] || {}), on:!(S[k] && S[k].on) }; paint(); save(); if (S[k].on) note.focus({ preventScroll:true }); };
+    note.oninput = () => { S[k] = { ...(S[k] || { on:true }), note:note.value.trim() }; save(); };
+    c.onchange = () => { S[k] = { ...(S[k] || { on:true }), app:c.checked }; save(); };
+    row.append(b, more); wrap.appendChild(row); paint();
+  });
+  return wrap;
+}
+function badges() {
+  document.querySelectorAll("section.acc").forEach(sec => {
+    const k = sec.dataset.k, bd = sec.querySelector(".bd"); let n = 0;
+    if (A.f[k]) n = Object.values(A.f[k]).filter(x => x.on).length; else if (k === "scenes") n = A.scenes.length; else if (k === "look") n = 1; else if (k === "face") n = (MEDIA.face ? 1 : 0) + (MEDIA.voice ? 1 : 0);
+    bd.textContent = k === "look" ? "" : (n ? `✓ ${n}` : ""); bd.classList.toggle("has", n > 0);
+  });
+}
+const featText = () => FEATS.map(c => { const S = A.f[c.id] || {}; const on = c.items.filter(([k]) => S[k] && S[k].on);
+  return on.length ? `[${c.title}] ` + on.map(([k, n]) => n + (S[k].note ? `(${S[k].note})` : "") + (S[k].app === false ? " ·앱X" : "")).join(", ") : ""; }).filter(Boolean).join("\n");
+
+/* ───────── 사장님 인사: 사진 · 목소리 올리기 ───────── */
+function mediaBox(q) {
+  const wrap = el("div", "media");
+  if (q.script) wrap.appendChild(el("div", "fixed", "📖 읽을 문장 (예시)<br><b>" + q.script + "</b>"));
+  const pick = el("label", "rec"); pick.textContent = q.accept.startsWith("image") ? "📷 사진 고르기" : "🎙️ 영상 · 녹음 고르기";
+  const inp = el("input"); inp.type = "file"; inp.accept = q.accept; inp.style.display = "none"; pick.appendChild(inp);
+  const info = el("div", "help");
+  const paint = () => {
+    const m = MEDIA[q.id];
+    info.textContent = m ? "✅ " + m.name + " (" + (m.size / 1048576).toFixed(1) + "MB)" : "아직 안 골랐어요 (안 주셔도 영상은 만들어져요)";
+  };
+  inp.onchange = () => {
+    const f = inp.files[0]; if (!f) return;
+    if (q.maxMB && f.size > q.maxMB * 1048576) { MEDIA[q.id] = null; info.textContent = "⚠️ " + q.maxMB + "MB보다 커요. 30초 이하로 다시 찍거나, 카톡으로 보내 주세요."; return; }
+    MEDIA[q.id] = f; paint(); refresh();
+  };
+  wrap.append(pick, info); paint();
+  return wrap;
+}
+const fileData = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
 
 /* ───────── 장면 고르기 ───────── */
 function sceneBox() {
@@ -367,8 +538,11 @@ function sceneBox() {
 }
 
 function lookBox() {
-  const wrap = el("div", "look"), mini = el("div", "mini"), lk = el("div", "lk");
-  const chips = el("div", "chips"), sw = el("div", "sw"), cname = el("div", "cname");
+  // 손님 앱과 같은 10가지 테마 (스타일마다 잘 어울리는 색 2개). 답은 그대로 A.look = { s, c }
+  const THEMES = [["hotel",0],["hotel",2],["simple",0],["simple",1],["cute",0],["cute",1],["rustic",0],["rustic",1],["modern",0],["modern",1]];
+  const FONT = { hotel:"Noto Serif KR, serif", simple:"inherit", cute:"Jua, sans-serif", rustic:"Nanum Pen Script, cursive", modern:"inherit" };
+  if (!THEMES.some(([s, c]) => s === A.look.s && c === A.look.c)) A.look = { s:"hotel", c:0 };
+  const wrap = el("div", "look th-mode"), mini = el("div", "mini"), grid = el("div", "themes");
   const paint = () => {
     const { s, c } = A.look, [n, ink, acc, paper, hero, heroT] = STYLES[s].colors[c];
     mini.style.background = paper;
@@ -376,29 +550,21 @@ function lookBox() {
       <div class="t" style="color:${ink}"><span>입실<b>${(A.ci || "15시")}</b></span><span>퇴실<b>${(A.co || "11시")}</b></span></div>
       <div style="margin:0 8px 10px;padding:6px;border-radius:8px;text-align:center;background:${ink};color:${paper}">▶ 영상 보기</div>`;
     mini.querySelector("b").textContent = A.name || "우리 펜션";
-    [...chips.children].forEach(b => b.classList.toggle("on", b.dataset.k === s));
-    sw.innerHTML = "";
-    STYLES[s].colors.forEach((col, i) => {
-      const b = el("button", i === c ? "on" : ""); b.type = "button"; b.title = col[0]; b.setAttribute("aria-label", col[0]);
-      b.style.background = `linear-gradient(135deg, ${col[4]} 50%, ${col[2]} 50%)`;
-      b.onclick = () => { A.look.c = i; save(); paint(); }; sw.appendChild(b);
-    });
-    cname.textContent = `${STYLES[s].name} · ${n}`;
+    [...grid.children].forEach(b => b.classList.toggle("on", b.dataset.s === s && +b.dataset.c === c));
   };
-  Object.entries(STYLES).forEach(([k, v]) => {
-    const b = el("button", "chip"); b.type = "button"; b.dataset.k = k; b.textContent = v.name;
-    b.onclick = () => { A.look = { s:k, c:0 }; save(); paint(); }; chips.appendChild(b);
+  THEMES.forEach(([s, c]) => {
+    const k = STYLES[s].colors[c], b = el("button", "th"); b.type = "button"; b.dataset.s = s; b.dataset.c = c;
+    b.innerHTML = `<i style="background:${k[4]};color:${k[5]};font-family:${FONT[s]}">가나<u style="background:${k[2]}"></u></i><b>${STYLES[s].name}<small>${k[0]}</small></b>`;
+    b.onclick = () => { A.look = { s, c }; save(); paint(); }; grid.appendChild(b);
   });
-  lk.append(chips, sw, cname); wrap.append(mini, lk);
+  wrap.append(mini, grid);
   document.addEventListener("input", paint);   // 이름 · 시간 적으면 미리보기에 바로 반영
-  document.addEventListener("click", e => { if (e.target.closest(".chip")) setTimeout(paint); });
   paint();
   return wrap;
 }
-
 document.getElementById("send").onclick = () => {
   document.querySelectorAll(".f.miss").forEach(f => f.classList.remove("miss"));
-  const miss = ITEMS.filter(q => q.req && !ok(q));
+  const miss = ITEMS.filter(q => (q.req || (q.reqIf && q.reqIf(A))) && !ok(q));
   if (miss.length) {
     miss.forEach(q => document.getElementById("f_" + q.id).classList.add("miss"));
     document.getElementById("f_" + miss[0].id).scrollIntoView({ behavior:"smooth", block:"center" });
@@ -440,13 +606,24 @@ async function submit() {
     const res = await post({ kind:"answers", a:{ ...A, look:{ style:st.name, color:st.colors[A.look.c][0] },
       scenes: chosen.map(s => s.name).join(", "),
       sceneIds: chosen.map(s => s.id).join(","),
-      sceneAns: chosen.filter(s => A.sceneAns[s.id]).map(s => `[${s.name}] ${A.sceneAns[s.id]}`).join("\n") } });
+      sceneAns: chosen.filter(s => A.sceneAns[s.id]).map(s => `[${s.name}] ${A.sceneAns[s.id]}`).join("\n"),
+      feats: featText(), hideApp: Object.keys(A.hideApp).filter(k => A.hideApp[k]).join(",") } });
     if (!res.ok) throw new Error(res.error);
     let fail = 0;
     const ups = chosen.filter(s => SPHOTO[s.id]);
     for (let i = 0; i < ups.length; i++) {
       btn.textContent = `사진 올리는 중… ${i + 1} / ${ups.length}`;
       try { const r = await post({ kind:"photo", id:res.id, n:ups[i].id, data:await shrink(SPHOTO[ups[i].id].file) }); if (!r.ok) fail++; } catch (e) { fail++; }
+    }
+    // 사장님 인사: 사진은 줄여서, 목소리 영상은 그대로 (파일 이름 owner_face.jpg / owner_voice.mp4)
+    if (MEDIA.face) {
+      btn.textContent = "사장님 사진 올리는 중…";
+      try { const r = await post({ kind:"photo", id:res.id, n:"owner_face", data:await shrink(MEDIA.face) }); if (!r.ok) fail++; } catch (e) { fail++; }
+    }
+    if (MEDIA.voice) {
+      btn.textContent = "목소리 영상 올리는 중… (조금 걸려요)";
+      const ext = (MEDIA.voice.name.split(".").pop() || "mp4").toLowerCase().slice(0, 5);
+      try { const r = await post({ kind:"media", id:res.id, n:"owner_voice." + ext, mime:MEDIA.voice.type || "video/mp4", data:await fileData(MEDIA.voice) }); if (!r.ok) fail++; } catch (e) { fail++; }
     }
     if (fail) document.querySelector("#done p").innerHTML = `영상이 완성되면 카톡으로 보내 드릴게요.<br>사진 ${fail}장은 올라가지 않았어요. 카톡으로 보내 주세요 🙏`;
     else document.querySelector("#done p").textContent = "영상이 완성되면 카톡으로 보내 드릴게요.";
