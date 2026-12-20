@@ -147,6 +147,47 @@
   .done.show { display:block; }
   .done h2 { font-size:20px; margin-bottom:6px; }
   .done p { color:var(--sub); font-size:15px; }
+  /* 🛠 관리자 모드 */
+  .adm-link { display:block; margin:36px auto 10px; background:none; border:0; color:var(--sub); font-size:13px; text-decoration:underline; cursor:pointer; padding:10px; }
+  #adm { position:fixed; inset:0; z-index:50; background:#F4F1EA; display:none; flex-direction:column; }
+  #adm.show { display:flex; }
+  #adm .top { background:#2B2A27; color:#fff; padding:12px 14px; display:flex; align-items:center; gap:8px; }
+  #adm .top b { flex:1; font-size:17px; }
+  #adm .top button { background:#ffffff22; color:#fff; border:0; border-radius:8px; padding:8px 12px; font-size:14px; }
+  #adm .tabs { display:flex; gap:6px; overflow-x:auto; padding:10px 12px; background:#fff; border-bottom:1px solid var(--line); flex:none; }
+  #adm .tabs button { flex:none; border:1px solid var(--line); background:#fff; border-radius:999px; padding:9px 13px; font-size:14px; color:inherit; }
+  #adm .tabs button.on { background:#2B2A27; color:#fff; border-color:#2B2A27; }
+  #adm .body { flex:1; overflow-y:auto; padding:14px 12px 110px; }
+  #adm .in { max-width:640px; margin:0 auto; }
+  #adm .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; }
+  #adm .card.off { opacity:.5; }
+  #adm details.card > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; font-weight:700; font-size:15px; min-height:30px; }
+  #adm details.card > summary::-webkit-details-marker { display:none; }
+  #adm details.card > summary::after { content:"▾"; margin-left:auto; color:var(--sub); }
+  #adm details[open].card > summary::after { content:"▴"; }
+  #adm .tag { font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; background:#EEE; color:#555; flex:none; }
+  #adm .tag.y { background:#FFF4D6; color:#8A6400; }
+  #adm label.k { display:block; font-size:12.5px; color:var(--sub); margin:10px 0 4px; font-weight:400; }
+  #adm input[type=text], #adm input[type=number], #adm input[type=password], #adm textarea, #adm select { width:100%; font:inherit; font-size:15px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:inherit; }
+  #adm .row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  #adm .grow { flex:1; min-width:0; }
+  #adm .mini { border:1px solid var(--line); background:#fff; border-radius:8px; min-width:40px; height:40px; font-size:15px; color:inherit; }
+  #adm .mini:disabled { opacity:.3; }
+  #adm .mini { flex:none; width:44px; padding:0; }
+  #adm details .row:last-child, #adm .item > .row { justify-content:flex-end; margin-top:8px; }
+  #adm .ck { display:inline-flex; align-items:center; gap:6px; font-size:14px; margin:10px 14px 0 0; font-weight:400; }
+  #adm .ck input { width:20px; height:20px; accent-color:var(--acc); }
+  #adm .item { border-top:1px dashed var(--line); padding-top:8px; margin-top:8px; }
+  #adm .add { width:100%; border:1.5px dashed var(--acc); color:var(--acc); background:#fff; border-radius:10px; padding:13px; font-size:15px; font-weight:700; margin-top:6px; }
+  #adm .hint { font-size:13.5px; color:var(--sub); margin:0 0 12px; line-height:1.55; }
+  #adm .bar2 { position:fixed; left:0; right:0; bottom:0; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--line); display:flex; gap:8px; }
+  #adm .bar2 button { padding:15px; border-radius:12px; border:1px solid var(--line); background:#fff; font-size:15px; font-weight:700; color:inherit; }
+  #adm .bar2 .save { flex:1; background:var(--acc); color:#fff; border-color:var(--acc); }
+  #adm .kv { font-size:14px; padding:6px 0; border-bottom:1px solid #f0ede6; white-space:pre-wrap; word-break:break-word; }
+  #adm .kv b { display:block; font-size:12px; color:var(--sub); font-weight:400; }
+  #adm .sw { width:44px; height:30px; border-radius:6px; flex:none; display:grid; place-items:center; font-size:12px; }
+  #adm a { color:var(--acc); font-weight:700; }
+  #admToast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#2B2A27; color:#fff; padding:12px 18px; border-radius:999px; font-size:14px; z-index:60; display:none; }
 </style>
 </head>
 <body>
@@ -164,6 +205,7 @@
   <p class="note">보내 주시면 영상이 완성된 뒤 카톡으로 보내 드려요.</p>
   <div class="done" id="done"><h2>보내 주셔서 감사합니다! 🎬</h2>
     <p>영상이 완성되면 카톡으로 보내 드릴게요.</p></div>
+  <button class="adm-link" id="admBtn" type="button">🔒 관리자</button>
 </div>
 
 <script>
@@ -172,7 +214,7 @@
    req: 꼭 채우기 · when: 앞 답에 따라 보이기 · other: "직접 입력" 버튼 */
 /* ───────── 펜션 특징 카테고리 (눌러서 열고 닫음 · 여기만 고치면 항목이 바뀜) ─────────
    항목마다: 있어요 체크 → 메모(선택) · 📱 앱에 보이기 */
-const FEATS = [
+const FEATS0 = [
   { id:"bbq",    title:"🔥 바비큐 · 불멍", sub:"그릴 · 숯 · 이용료 · 장작", items:[
     ["own","객실 개별 바비큐","예) 객실 앞 테라스"],["shared","공용 바비큐장","예) 주차장 옆"],["char","숯 · 그릴 준비해 드려요","예) 숯 추가 5,000원"],
     ["fee","이용료 있어요","예) 2만원 (2인 기준)"],["time","이용 시간이 정해져 있어요","예) 17~22시"],["fire","불멍 · 장작","예) 장작 1망 15,000원"],["meat","고기 세트 판매","예) 2인 39,000원"] ]},
@@ -202,8 +244,7 @@ const FEATS = [
     ["bbqbook","바비큐 시간 예약","손님이 앱에서 시간을 골라요"],["order","추가 주문 (숯 · 장작 · 튜브 등)","주문이 사장님께 바로 와요"],["req","요청함 (수건 · 고장 등)","손님 요청이 사장님께 와요"],
     ["fac","부대시설 예약 (노래방 · 스파 등)",""],["video","안내 영상",""] ]}
 ];
-const SECTIONS = [
-  { title:"① 우리 펜션 기본 정보", common:true, items:[
+const BASIC0 = [
     { id:"name",  type:"text", label:"펜션 이름", req:true, ph:"예) 솔숲 펜션", always:true },
     { id:"owner", type:"text", label:"사장님 호칭", help:"영상에서 이렇게 소개해요", ph:"예) 김 사장님 부부" },
     { id:"phone", type:"tel",  label:"연락처", req:true, help:"손님 급할 때 연락처", ph:"010-0000-0000" },
@@ -217,10 +258,12 @@ const SECTIONS = [
     { id:"out",    type:"many", label:"퇴실 때 부탁", help:"여러 개 골라도 돼요", opts:["설거지","쓰레기 분리","이불 정리","키 반납","보일러 끄기","에어컨 끄기"], other:true },
     { id:"faq",  type:"long", label:"자주 받는 질문", help:"적어 주신 건 AI가 대신 답해 드려요", ph:"예) 근처 마트 몇 시까지 해요? 계곡 가까워요?" },
     { id:"best", type:"text", label:"펜션 자랑 한마디", help:"영상 첫 장면에 들어가요", ph:"예) 밤에 별이 정말 잘 보여요" }
-  ]},
+];
+const sectionsOf = () => [
+  { title:T.basicTitle, common:true, items:BASIC },
   ...FEATS.map(c => ({ title:c.title, sub:c.sub, acc:true, cat:c.id, items:[{ id:"cat_" + c.id, type:"feats", cat:c }] })),
-  { title:"🎬 영상에 넣을 장면", sub:"장면 5~8개 · 고른 장면만 사진", acc:true, items:[
-    { id:"scenes", type:"scenes", label:"장면 5~8개 고르기", req:true, help:"고른 장면에만 사진을 올리시면 돼요. 사진이 없어도 영상은 만들어져요" }
+  { title:"🎬 영상에 넣을 장면", sub:`장면 ${SMIN}~${SMAX}개 · 고른 장면만 사진`, acc:true, items:[
+    { id:"scenes", type:"scenes", label:`장면 ${SMIN}~${SMAX}개 고르기`, req:true, help:"고른 장면에만 사진을 올리시면 돼요. 사진이 없어도 영상은 만들어져요" }
   ]},
   { title:"🎨 손님 화면 테마", sub:"카드 10개 중 하나", acc:true, items:[
     { id:"look", type:"look", label:"화면 테마", help:"카드 하나만 고르면 돼요 · 누르면 위 미리보기가 바뀌어요" }
@@ -234,16 +277,16 @@ const SECTIONS = [
     { id:"voiceAgree", type:"agree", label:"얼굴 · 목소리 사용 동의", reqIf:a => !!(MEDIA.face || MEDIA.voice), when:a => !!(MEDIA.face || MEDIA.voice),
       text:"제 얼굴 사진과 목소리로 AI가 이 펜션 안내 영상을 만드는 데 동의합니다. 이 펜션 안내에만 쓰고, 요청하면 지워요." }
   ]},
-  { title:"💡 사장님 제안 메모", idea:true, items:[
-    { id:"idea", type:"idea", label:"편하게 적어 주세요", help:"이런 게 있으면 좋겠다, 우리 펜션만의 특별한 것, 손님이 자주 불편해하는 것… 무엇이든 좋아요. 읽어 보고 다음 버전에 반영해 드릴게요." }
+  { title:T.ideaTitle, idea:true, items:[
+    { id:"idea", type:"idea", label:"편하게 적어 주세요", help:T.ideaHelp }
   ]},
   { title:"✅ 동의", items:[
-    { id:"agree", type:"agree", label:"정보 사용 동의", req:true, text:"적어 주신 정보와 사진을 손님 안내 영상 · 페이지 제작에 쓰는 데 동의합니다." }
+    { id:"agree", type:"agree", label:"정보 사용 동의", req:true, text:T.agreeText }
   ]}
 ];
 
 /* 영상 장면 20개 (scene-recipes.html 의 레시피와 같은 id) */
-const SCENES = [
+const SCENES0 = [
   {id:"road",g:"도착·입실",name:"오시는 길",photo:"마지막 갈림길 또는 입구 간판",tip:"차에서 보이는 방향으로, 간판이 보이게",ask:"헷갈리는 갈림길이 있나요? (예: 다리 건너 바로 오른쪽)"},
   {id:"park",g:"도착·입실",name:"주차",photo:"주차장 전체",tip:"차 2~3대 들어간 모습이면 더 좋아요"},
   {id:"checkin",g:"도착·입실",name:"체크인 방법",photo:"현관문 · 도어락 · 키 보관함",tip:"번호판이 안 보이게 살짝 비켜서",ask:"입실은 어떻게 하나요? (도어락 비번 문자 / 사장님이 맞이 / 키 보관함)"},
@@ -267,8 +310,56 @@ const SCENES = [
   {id:"proud",g:"규칙·퇴실",name:"사장님 자랑 한마디",photo:"펜션에서 제일 자랑하고 싶은 곳",tip:"제일 예쁜 사진 1장"}
 ];
 const GROUP_ICON = { "도착·입실":"🚗", "객실·시설":"🛏", "즐길 거리":"🌲", "규칙·퇴실":"🗑" };
-const RECOMMEND = ["road","park","checkin","room","bbq","trash","checkout"];
-const SMIN = 5, SMAX = 8;
+const RECOMMEND0 = ["road","park","checkin","room","bbq","trash","checkout"];
+const THEMES_ALL = [["hotel",0],["hotel",2],["simple",0],["simple",1],["cute",0],["cute",1],["rustic",0],["rustic",1],["modern",0],["modern",1]];
+/* 사장님이 보는 글자 (관리자 모드에서 바꿀 수 있음) */
+const T0 = {
+  head:"🏡 펜션 안내 영상 만들기 · 사장님 설문지",
+  intro:"사장님, 아래 칸을 채워 주시면 손님께 보낼 펜션 안내 영상과 안내 페이지를 만들어 드려요.\n✱ 표시만 꼭 채우시고, 나머지는 아는 것만 적으셔도 돼요. 중간에 나가셔도 이어서 쓸 수 있어요.",
+  intro2:"① 기본 정보 아래 칸들은 눌러서 열어 보세요. 우리 펜션에 있는 것만 체크하시면, 체크한 것만 손님 화면에 나와요.",
+  basicTitle:"① 우리 펜션 기본 정보",
+  ideaTitle:"💡 사장님 제안 메모",
+  ideaHelp:"이런 게 있으면 좋겠다, 우리 펜션만의 특별한 것, 손님이 자주 불편해하는 것… 무엇이든 좋아요. 읽어 보고 다음 버전에 반영해 드릴게요.",
+  ideaChips:"➕ 이런 항목도 있으면 좋겠어요\n⭐ 우리 펜션만의 특별한 것\n😓 손님이 자주 불편해하는 것\n💬 앱·영상에 바라는 점",
+  agreeText:"적어 주신 정보와 사진을 손님 안내 영상 · 페이지 제작에 쓰는 데 동의합니다.",
+  sendNote:"보내 주시면 영상이 완성된 뒤 카톡으로 보내 드려요.",
+  doneTitle:"보내 주셔서 감사합니다! 🎬",
+  doneText:"영상이 완성되면 카톡으로 보내 드릴게요."
+};
+/* 지금 쓰는 값 (applyCfg 가 채움) */
+let T = { ...T0 }, BASIC_ALL = [], BASIC = [], FEATS_ALL = [], FEATS = [], SCENES_ALL = [], SCENES = [], RECOMMEND = [], SMIN = 5, SMAX = 8;
+let THEMES = THEMES_ALL, THEME_DEF = "hotel:0", REMOVED = [], SECTIONS = [], ITEMS = [];
+const clone = o => JSON.parse(JSON.stringify(o));
+// 처음 목록 + 관리자 설정 합치기 (설정에 없는 새 기본 항목은 뒤에 붙임, 지운 것은 removed)
+function mergeList(base, over, removed) {
+  if (!over) return base.map(x => ({ ...x }));
+  const by = Object.fromEntries(base.map(x => [x.id, x]));
+  const out = over.filter(o => !removed.includes(o.id)).map(o => ({ ...(by[o.id] || {}), ...o }));
+  base.forEach(b => { if (!over.some(o => o.id === b.id) && !removed.includes(b.id)) out.push({ ...b }); });
+  return out;
+}
+function applyCfg(cfg) {
+  cfg = cfg || {}; REMOVED = cfg.removed || [];
+  T = { ...T0, ...(cfg.t || {}) };
+  BASIC_ALL = mergeList(BASIC0, cfg.basic, REMOVED); BASIC = BASIC_ALL.filter(b => !b.hide || b.id === "name");
+  FEATS_ALL = mergeList(FEATS0, cfg.feats, REMOVED); FEATS = FEATS_ALL.filter(c => !c.hide);
+  SCENES_ALL = mergeList(SCENES0.map(s => ({ ...s, rec: RECOMMEND0.includes(s.id) })), cfg.scenes, REMOVED); SCENES = SCENES_ALL.filter(s => !s.hide);
+  RECOMMEND = SCENES.filter(s => s.rec).map(s => s.id);
+  SMIN = Math.max(1, +cfg.smin || 5); SMAX = Math.max(SMIN, +cfg.smax || 8);
+  THEMES = cfg.themes ? THEMES_ALL.filter(([s, c]) => cfg.themes.includes(s + ":" + c)) : THEMES_ALL;
+  if (!THEMES.length) THEMES = THEMES_ALL;
+  THEME_DEF = cfg.themeDef && THEMES.some(([s, c]) => s + ":" + c === cfg.themeDef) ? cfg.themeDef : THEMES[0].join(":");
+  SECTIONS = sectionsOf(); ITEMS = SECTIONS.flatMap(s => s.items);
+  if (Array.isArray(A.scenes)) A.scenes = A.scenes.filter(id => SCENES.some(s => s.id === id));
+  // 화면 글자
+  const html = (k, sel) => { const e = document.querySelector(sel); if (e._o === undefined) e._o = e.innerHTML; e.innerHTML = T[k] !== T0[k] ? esc(T[k]).replace(/\n/g, "<br>") : e._o; };
+  document.querySelector("header b").textContent = T.head;
+  html("intro", ".intro"); html("intro2", ".intro2");
+  document.querySelector(".note").textContent = T.sendNote;
+  document.querySelector("#done h2").textContent = T.doneTitle;
+  document.querySelector("#done p").textContent = T.doneText;
+}
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 
 const STYLES = {
   hotel:  { name:"호텔", colors:[["블랙 & 골드","#1C1B19","#B8975A","#FAFAF8","#1C1B19","#fff"],["네이비 & 샴페인","#1B2A41","#C9B37E","#F8F9FA","#1B2A41","#fff"],["포레스트 & 브라스","#1F3A2E","#B08D57","#F8FAF8","#1F3A2E","#fff"],["버건디 & 로즈골드","#4A1C24","#D4A593","#FBF9F9","#4A1C24","#fff"],["차콜 & 실버","#2E3133","#B9BCC0","#F9F9F9","#2E3133","#fff"]] },
@@ -289,13 +380,12 @@ const SPHOTO = {};  // 장면별 사진 { bbq: File } (보내기 누를 때 줄�
 const MEDIA = {};   // 사장님 인사 { face: File, voice: File }
 let A = {};
 try { A = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
-if (!A.look) A.look = { s:"hotel", c:0 };
+if (!A.look) A.look = { s:"", c:0 };   // 테마는 lookBox 에서 기본값(관리자 설정)으로
 if (!Array.isArray(A.scenes)) A.scenes = [];
 if (!A.sceneAns) A.sceneAns = {};
 if (!A.f) A.f = {};        // 특징 { pool: { warm: { on:true, note:"", app:true } } }
 if (!A.hideApp) A.hideApp = {};  // 기본 정보 중 앱에 안 보일 것
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e) {} refresh(); };
-const ITEMS = SECTIONS.flatMap(s => s.items);
 const filled = v => Array.isArray(v) ? v.length > 0 : v !== undefined && v !== "" && v !== false && v !== 0;
 const ok = q => q.type === "feats" ? Object.values(A.f[q.cat.id] || {}).some(x => x.on) : q.type === "media" ? !!MEDIA[q.id] : q.type === "scenes" ? A.scenes.length >= SMIN && A.scenes.length <= SMAX : filled(A[q.id]);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
@@ -392,7 +482,7 @@ function field(q) {
     ta.placeholder = "예) 체크인 전에 짐만 맡길 수 있다는 안내도 넣고 싶어요.\n예) 우리 펜션은 아침에 빵을 구워 드려요. 이것도 자랑하고 싶어요.";
     ta.value = A.idea || "";
     ta.oninput = () => { A.idea = ta.value.trim(); save(); };
-    [["➕ 이런 항목도 있으면 좋겠어요","이런 항목도 있으면 좋겠어요: "],["⭐ 우리 펜션만의 특별한 것","우리 펜션만의 특별한 것: "],["😓 손님이 자주 불편해하는 것","손님이 자주 불편해하는 것: "],["💬 앱·영상에 바라는 점","앱·영상에 바라는 점: "]].forEach(([t, s]) => {
+    T.ideaChips.split("\n").map(x => x.trim()).filter(Boolean).map(x => [x, x.replace(/^[^\p{L}\p{N}]+/u, "").trim() + ": "]).forEach(([t, s]) => {
       const c = el("button", "chip"); c.type = "button"; c.textContent = t;
       c.onclick = () => { ta.value = (ta.value.trim() ? ta.value.trimEnd() + "\n" : "") + s; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.oninput(); };
       chips.appendChild(c);
@@ -464,7 +554,7 @@ const fileData = f => new Promise((ok, no) => { const r = new FileReader(); r.on
 /* ───────── 장면 고르기 ───────── */
 function sceneBox() {
   const wrap = el("div");
-  const rec = el("button", "rec", "⭐ 추천 7개로 채우기"); rec.type = "button";
+  const rec = el("button", "rec", `⭐ 추천 ${RECOMMEND.length}개로 채우기`); rec.type = "button"; if (!RECOMMEND.length) rec.style.display = "none";
   const cnt = el("div", "scount", '<div class="bar"><i></i></div><span></span>');
   const fixed = el("div", "fixed", "🎬 처음 <b>사장님 인사</b>와 끝 <b>배달 안내</b>는 항상 들어가요 (고르지 않으셔도 돼요)");
   const picks = el("div"), list = el("div");
@@ -487,7 +577,7 @@ function sceneBox() {
     picks.appendChild(chips);
   });
   rec.onclick = () => {
-    if (A.scenes.length && !confirm("지금 고른 장면을 추천 7개로 바꿀까요?")) return;
+    if (A.scenes.length && !confirm(`지금 고른 장면을 추천 ${RECOMMEND.length}개로 바꿀까요?`)) return;
     Object.keys(SPHOTO).forEach(k => { if (!RECOMMEND.includes(k)) delete SPHOTO[k]; });
     A.scenes = [...RECOMMEND]; draw();
   };
@@ -498,7 +588,7 @@ function sceneBox() {
     const n = A.scenes.length, good = n >= SMIN && n <= SMAX;
     cnt.className = "scount " + (good ? "ok" : n ? "no" : "");
     cnt.querySelector("i").style.width = Math.min(n / SMAX, 1) * 100 + "%";
-    cnt.querySelector("span").textContent = msg || (n < SMIN ? `${n}개 골랐어요 · ${SMIN - n}개 더 골라 주세요` : `${n}개 골랐어요 ✓ (5~8개)`);
+    cnt.querySelector("span").textContent = msg || (n < SMIN ? `${n}개 골랐어요 · ${SMIN - n}개 더 골라 주세요` : `${n}개 골랐어요 ✓ (${SMIN}~${SMAX}개)`);
     picks.querySelectorAll(".chip").forEach(c => {
       const on = A.scenes.includes(c.dataset.s);
       c.classList.toggle("on", on); c.classList.toggle("full", !on && n >= SMAX);
@@ -543,9 +633,8 @@ function sceneBox() {
 
 function lookBox() {
   // 손님 앱과 같은 10가지 테마 (스타일마다 잘 어울리는 색 2개). 답은 그대로 A.look = { s, c }
-  const THEMES = [["hotel",0],["hotel",2],["simple",0],["simple",1],["cute",0],["cute",1],["rustic",0],["rustic",1],["modern",0],["modern",1]];
   const FONT = { hotel:"Noto Serif KR, serif", simple:"inherit", cute:"Jua, sans-serif", rustic:"Nanum Pen Script, cursive", modern:"inherit" };
-  if (!THEMES.some(([s, c]) => s === A.look.s && c === A.look.c)) A.look = { s:"hotel", c:0 };
+  if (!A.lookPicked || !THEMES.some(([s, c]) => s === A.look.s && c === A.look.c)) {   /* 사장님이 아직 안 골랐으면 관리자 기본 테마 */ const [s, c] = THEME_DEF.split(":"); A.look = { s, c:+c }; }
   const wrap = el("div", "look th-mode"), mini = el("div", "mini"), grid = el("div", "themes");
   const paint = () => {
     const { s, c } = A.look, [n, ink, acc, paper, hero, heroT] = STYLES[s].colors[c];
@@ -559,7 +648,7 @@ function lookBox() {
   THEMES.forEach(([s, c]) => {
     const k = STYLES[s].colors[c], b = el("button", "th"); b.type = "button"; b.dataset.s = s; b.dataset.c = c;
     b.innerHTML = `<i style="background:${k[4]};color:${k[5]};font-family:${FONT[s]}">가나<u style="background:${k[2]}"></u></i><b>${STYLES[s].name}<small>${k[0]}</small></b>`;
-    b.onclick = () => { A.look = { s, c }; save(); paint(); }; grid.appendChild(b);
+    b.onclick = () => { A.look = { s, c }; A.lookPicked = true; save(); paint(); }; grid.appendChild(b);
   });
   wrap.append(mini, grid);
   document.addEventListener("input", paint);   // 이름 · 시간 적으면 미리보기에 바로 반영
@@ -601,7 +690,7 @@ async function submit() {
     document.getElementById("done").classList.add("show");
     document.getElementById("done").scrollIntoView({ behavior:"smooth" });
   };
-  if (!SERVER) { document.querySelector("#done p").innerHTML = "영상이 완성되면 카톡으로 보내 드릴게요.<br>※ 미리보기 모드라 저장되지 않았어요 (서버 주소를 넣으면 저장돼요)"; return finish(); }
+  if (!SERVER) { document.querySelector("#done p").innerHTML = esc(T.doneText) + "<br>※ 미리보기 모드라 저장되지 않았어요 (서버 주소를 넣으면 저장돼요)"; return finish(); }
 
   btn.disabled = true; btn.textContent = "보내는 중…";
   try {
@@ -611,7 +700,7 @@ async function submit() {
       scenes: chosen.map(s => s.name).join(", "),
       sceneIds: chosen.map(s => s.id).join(","),
       sceneAns: chosen.filter(s => A.sceneAns[s.id]).map(s => `[${s.name}] ${A.sceneAns[s.id]}`).join("\n"),
-      feats: featText(), hideApp: Object.keys(A.hideApp).filter(k => A.hideApp[k]).join(",") } });
+      feats: featText(), extra: BASIC.filter(b => b.extra && filled(A[b.id])).map(b => `[${b.label}] ${[].concat(A[b.id]).join(", ")}`).join("\n"), hideApp: Object.keys(A.hideApp).filter(k => A.hideApp[k]).join(",") } });
     if (!res.ok) throw new Error(res.error);
     let fail = 0;
     const ups = chosen.filter(s => SPHOTO[s.id]);
@@ -629,8 +718,8 @@ async function submit() {
       const ext = (MEDIA.voice.name.split(".").pop() || "mp4").toLowerCase().slice(0, 5);
       try { const r = await post({ kind:"media", id:res.id, n:"owner_voice." + ext, mime:MEDIA.voice.type || "video/mp4", data:await fileData(MEDIA.voice) }); if (!r.ok) fail++; } catch (e) { fail++; }
     }
-    if (fail) document.querySelector("#done p").innerHTML = `영상이 완성되면 카톡으로 보내 드릴게요.<br>사진 ${fail}장은 올라가지 않았어요. 카톡으로 보내 주세요 🙏`;
-    else document.querySelector("#done p").textContent = "영상이 완성되면 카톡으로 보내 드릴게요.";
+    if (fail) document.querySelector("#done p").innerHTML = `${esc(T.doneText)}<br>사진 ${fail}장은 올라가지 않았어요. 카톡으로 보내 주세요 🙏`;
+    else document.querySelector("#done p").textContent = T.doneText;
     try { localStorage.removeItem(KEY); } catch (e) {}
     finish();
   } catch (e) {
@@ -640,7 +729,277 @@ async function submit() {
   }
 }
 
-build();
+/* ───────── 🛠 관리자 모드 (비밀번호는 서버에만 있어요) ─────────
+   🔒 관리자 → 비밀번호 → 문구 · 기본 정보 · 카테고리 · 장면 · 테마 고치기 → 💾 저장
+   저장하면 구글 시트 "설정" 탭에 한 줄 쌓이고, 사장님들이 다음에 열 때 바뀐 설문지가 보여요. */
+let PW = "", SHEET_URL = "", ADM_TAB = "text", D = null;
+const ADM_OPEN = new Set();
+const nid = p => p + Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 5);
+const draftNow = () => clone({ t:T, basic:BASIC_ALL, feats:FEATS_ALL, scenes:SCENES_ALL, smin:SMIN, smax:SMAX,
+  themes:THEMES.map(x => x.join(":")), themeDef:THEME_DEF, removed:REMOVED });
+const dirty = () => D && JSON.stringify(D) !== JSON.stringify(draftNow());
+function toast(m) { let b = document.getElementById("admToast"); if (!b) { b = el("div"); b.id = "admToast"; document.body.appendChild(b); }
+  b.textContent = m; b.style.display = "block"; clearTimeout(b._t); b._t = setTimeout(() => b.style.display = "none", 2600); }
+const txt = (tag, cls, s) => { const e = el(tag, cls); e.textContent = s; return e; };
+function fld(o, k, label, opt = {}) {   // o[k] 를 고치는 칸
+  const w = el("div"); w.appendChild(txt("label", "k", label));
+  const i = el(opt.long ? "textarea" : "input");
+  if (opt.long) i.rows = opt.rows || 3; else i.type = opt.num ? "number" : "text";
+  i.value = opt.list ? (o[k] || []).join(", ") : (o[k] ?? "");
+  if (opt.ph) i.placeholder = opt.ph;
+  i.oninput = () => { o[k] = opt.list ? i.value.split(",").map(s => s.trim()).filter(Boolean) : opt.num ? +i.value : i.value; };
+  w.appendChild(i); return w;
+}
+function chk(o, k, label, inv) {
+  const l = el("label", "ck"), c = el("input"); c.type = "checkbox"; c.checked = inv ? !o[k] : !!o[k];
+  c.onchange = () => { o[k] = inv ? !c.checked : c.checked; admDraw(); };
+  l.append(c, document.createTextNode(label)); return l;
+}
+function mover(list, i, onDel) {   // ▲ ▼ 🗑
+  const r = el("div", "row");
+  [["▲", -1, "위로"], ["▼", 1, "아래로"]].forEach(([t, d, n]) => {
+    const b = txt("button", "mini", t); b.type = "button"; b.setAttribute("aria-label", n); b.disabled = i + d < 0 || i + d >= list.length;
+    b.onclick = e => { e.preventDefault(); [list[i], list[i + d]] = [list[i + d], list[i]]; admDraw(); }; r.appendChild(b);
+  });
+  if (onDel) { const b = txt("button", "mini", "🗑"); b.type = "button"; b.setAttribute("aria-label", "지우기");
+    b.onclick = e => { e.preventDefault(); if (confirm("지울까요? (저장해야 반영돼요)")) { onDel(); admDraw(); } }; r.appendChild(b); }
+  return r;
+}
+function fold(id, head, tags) {   // 눌러서 여닫는 카드 (열림 상태 기억)
+  const d = el("details", "card"), s = el("summary");
+  s.appendChild(txt("span", "grow", head)); (tags || []).forEach(([t, y]) => s.appendChild(txt("span", "tag" + (y ? " y" : ""), t)));
+  d.appendChild(s); d.open = ADM_OPEN.has(id); d.ontoggle = () => d.open ? ADM_OPEN.add(id) : ADM_OPEN.delete(id);
+  return d;
+}
+const addBtn = (label, fn) => { const b = txt("button", "add", label); b.type = "button"; b.onclick = () => { fn(); admDraw(); }; return b; };
+const removeId = id => { if (!D.removed.includes(id)) D.removed.push(id); };
+
+function admOpen() {
+  let box = document.getElementById("adm");
+  if (!box) { box = el("div"); box.id = "adm"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "관리자 모드"); document.body.appendChild(box); }
+  box.classList.add("show"); document.body.style.overflow = "hidden";
+  if (!PW) return admLogin(box);
+  D = D || draftNow(); admDraw();
+}
+function admClose() {
+  if (dirty() && !confirm("저장하지 않은 고침이 있어요. 그냥 나갈까요?")) return;
+  D = null; document.getElementById("adm").classList.remove("show"); document.body.style.overflow = "";
+}
+function admLogin(box) {
+  box.innerHTML = `<div class="top"><b>🔒 관리자 모드</b><button type="button" id="admX">닫기</button></div>
+    <div class="body"><div class="in"><div class="card"><label class="k" for="admPw">비밀번호</label>
+    <input type="password" id="admPw" inputmode="numeric" autocomplete="off" maxlength="20">
+    <p class="hint" id="admMsg" style="margin:8px 0 0"></p><button class="add" type="button" id="admGo">들어가기</button></div></div></div>`;
+  const inp = box.querySelector("#admPw"), msg = box.querySelector("#admMsg");
+  box.querySelector("#admX").onclick = admClose;
+  const go = async () => {
+    if (!SERVER) { msg.textContent = "서버 주소가 없어 관리자 모드를 쓸 수 없어요"; return; }
+    msg.textContent = "확인 중…";
+    try {
+      const r = await post({ kind:"login", pw:inp.value });
+      if (r.ok) { PW = inp.value; SHEET_URL = r.sheet || ""; D = draftNow(); admDraw(); }
+      else msg.textContent = r.error === "locked" ? "여러 번 틀려서 10분 동안 잠겼어요" : "비밀번호가 달라요";
+    } catch (e) { msg.textContent = "인터넷 연결을 확인해 주세요"; }
+  };
+  box.querySelector("#admGo").onclick = go; inp.onkeydown = e => { if (e.key === "Enter") go(); };
+  setTimeout(() => inp.focus(), 50);
+}
+const TABS = [["text","✏️ 문구"],["basic","① 기본 정보"],["feats","📂 카테고리"],["scenes","🎬 장면"],["theme","🎨 테마"],["answers","📥 받은 설문"],["qa","💬 질문함"],["set","⚙️ 설정"]];
+function admDraw() {
+  const box = document.getElementById("adm"), old = box.querySelector(".body"), keep = old && box.dataset.tab === ADM_TAB ? old.scrollTop : 0;
+  box.dataset.tab = ADM_TAB;
+  box.innerHTML = `<div class="top"><b>🛠 관리자 모드</b><button type="button" id="admX">나가기</button></div><div class="tabs" role="tablist"></div>
+    <div class="body"><div class="in"></div></div><div class="bar2"><button type="button" class="undo">↩ 되돌리기</button><button type="button" class="save">💾 저장 · 사장님 화면에 반영</button></div>`;
+  box.querySelector("#admX").onclick = admClose;
+  const tabs = box.querySelector(".tabs");
+  TABS.forEach(([k, n]) => { const b = txt("button", k === ADM_TAB ? "on" : "", n); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", k === ADM_TAB);
+    b.onclick = () => { ADM_TAB = k; admDraw(); }; tabs.appendChild(b); });
+  const body = box.querySelector(".in");
+  ({ text:admText, basic:admBasic, feats:admFeats, scenes:admScenes, theme:admTheme, answers:admAnswers, qa:admQA, set:admSet })[ADM_TAB](body);
+  const bar = box.querySelector(".bar2"); bar.style.display = ["answers", "qa", "set"].includes(ADM_TAB) ? "none" : "";
+  bar.querySelector(".undo").onclick = () => { if (!dirty() || confirm("저장하기 전으로 모두 되돌릴까요?")) { D = draftNow(); admDraw(); } };
+  bar.querySelector(".save").onclick = admSave;
+  box.querySelector(".body").scrollTop = keep;
+  tabs.querySelector(".on")?.scrollIntoView({ inline:"center", block:"nearest" });
+}
+async function admSave() {
+  if (!D.themes.length) return alert("테마를 1개 이상 보이게 해 주세요");
+  if (D.smin < 1 || D.smax < D.smin) return alert("장면 개수: 최소는 1 이상, 최대는 최소보다 크게 해 주세요");
+  const btn = document.querySelector("#adm .save"); btn.disabled = true; btn.textContent = "저장 중…";
+  try {
+    const r = await post({ kind:"config", pw:PW, cfg:D });
+    if (!r.ok) throw new Error(r.error);
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(D)); } catch (e) {}
+    applyCfg(D); rebuild(); D = draftNow(); admDraw(); toast("저장했어요 ✓ 사장님 화면에 바로 반영돼요");
+  } catch (e) { btn.disabled = false; btn.textContent = "💾 저장 · 사장님 화면에 반영"; alert("저장하지 못했어요 (" + (e.message === "pw" ? "비밀번호가 바뀌었어요. 다시 들어와 주세요" : e.message || "인터넷") + ")"); }
+}
+
+/* ✏️ 문구 */
+function admText(b) {
+  b.appendChild(txt("p", "hint", "사장님이 보는 설문지 글자를 바꿔요. 줄을 바꾸면 화면에서도 줄이 바뀌어요."));
+  const c = el("div", "card"); b.appendChild(c);
+  [["head","맨 위 제목"],["intro","첫 안내 글",1],["intro2","두 번째 안내 글",1],["basicTitle","① 기본 정보 제목"],["ideaTitle","제안 메모 제목"],["ideaHelp","제안 메모 설명",1],
+   ["ideaChips","제안 메모 버튼 (한 줄에 하나)",1],["agreeText","동의 문장",1],["sendNote","보내기 버튼 아래 글"],["doneTitle","보낸 뒤 제목"],["doneText","보낸 뒤 글"]]
+   .forEach(([k, n, long]) => c.appendChild(fld(D.t, k, n, { long, rows: k === "ideaChips" ? 5 : 3 })));
+}
+/* ① 기본 정보 */
+const TYPE_N = { text:"짧은 글", tel:"전화번호", long:"긴 글", one:"하나 고르기", many:"여러 개 고르기" };
+function admBasic(b) {
+  b.appendChild(txt("p", "hint", "① 기본 정보 칸이에요. ▲▼로 순서를 바꾸고, 숨기면 사장님 화면에서 빠져요. 맨 아래에서 새 질문을 더할 수 있어요."));
+  D.basic.forEach((q, i) => {
+    const d = fold("b_" + q.id, q.label || "(이름 없음)", [[TYPE_N[q.type] || q.type], ...(q.req ? [["✱ 꼭", 1]] : []), ...(q.hide ? [["숨김"]] : []), ...(q.extra ? [["새 질문", 1]] : [])]);
+    if (q.hide) d.classList.add("off");
+    d.appendChild(fld(q, "label", "질문 이름"));
+    if (q.extra) {
+      const w = el("div"); w.appendChild(txt("label", "k", "답하는 방식")); const s = el("select");
+      ["text", "long", "one", "many"].forEach(t => { const o = txt("option", "", TYPE_N[t]); o.value = t; o.selected = q.type === t; s.appendChild(o); });
+      s.onchange = () => { q.type = s.value; if (!q.opts) q.opts = []; admDraw(); }; w.appendChild(s); d.appendChild(w);
+    }
+    d.appendChild(fld(q, "help", "설명 (작은 글씨)"));
+    if (["text", "tel", "long"].includes(q.type)) d.appendChild(fld(q, "ph", "예시 글 (흐린 글씨)"));
+    if (["one", "many"].includes(q.type)) d.appendChild(fld(q, "opts", "고를 수 있는 것 (쉼표로 나눠요)", { list:1, ph:"예) 14시, 15시, 16시" }));
+    const ck = el("div");
+    if (q.id !== "name") { ck.appendChild(chk(q, "req", "✱ 꼭 채우기")); ck.appendChild(chk(q, "hide", "숨기기")); }
+    if (["one", "many"].includes(q.type)) ck.appendChild(chk(q, "other", "✏️ 직접 입력 버튼"));
+    d.appendChild(ck);
+    d.appendChild(mover(D.basic, i, q.extra ? () => D.basic.splice(i, 1) : null));
+    b.appendChild(d);
+  });
+  b.appendChild(addBtn("➕ 새 질문 더하기", () => { const id = nid("x_"); D.basic.push({ id, type:"text", label:"새 질문", help:"", ph:"", opts:[], extra:true }); ADM_OPEN.add("b_" + id); }));
+}
+/* 📂 카테고리 */
+function admFeats(b) {
+  b.appendChild(txt("p", "hint", "눌러서 여는 카테고리예요. 카테고리를 누르면 안의 항목을 고치고, 더하고, 지울 수 있어요. 메모 칸 예시가 \"예)\"로 시작하면 흐린 글씨, 아니면 설명으로 보여요."));
+  D.feats.forEach((c, i) => {
+    const d = fold("c_" + c.id, c.title, [[c.items.length + "개"], ...(c.hide ? [["숨김"]] : [])]);
+    if (c.hide) d.classList.add("off");
+    d.append(fld(c, "title", "카테고리 이름 (이모지 포함)"), fld(c, "sub", "작은 설명"));
+    c.items.forEach((it, j) => {
+      const r = el("div", "item");
+      r.append(fld(it, 1, `항목 ${j + 1}`), fld(it, 2, "메모 칸 예시 / 설명"), mover(c.items, j, () => c.items.splice(j, 1)));
+      d.appendChild(r);
+    });
+    d.appendChild(addBtn("➕ 항목 더하기", () => c.items.push([nid("i"), "새 항목", ""])));
+    const ck = el("div"); ck.appendChild(chk(c, "hide", "카테고리 숨기기")); d.appendChild(ck);
+    d.appendChild(mover(D.feats, i, () => { removeId(c.id); D.feats.splice(i, 1); }));
+    b.appendChild(d);
+  });
+  b.appendChild(addBtn("➕ 새 카테고리 더하기", () => { const id = nid("c"); D.feats.push({ id, title:"🆕 새 카테고리", sub:"", items:[[nid("i"), "새 항목", ""]] }); ADM_OPEN.add("c_" + id); }));
+}
+/* 🎬 장면 */
+function admScenes(b) {
+  b.appendChild(txt("p", "hint", "영상에 넣을 장면 목록이에요. ⭐추천은 '추천으로 채우기' 버튼에 들어가요. 묶음 이름이 같으면 같은 줄에 모여요."));
+  const n = el("div", "card"); n.appendChild(txt("b", "", "고를 장면 수"));
+  const r = el("div", "row"); const a = fld(D, "smin", "최소", { num:1 }), z = fld(D, "smax", "최대", { num:1 }); a.className = z.className = "grow"; r.append(a, z); n.appendChild(r); b.appendChild(n);
+  const groups = [...new Set(D.scenes.map(s => s.g))], dl = el("datalist"); dl.id = "admGroups";
+  groups.forEach(g => { const o = el("option"); o.value = g; dl.appendChild(o); }); b.appendChild(dl);
+  D.scenes.forEach((s, i) => {
+    const d = fold("s_" + s.id, s.name, [[s.g], ...(s.rec ? [["⭐ 추천", 1]] : []), ...(s.hide ? [["숨김"]] : [])]);
+    if (s.hide) d.classList.add("off");
+    const g = fld(s, "g", "묶음 (예: 즐길 거리)"); g.querySelector("input").setAttribute("list", "admGroups");
+    d.append(fld(s, "name", "장면 이름"), g, fld(s, "photo", "필요한 사진"), fld(s, "tip", "사진 찍는 팁"), fld(s, "ask", "사장님께 물어볼 것 (비우면 질문 없음)"));
+    const ck = el("div"); ck.append(chk(s, "rec", "⭐ 추천"), chk(s, "ours", "사진은 우리가 준비"), chk(s, "hide", "숨기기")); d.appendChild(ck);
+    d.appendChild(mover(D.scenes, i, () => { removeId(s.id); D.scenes.splice(i, 1); }));
+    b.appendChild(d);
+  });
+  b.appendChild(addBtn("➕ 새 장면 더하기", () => { const id = nid("s"); D.scenes.push({ id, g:"즐길 거리", name:"새 장면", photo:"", tip:"", ask:"" }); ADM_OPEN.add("s_" + id); }));
+}
+/* 🎨 테마 */
+function admTheme(b) {
+  b.appendChild(txt("p", "hint", "사장님이 고를 수 있는 화면 테마예요. 보이기를 끄면 목록에서 빠지고, ⭐기본은 처음에 골라져 있어요."));
+  THEMES_ALL.forEach(([s, c]) => {
+    const k = s + ":" + c, col = STYLES[s].colors[c], card = el("div", "card row");
+    const sw = txt("span", "sw", "가나"); sw.style.background = col[4]; sw.style.color = col[5];
+    const on = el("label", "ck"), oc = el("input"); oc.type = "checkbox"; oc.checked = D.themes.includes(k);
+    oc.onchange = () => { D.themes = oc.checked ? [...D.themes, k] : D.themes.filter(x => x !== k); if (D.themeDef === k && !oc.checked) D.themeDef = D.themes[0] || ""; admDraw(); };
+    on.append(oc, document.createTextNode("보이기"));
+    const df = el("label", "ck"), dr = el("input"); dr.type = "radio"; dr.name = "admDef"; dr.checked = D.themeDef === k; dr.disabled = !oc.checked;
+    dr.onchange = () => { D.themeDef = k; }; df.append(dr, document.createTextNode("⭐ 기본"));
+    card.append(sw, txt("span", "grow", `${STYLES[s].name} · ${col[0]}`), on, df);
+    if (!oc.checked) card.classList.add("off");
+    b.appendChild(card);
+  });
+}
+/* 📥 받은 설문 */
+async function admAnswers(b) {
+  b.appendChild(txt("p", "hint", "사장님들이 보낸 설문 (최근 50건, 새것부터). 자세한 표와 사진은 구글 시트 · 드라이브에서 볼 수 있어요."));
+  if (SHEET_URL) { const a = txt("a", "", "📊 구글 시트 열기"); a.href = SHEET_URL; a.target = "_blank"; a.rel = "noopener"; const p = el("p", "hint"); p.appendChild(a); b.appendChild(p); }
+  const list = txt("div", "hint", "불러오는 중…"); b.appendChild(list);
+  try {
+    const r = await post({ kind:"list", pw:PW }); if (!r.ok) throw new Error(r.error);
+    list.textContent = `모두 ${r.total}건`; list.className = "hint";
+    r.rows.forEach((row, i) => {
+      const get = h => (row.find(x => x[0] === h) || [])[1] || "";
+      const d = fold("a_" + get("접수번호"), `${get("펜션 이름") || "(이름 없음)"}`, [[get("접수 시각")]]);
+      row.forEach(([h, v]) => {
+        const kv = el("div", "kv"); kv.appendChild(txt("b", "", h));
+        if (/^https?:\/\//.test(v)) { const a = txt("a", "", "열기 ↗"); a.href = v; a.target = "_blank"; a.rel = "noopener"; kv.appendChild(a); } else kv.appendChild(document.createTextNode(v));
+        d.appendChild(kv);
+      });
+      b.appendChild(d);
+    });
+  } catch (e) { list.textContent = "불러오지 못했어요 (" + (e.message || "인터넷") + ")"; }
+}
+/* 💬 질문함 */
+async function admQA(b) {
+  b.appendChild(txt("p", "hint", "손님 채팅이 답하지 못한 질문이에요. 답을 적고 '공개'를 켜면, 다음 손님부터 채팅이 그 답을 말해요."));
+  const list = txt("div", "hint", "불러오는 중…"); b.appendChild(list);
+  try {
+    const r = await post({ kind:"qa_list", pw:PW }); if (!r.ok) throw new Error(r.error);
+    list.textContent = r.items.length ? `질문 ${r.items.length}개` : "아직 질문이 없어요";
+    r.items.forEach(q => {
+      const c = el("div", "card"); c.appendChild(txt("b", "", q.q)); c.appendChild(txt("p", "hint", `${q.p || "펜션 미상"} · ${q.time}`));
+      const ta = el("textarea"); ta.rows = 2; ta.value = q.a; ta.placeholder = "답을 적어 주세요";
+      const ck = el("label", "ck"), cb = el("input"); cb.type = "checkbox"; cb.checked = q.pub; ck.append(cb, document.createTextNode("공개 (손님 채팅이 이 답을 써요)"));
+      const sv = txt("button", "add", "이 답 저장"); sv.type = "button";
+      sv.onclick = async () => { sv.disabled = true; sv.textContent = "저장 중…";
+        try { const x = await post({ kind:"qa_save", pw:PW, row:q.row, a:ta.value, pub:cb.checked }); if (!x.ok) throw 0; sv.textContent = "저장했어요 ✓"; }
+        catch (e) { sv.textContent = "저장 실패 · 다시 누르기"; } sv.disabled = false; };
+      c.append(ta, ck, sv); b.appendChild(c);
+    });
+  } catch (e) { list.textContent = "불러오지 못했어요 (" + (e.message || "인터넷") + ")"; }
+}
+/* ⚙️ 설정 */
+function admSet(b) {
+  const c1 = el("div", "card"); c1.appendChild(txt("b", "", "🔑 비밀번호 바꾸기"));
+  const o = { a:"", b:"" }; c1.append(fld(o, "a", "새 비밀번호 (4~20자)"), fld(o, "b", "한 번 더"));
+  c1.querySelectorAll("input").forEach(i => { i.type = "password"; i.autocomplete = "new-password"; });
+  const go = txt("button", "add", "비밀번호 바꾸기"); go.type = "button";
+  go.onclick = async () => {
+    if (o.a.length < 4) return alert("4자 이상으로 정해 주세요"); if (o.a !== o.b) return alert("두 칸이 서로 달라요");
+    try { const r = await post({ kind:"setpw", pw:PW, newpw:o.a }); if (!r.ok) throw new Error(r.error); PW = o.a; toast("비밀번호를 바꿨어요 ✓"); admDraw(); }
+    catch (e) { alert("바꾸지 못했어요 (" + (e.message || "인터넷") + ")"); }
+  };
+  c1.appendChild(go); b.appendChild(c1);
+  const c2 = el("div", "card"); c2.appendChild(txt("b", "", "↩ 처음 설문지로 되돌리기"));
+  c2.appendChild(txt("p", "hint", "관리자 모드에서 고친 것을 모두 지우고 처음 설문지로 돌아가요. 예전 설정은 구글 시트 '설정' 탭에 기록으로 남아 있어요."));
+  const rs = txt("button", "add", "처음으로 되돌리기"); rs.type = "button";
+  rs.onclick = async () => {
+    if (!confirm("고친 것을 모두 지우고 처음 설문지로 되돌릴까요?")) return;
+    try { const r = await post({ kind:"config", pw:PW, cfg:null }); if (!r.ok) throw new Error(r.error);
+      try { localStorage.removeItem(CFG_KEY); } catch (e) {} applyCfg(null); rebuild(); D = draftNow(); toast("처음 설문지로 되돌렸어요 ✓"); admDraw(); }
+    catch (e) { alert("되돌리지 못했어요 (" + (e.message || "인터넷") + ")"); }
+  };
+  c2.appendChild(rs); b.appendChild(c2);
+  const c3 = el("div", "card"); c3.appendChild(txt("b", "", "📊 저장되는 곳"));
+  c3.appendChild(txt("p", "hint", "사장님 답 → 구글 시트 '응답' 탭 · 사진 → 드라이브 '펜션 설문 사진' · 관리자 설정 → '설정' 탭 · 손님 질문 → '질문함' 탭"));
+  if (SHEET_URL) { const a = txt("a", "", "구글 시트 열기 ↗"); a.href = SHEET_URL; a.target = "_blank"; a.rel = "noopener"; c3.appendChild(a); }
+  b.appendChild(c3);
+}
+
+/* ───────── 시작: 저장해 둔 설정으로 그리고 → 서버의 최신 설정이 다르면 다시 그림 ───────── */
+const CFG_KEY = "pensionSurveyCfg";
+function rebuild() { document.getElementById("form").innerHTML = ""; build(); }
+let CFG0 = null; try { CFG0 = JSON.parse(localStorage.getItem(CFG_KEY)); } catch (e) {}
+applyCfg(CFG0); build();
+if (SERVER) fetch(SERVER + "?action=config").then(r => r.json()).then(r => {
+  if (!r.ok) return; const s = JSON.stringify(r.cfg || null);
+  if (s === JSON.stringify(CFG0)) return;
+  try { r.cfg ? localStorage.setItem(CFG_KEY, s) : localStorage.removeItem(CFG_KEY); } catch (e) {}
+  CFG0 = r.cfg || null; if (!D) { applyCfg(CFG0); rebuild(); }
+}).catch(() => {});
+document.getElementById("admBtn").onclick = admOpen;
+if (/[?&]admin\b/.test(location.search)) admOpen();
 </script>
 </body>
 </html>
