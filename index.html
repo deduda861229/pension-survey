@@ -191,10 +191,13 @@ const FEATS = [
     ["alone","독채 (다른 손님과 안 마주쳐요)",""],["party","기념일 꾸미기","예) 풍선 · 가랜드 3만원"],["cake","꽃 · 케이크 준비",""],
     ["spa","스파 · 월풀",""],["movie","빔프로젝터 · 넷플릭스",""] ]},
   { id:"group",  title:"👥 단체 · 워크숍", sub:"세미나실 · 노래방 · 운동장", items:[
-    ["seminar","세미나실","예) 30명, 빔 있음"],["sing","노래방",""],["sport","족구장 · 운동장",""],["gbbq","단체 바비큐",""],["kitchen","대형 주방",""] ]},
-  { id:"nature", title:"🏞️ 계곡 · 자연 · 레저", sub:"계곡 · 산책 · 별 · 수상레저", items:[
+    ["seminar","세미나실","예) 30명, 빔 있음"],["sport","족구장 · 운동장",""],["gbbq","단체 바비큐",""],["kitchen","대형 주방",""] ]},
+  { id:"nature", title:"🏞️ 계곡 · 자연 · 레저 · 즐길거리", sub:"계곡 · 노래방 · 놀이 · 수상레저 · 별", items:[
     ["valley","계곡 (걸어서 갈 수 있어요)","예) 걸어서 3분"],["depth","물 깊이 주의","예) 비 온 뒤 출입 금지"],["water","수상레저 연결","예) 바나나보트 할인"],
-    ["walk","산책길",""],["star","별 보기 좋아요",""] ]},
+    ["walk","산책길",""],["star","별 보기 좋아요",""],
+    ["sing","노래방","예) 관리동 2층 · 객실 안"],["singtime","노래방 사용 가능 시간","예) 10~22시 (밤 10시 이후 금지)"],["singfee","노래방 요금","예) 1시간 1만원 · 무료"],
+    ["singbook","노래방 미리 예약","예) 사장님께 카톡으로 예약"],["singrule","노래방 주의사항","예) 마이크 정리 · 음료 반입 금지"],
+    ["table","탁구 · 포켓볼 · 게임기",""],["board","보드게임 · 장난감 대여",""],["bike","자전거 대여","예) 1시간 5,000원"] ]},
   { id:"svc",    title:"📱 손님 앱 서비스", sub:"앱에서 손님이 할 수 있는 것", items:[
     ["bbqbook","바비큐 시간 예약","손님이 앱에서 시간을 골라요"],["order","추가 주문 (숯 · 장작 · 튜브 등)","주문이 사장님께 바로 와요"],["req","요청함 (수건 · 고장 등)","손님 요청이 사장님께 와요"],
     ["fac","부대시설 예약 (노래방 · 스파 등)",""],["video","안내 영상",""] ]}
@@ -211,7 +214,7 @@ const SECTIONS = [
     { id:"wifi",   type:"one",  label:"와이파이", opts:["돼요","안 돼요"] },
     { id:"wifipw", type:"text", label:"와이파이 이름 / 비밀번호", ph:"예) solsup / 12345678", when:a=>a.wifi==="돼요" },
     { id:"trash",  type:"text", label:"분리수거 장소", ph:"예) 주차장 옆 초록 창고" },
-    { id:"out",    type:"many", label:"퇴실 때 부탁", help:"여러 개 골라도 돼요", opts:["설거지","쓰레기 분리","이불 정리","키 반납","보일러 끄기"], other:true },
+    { id:"out",    type:"many", label:"퇴실 때 부탁", help:"여러 개 골라도 돼요", opts:["설거지","쓰레기 분리","이불 정리","키 반납","보일러 끄기","에어컨 끄기"], other:true },
     { id:"faq",  type:"long", label:"자주 받는 질문", help:"적어 주신 건 AI가 대신 답해 드려요", ph:"예) 근처 마트 몇 시까지 해요? 계곡 가까워요?" },
     { id:"best", type:"text", label:"펜션 자랑 한마디", help:"영상 첫 장면에 들어가요", ph:"예) 밤에 별이 정말 잘 보여요" }
   ]},
@@ -255,6 +258,7 @@ const SCENES = [
   {id:"night",g:"즐길 거리",name:"별 · 야경 · 사계절",photo:"밤하늘 · 야경 · 계절 풍경",tip:"휴대폰 야간 모드로"},
   {id:"food",g:"즐길 거리",name:"근처 맛집",photo:"사장님 추천 식당 1곳 (간판 · 음식)",tip:"식당 허락 받고 찍기",ask:"추천 맛집 이름 · 거리 · 대표 메뉴"},
   {id:"play",g:"즐길 거리",name:"놀거리 · 관광지",photo:"근처 관광지 1곳",tip:"인터넷 사진 말고 직접 찍은 것",ask:"추천 놀거리 2~3곳 (이름 · 차로 몇 분)"},
+  {id:"karaoke",g:"즐길 거리",name:"노래방",photo:"노래방 내부 (화면 · 마이크)",tip:"불 켜고 화면이 켜진 모습으로",ask:"사용 가능 시간 · 요금 · 예약 방법 (예: 10~22시, 1시간 1만원, 카톡 예약)"},
   {id:"store",g:"즐길 거리",name:"근처 마트 · 편의점",photo:"(우리가 준비) 편의점 · 빙수 사진",tip:"사장님은 사진 안 주셔도 돼요",ours:1},
   {id:"pet",g:"규칙·퇴실",name:"반려동물",photo:"반려견 놀 수 있는 마당 (가능한 펜션만)",tip:"안 되는 펜션은 사진 없이 카드로"},
   {id:"quiet",g:"규칙·퇴실",name:"조용한 시간",photo:"밤의 펜션 외관",tip:"불 켜진 밤 사진",ask:"조용히 해야 하는 시간 (예: 22시)"},
@@ -413,7 +417,7 @@ function featBox(cat) {
   cat.items.forEach(([k, name, ph]) => {
     const row = el("div", "ft"), b = el("button", "ft-b"); b.type = "button";
     b.innerHTML = `<i aria-hidden="true"></i><span>${name}</span>`;
-    const more = el("div", "ft-m"), note = el("input"); note.type = "text"; note.placeholder = ph && ph.startsWith("예)") ? ph + " (안 적어도 돼요)" : "메모 (안 적어도 돼요)";
+    const more = el("div", "ft-m"), note = el("input"); note.type = "text"; note.placeholder = ph && ph.startsWith("예)") ? ph : "메모 (안 적어도 돼요)";
     const sw = el("label", "app"), c = el("input"); c.type = "checkbox";
     sw.append(c, document.createTextNode(" 📱 앱에 보이기"));
     if (ph && !ph.startsWith("예)")) more.appendChild(el("p", "fhint", ph));
