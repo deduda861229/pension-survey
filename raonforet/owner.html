@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8FD3C1">
+<title>라온포레 사장님 · 손님 링크 만들기</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root { --ink:#1F5247; --acc:#2F7D6D; --paper:#F5FCFA; --head:#8FD3C1; --soft:#DDF3EC; --line:#B9DCD2; --sub:#4C6E66; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:"Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background:var(--paper); color:#22332F; font-size:18px; line-height:1.5; word-break:keep-all; }
+button, input, textarea { font:inherit; color:inherit; }
+:focus-visible { outline:3px solid var(--acc); outline-offset:2px; }
+header { background:var(--head); color:var(--ink); padding:calc(20px + env(safe-area-inset-top)) 20px 18px; }
+h1, h2, .step { font-family:Jua, "Malgun Gothic", sans-serif; font-weight:400; }
+h1 { font-size:27px; line-height:1.2; }
+header p { margin-top:4px; }
+main { max-width:520px; margin:0 auto; padding:6px 20px calc(40px + env(safe-area-inset-bottom)); }
+.step { display:block; font-size:20px; color:var(--ink); margin:20px 0 8px; }
+.step small { font-family:"Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-size:15px; color:var(--sub); }
+input, textarea { width:100%; min-height:54px; border:2px solid var(--line); border-radius:16px; padding:12px 16px; background:#fff; }
+textarea { line-height:1.5; resize:vertical; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { min-height:50px; padding:0 20px; border:2px solid var(--line); border-radius:999px; background:#fff; cursor:pointer; }
+.chip.on { background:var(--acc); border-color:var(--acc); color:#fff; font-weight:700; }
+.chips + input { margin-top:8px; } #recent:not(:empty) { margin-top:8px; }
+#out { margin-top:26px; padding-top:4px; border-top:2px solid var(--soft); }
+.big { display:block; width:100%; min-height:58px; margin-top:12px; border:2px solid var(--acc); border-radius:999px; background:#fff; color:var(--ink); font-weight:700; font-size:19px; cursor:pointer; text-align:center; text-decoration:none; line-height:54px; }
+.big.main { background:var(--acc); color:#fff; } .big.kk { background:#fee500; border-color:#fee500; color:#191919; }
+.wait { margin-top:18px; padding:16px; border-radius:16px; background:var(--soft); color:var(--ink); }
+.warn { margin-top:16px; padding:14px 16px; border-radius:16px; background:#FFF3D6; color:#6B4A00; font-size:16px; }
+.note { margin-top:18px; font-size:16px; color:var(--sub); }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header><h1>손님 링크 만들기</h1><p>예약 손님께 보낼 카톡을 만들어요</p></header>
+<main>
+  <div class="warn" id="local" hidden>아직 인터넷에 올리기 전이에요. 지금 만든 링크는 손님 휴대폰에서 열리지 않아요.</div>
+  <label class="step" for="g">예약자 이름 <small>(안 적어도 돼요)</small></label>
+  <input id="g" maxlength="12" autocomplete="off" placeholder="예) 김민지">
+  <label class="step" for="d">체크인 날짜</label>
+  <input id="d" type="date">
+  <span class="step" id="nl">몇 박</span>
+  <div class="chips" id="ns" role="group" aria-labelledby="nl"></div>
+  <input id="nx" type="number" min="1" max="30" inputmode="numeric" placeholder="몇 박인지 숫자로" aria-label="몇 박인지 숫자로" hidden>
+  <label class="step" for="r">호실 <small>(안 적어도 돼요)</small></label>
+  <input id="r" maxlength="12" autocomplete="off" placeholder="예) 201">
+  <div class="chips" id="recent" aria-label="최근에 쓴 호실"></div>
+
+  <p class="wait" id="wait" aria-live="polite"></p>
+  <div id="out" hidden>
+    <label class="step" for="msg">손님께 보낼 카톡 <small>(고쳐도 돼요)</small></label>
+    <textarea id="msg" rows="10"></textarea>
+    <button class="big kk" id="share" type="button" hidden>카톡으로 보내기</button>
+    <button class="big main" id="copy" type="button">문구 복사하기</button>
+    <a class="big" id="see" target="_blank" rel="noopener">손님 화면 미리 보기</a>
+  </div>
+  <button class="big" id="next" type="button" hidden>다음 손님 새로 만들기</button>
+  <p class="note">손님 이름은 어디에도 저장되지 않아요. 링크에 이름이 들어 있으니 그 손님께만 보내 주세요.</p>
+</main>
+<script>
+/* ===== 펜션마다 바꿀 곳 ===== */
+const NAME = "라온포레키즈풀빌라", IN = "15시", OUT = "11시";
+
+const $ = id => document.getElementById(id), KEY = "owner-rooms:" + NAME;
+let night = 1;
+/* 손님 페이지는 이 파일과 같은 폴더의 첫 화면 (컴퓨터에서 바로 열었을 때만 파일 이름을 붙임) */
+const LOCAL = location.protocol === "file:", BASE = new URL(LOCAL ? "index.html" : "./", location.href.split(/[?#]/)[0]);
+$("local").hidden = !LOCAL;
+/* 최근에 쓴 호실만 이 휴대폰이 기억 (손님 이름·날짜는 기억하지 않음) */
+let rooms = []; try { rooms = JSON.parse(localStorage.getItem(KEY) || "[]").filter(x => typeof x === "string").slice(0, 6); } catch (e) {}
+const ho = v => /^\d+$/.test(v) ? v + "호" : v;
+function chip(box, list, on, cb){
+  box.replaceChildren(...list.map(v => { const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (v === on ? " on" : ""); b.textContent = v; b.setAttribute("aria-pressed", v === on); b.onclick = () => cb(v); return b; }));
+}
+function nights(on){ chip($("ns"), ["1박", "2박", "3박", "더 길게"], on, v => { const more = v === "더 길게"; $("nx").hidden = !more; night = more ? Number($("nx").value) : parseInt(v); nights(v); make(); if (more) $("nx").focus(); }); }
+function recent(){ chip($("recent"), rooms.map(ho), ho($("r").value.trim()), v => { $("r").value = v; make(); recent(); }); }
+function keepRoom(){ const v = $("r").value.trim().replace(/^(\d+)호$/, "$1"); if (!v) return; rooms = [v, ...rooms.filter(x => x !== v)].slice(0, 6); try { localStorage.setItem(KEY, JSON.stringify(rooms)); } catch (e) {} recent(); }
+function make(){
+  const D = new Date($("d").value + "T00:00"), n = night, g = $("g").value.trim(), r = $("r").value.trim();
+  const bad = isNaN(D) ? "체크인 날짜를 고르면 카톡 문구가 나와요." : !(Number.isInteger(n) && n >= 1 && n <= 30) ? "몇 박인지 1~30 숫자로 적어 주세요." : "";
+  $("wait").textContent = bad; $("wait").hidden = !bad; $("out").hidden = $("next").hidden = !!bad; if (bad) return;
+  const u = new URL(BASE); u.searchParams.set("d", $("d").value); u.searchParams.set("n", n); if (r) u.searchParams.set("r", r.replace(/^(\d+)호$/, "$1"));
+  const url = u.href + (g ? "#g=" + encodeURIComponent(g) : "");   // 이름은 # 뒤라서 서버로 가지 않음
+  const O = new Date(D); O.setDate(O.getDate() + n); const day = x => `${x.getMonth() + 1}월 ${x.getDate()}일(${"일월화수목금토"[x.getDay()]})`;
+  $("msg").value = `[${NAME}] ${g ? g + " 님, " : ""}예약 감사합니다 😊\n\n체크인: ${day(D)} ${IN}\n체크아웃: ${day(O)} ${OUT}\n${n}박${r ? " · " + ho(r) : ""}\n\n도착 전에 1분만 보고 오세요 👇\n${url}`;
+  $("see").href = url; $("copy").textContent = "문구 복사하기";
+}
+["g", "d", "r"].forEach(id => $(id).addEventListener("input", () => { make(); if (id === "r") recent(); }));
+$("nx").addEventListener("input", () => { night = Number($("nx").value); make(); });
+$("copy").onclick = async () => {
+  let ok = true; try { await navigator.clipboard.writeText($("msg").value); } catch (e) { $("msg").focus(); $("msg").select(); try { ok = document.execCommand("copy"); } catch (e2) { ok = false; } }
+  $("copy").textContent = ok ? "복사했어요. 카톡에 붙여 넣으세요" : "위 글을 길게 눌러 복사해 주세요"; keepRoom();
+};
+if (navigator.share) { $("share").hidden = false; $("share").onclick = async () => { keepRoom(); try { await navigator.share({ text: $("msg").value }); } catch (e) {} }; }
+$("next").onclick = () => { ["g", "d", "r", "nx"].forEach(id => $(id).value = ""); night = 1; $("nx").hidden = true; nights("1박"); recent(); make(); scrollTo(0, 0); $("g").focus(); };
+nights("1박"); recent(); make();
+</script>
+</body>
+</html>
