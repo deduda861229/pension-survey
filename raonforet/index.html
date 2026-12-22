@@ -204,7 +204,11 @@ const PHOTO = {"pool":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAdMB0tAAD/4gHYSU
 
 /* ===== 여기부터는 동작 ===== */
 const $ = id => document.getElementById(id);
-$("cvPh").src = PHOTO.pool; $("mName").textContent = NAME; $("tIn").textContent = IN; $("tOut").textContent = OUT;
+/* 표지 사진: 링크의 ?c=이름 으로 고름. 맨 앞이 기본. 파일은 cover-이름.jpg */
+const COVERS = ["sunset","outpool","garden","pool"], cv = new URLSearchParams(location.search).get("c");
+$("cvPh").onerror = () => { $("cvPh").onerror = null; $("cvPh").src = PHOTO.pool; };
+$("cvPh").src = "cover-" + (COVERS.includes(cv) ? cv : COVERS[0]) + ".jpg";
+ $("mName").textContent = NAME; $("tIn").textContent = IN; $("tOut").textContent = OUT;
 $("v").poster = PHOTO.poster;
 /* 예약 정보가 붙은 링크(?g=이름&d=2026-12-30&n=2&r=201)면 표지에 보여 주고, QR 링크면 체크인 시간을 보여 줌 */
 (() => {
