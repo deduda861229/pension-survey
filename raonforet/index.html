@@ -35,8 +35,6 @@ button { font:inherit; color:inherit; cursor:pointer; border:0; background:none;
 .mast span { display:flex; justify-content:space-between; letter-spacing:.14em; margin-top:12px; padding-top:9px; border-top:1px solid rgba(255,255,255,.55); font-size:12.5px; font-weight:600; }
 .cbody { margin-top:auto; padding-bottom:calc(26px + env(safe-area-inset-bottom)); }
 .kick { display:inline-block; font-style:normal; font-size:14px; font-weight:700; background:#D9F24F; color:#000; padding:5px 10px; border-radius:6px; margin-bottom:14px; }
-.no { display:block; margin:6px auto 0; min-height:44px; padding:0 12px; font-size:15px; color:#fff; opacity:.85; text-decoration:underline; text-underline-offset:3px; }
-.nomsg { text-align:center; font-size:15px; }
 .cbody h1 { font-size:42px; line-height:1.12; font-weight:800; letter-spacing:-.045em; }
 .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
 .chips span { font-size:15px; font-weight:600; padding:7px 13px; border-radius:999px; background:rgba(255,255,255,.2); }
@@ -118,7 +116,7 @@ button { font:inherit; color:inherit; cursor:pointer; border:0; background:none;
   <section class="scr" id="s-cover">
     <img id="cvPh" alt="" referrerpolicy="no-referrer">
     <div class="mast"><b id="cvEn"></b><span><em id="cvSub"></em><em id="cvDate"></em></span></div>
-    <div class="cbody"><i class="kick" id="cvKick">이용 안내</i><h1 id="cvHead"></h1><div class="chips" id="cvChips"></div><button class="go" id="cvGo">안내 보기</button><button class="no" id="cvNo" hidden>예약 정보가 달라요</button><p class="nomsg" id="cvMsg" hidden>사장님께 연락해 주세요. 예약을 확인해 드려요.</p></div>
+    <div class="cbody"><i class="kick" id="cvKick">이용 안내</i><h1 id="cvHead"></h1><div class="chips" id="cvChips"></div><button class="go" id="cvGo">안내 보기</button></div>
   </section>
 
   <section class="scr" id="s-home">
@@ -189,19 +187,23 @@ const TILES = { stay: "도착·퇴실", pool: "수영장", kids: "키즈 놀이�
 const T_IDS = Object.keys(TOPICS), splitLines = s => String(s || "").split("\n").map(x => x.trim()).filter(Boolean);
 /* 영상에는 위에서부터 4줄까지. 긴 줄은 화면에서 두 줄이 되므로 그만큼 덜 넣음 */
 function filmLines(list, max = 4) { const out = []; let n = 0; for (const l of list) { const h = Math.ceil([...l].length / 18); if (out.length >= max || n + h > 5) break; out.push(l); n += h; } return out; }
-const wifiOk = v => /돼|되|가능|있|네|무료/.test(v || "") && !/안|없|불가/.test(v || "");
+/* 와이파이 칸: "돼요 (비밀번호 적힌 곳: 거실 벽)". 적힌 곳에 비밀번호처럼 보이는 글자가 있으면 내보내지 않음 */
+const wifiAt = v => { const m = String(v || "").match(/\(비밀번호 적힌 곳:\s*(.+)\)\s*$/), t = m ? m[1].trim() : ""; return /[A-Za-z0-9!@#$%^&*_-]{4,}/.test(t) ? "" : t; };
+const wifiOk = v => { v = String(v || "").split("(")[0]; return /돼|되|가능|있|네|무료/.test(v) && !/안|없|불가/.test(v); };
+/* 사장님이 설문에서 '손님에게 보이기'를 끈 기본 정보 */
+const hidden = r => String(r.hideApp || "").split(",").map(x => x.trim()).filter(Boolean);
 /* 설문 줄(r) + 정리한 내용(h) + 사진(g) + 첫 화면 사진(cv) → 손님에게 보이는 내용 하나. 연락처 · 와이파이 비밀번호 · 사장님 이름은 절대 넣지 않음 */
 function buildContent(r, h, g, cv) {
   const T = h.topics || {}, L = id => splitLines(T[id]?.x), ph = id => g[id]?.c || "", name = String(r.name || "").trim(), tn = id => T[id]?.n || TOPICS[id][0];
   const covers = (cv.list || []).map(c => ({ c: c.c, n: c.n })), anyPhoto = ["pool", "room", "nature", "kitchen", "kids", "bbq"].map(ph).find(Boolean) || "";
   const cover = covers.some(c => c.c === cv.on) ? cv.on : covers[0]?.c || anyPhoto;
-  const inn = String(r.ci || "").trim(), out = String(r.co || "").trim(), addr = String(r.addr || "").trim(), nav = addr ? `내비에 ‘${addr}’ 검색` : "";
+  const hid = hidden(r), val = k => hid.includes(k) ? "" : String(r[k] || "").trim(), inn = val("ci"), out = val("co"), addr = val("addr"), wifi = val("wifi"), nav = addr ? `내비에 ‘${addr}’ 검색` : "";
   /* 손님 메뉴 */
   const tiles = Object.keys(TILES).map(k => {
     const ids = T_IDS.filter(id => TOPICS[id][1] === k), rows = [];
     if (k === "stay") { if (inn) rows.push(["체크인", [inn + "예요"], "ci"]); if (out) rows.push(["체크아웃", [out + "예요"], "co"]); if (nav) rows.push(["오시는 길", [nav], "addr"]); }
     ids.forEach(id => { if (L(id).length) rows.push([tn(id), L(id), id]); });
-    if (k === "stay" && String(r.wifi || "").trim()) rows.push(["와이파이", [wifiOk(r.wifi) ? "쓸 수 있어요. 이름과 비밀번호는 사장님께 물어봐 주세요" : "쓸 수 없어요"], "wifi"]);
+    if (k === "stay" && wifi) rows.push(["와이파이", !wifiOk(wifi) ? ["쓸 수 없어요"] : wifiAt(wifi) ? ["쓸 수 있어요", "비밀번호 적힌 곳: " + wifiAt(wifi)] : ["쓸 수 있어요. 이름과 비밀번호는 사장님께 물어봐 주세요"], "wifi"]);
     return { id: k, t: TILES[k], photo: ids.map(ph).find(Boolean) || "", rows };
   }).filter(t => t.rows.length);
   /* 영상 장면 */
@@ -220,6 +222,8 @@ function buildContent(r, h, g, cv) {
 }
 /* 사진 주소: d.드라이브번호 또는 https 주소만 */
 const photoUrl = (c, w = 1200) => /^d\.[\w-]{20,80}$/.test(c || "") ? `https://lh3.googleusercontent.com/d/${c.slice(2)}=w${w}` : /^https:\/\/[^\s"'<>]+$/.test(c || "") ? c : "";
+/* 손님께 보내는 글: 펜션마다 하나. 모든 손님께 똑같이 붙여 넣음 (이름 · 날짜 없음) */
+const guestMsg = (c, url) => { const t = [c.in && "체크인 " + c.in, c.out && "체크아웃 " + c.out].filter(Boolean).join(" · "); return `[${c.name}] 예약 감사합니다 😊\n\n${t ? t + "\n\n" : ""}도착 전에 1분만 보고 오세요 👇\n${url}`; };
 
 /* ===== 1분 영상: 파일이 아니라 글과 사진으로 바로 그려요. 그래서 글을 고치면 영상도 바뀌어요 ===== */
 const FILM_CSS = `
@@ -311,26 +315,19 @@ function apply(c) {
   document.querySelector('meta[name="theme-color"]').content = th[1]; if (c.style && c.style !== "귀여움") R.setProperty("--cute", "var(--body)");
   cover(); menu(); film.load(c);
   const src = SITE + "music/" + c.music.id + ".mp3"; if (bgm.src !== src) { const on = !bgm.paused; bgm.src = src; if (on) sound(); }
-  const q = Q.get("v"), v = /^\d{1,3}$/.test(q || "") ? Math.min(100, +q) : c.vol; setVol(v / 100);
+  setVol(c.vol / 100);
   show();
 }
-/* 1. 표지: 예약 정보가 붙은 링크(?d=날짜&n=박&r=호실#g=이름)면 보여 줌. 이름은 # 뒤라서 서버로 가지 않음 */
+/* 1. 표지: 모든 손님에게 같은 화면. 전에 보낸 손님별 링크(?d= · #g=)로 열어도 똑같이 나옴 */
 let coverSrc = "";
 function cover() {
-  const old1 = { sunset: 1, outpool: 1, garden: 1, pool: 1 }, q = Q.get("c") || "", mine = photoUrl(q) || (P0 && old1[q] ? SITE + "raonforet/cover-" + q + ".jpg" : "");
-  const list = [mine, photoUrl(C.cover), ...C.tiles.map(t => photoUrl(t.photo))].filter(Boolean), im = $("cvPh");
+  const list = [photoUrl(C.cover), ...C.tiles.map(t => photoUrl(t.photo))].filter(Boolean), im = $("cvPh");
   if (list[0] !== coverSrc) { coverSrc = list[0]; im.hidden = !list.length; im.onerror = () => { list.shift(); if (list.length) im.src = list[0]; else im.hidden = true; }; if (list.length) im.src = list[0]; }
-  const chips = [], D = /^\d{4}-\d{2}-\d{2}$/.test(Q.get("d") || "") ? new Date(Q.get("d") + "T00:00") : null, d = D && !isNaN(D) ? D : null, n = Q.get("n") || "", r = (Q.get("r") || "").slice(0, 12);
-  if (d) chips.push(`${d.getMonth() + 1}/${d.getDate()}(${"일월화수목금토"[d.getDay()]})`); if (/^\d{1,2}$/.test(n)) chips.push(n + "박"); if (r) chips.push(/^\d+$/.test(r) ? r + "호" : r);
-  const g = (Q.get("g") || new URLSearchParams(location.hash.slice(1)).get("g") || guest).slice(0, 12); guest = g;
-  const h = $("cvHead"), br = document.createElement("br"); g ? h.replaceChildren(g + " 님의", br, C.short + (Number(n) > 1 ? " 여행" : " 하룻밤")) : h.replaceChildren("오늘 밤,", br, C.short + "에서");
+  $("cvHead").replaceChildren("오늘 밤,", document.createElement("br"), C.short + "에서");
   const en = $("cvEn"); en.textContent = C.en || C.short; en.style.fontSize = `min(${Math.min(20, 137 / Math.max(5, [...en.textContent].reduce((a, x) => a + (/[가-힣]/.test(x) ? 1.55 : 1), 0))).toFixed(1)}vw, 66px)`;
-  $("cvSub").textContent = C.sub; const day = d || new Date(), two = x => String(x).padStart(2, "0"); $("cvDate").textContent = `${day.getFullYear()}.${two(day.getMonth() + 1)}.${two(day.getDate())}`;
-  if (chips.length) { $("cvKick").textContent = "예약 확인"; $("cvGo").textContent = "네, 제 예약이 맞아요"; $("cvNo").hidden = false; }
-  $("cvChips").replaceChildren(...(chips.length ? chips : [C.in && "체크인 " + C.in, C.out && "체크아웃 " + C.out].filter(Boolean)).map(x => { const s = document.createElement("span"); s.textContent = x; return s; }));
+  $("cvSub").textContent = C.sub; const day = new Date(), two = x => String(x).padStart(2, "0"); $("cvDate").textContent = `${day.getFullYear()}.${two(day.getMonth() + 1)}.${two(day.getDate())}`;
+  $("cvChips").replaceChildren(...[C.in && "체크인 " + C.in, C.out && "체크아웃 " + C.out].filter(Boolean).map(x => { const s = document.createElement("span"); s.textContent = x; return s; }));
 }
-let guest = "";
-$("cvNo").onclick = () => $("cvMsg").hidden = false;
 /* 2. 메뉴 */
 const el = (t, x, c) => { const e = document.createElement(t); if (x !== undefined) e.textContent = x; if (c) e.className = c; return e; };
 function menu() {
