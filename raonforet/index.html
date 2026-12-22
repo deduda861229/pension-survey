@@ -228,7 +228,7 @@ $("v").poster = PHOTO.poster;
 $("tiles").innerHTML = INFO.map(s => `<button class="tile" data-id="${s.id}">${ICON[s.id]}${s.t}</button>`).join("");
 $("tiles").onclick = e => { const b = e.target.closest(".tile"); if (b) location.hash = b.dataset.id; };
 
-const MUSIC_BY = "";   // 음악 출처 (배경 음악 폴더에서 저절로 채워짐)
+const MUSIC_BY = "Almost Bliss - Kevin MacLeod (incompetech.com), CC BY 4.0";   // 음악 출처 (배경 음악 폴더에서 저절로 채워짐)
 const v = $("v");
 const start = () => { const p = v.play(); if (p) p.then(() => $("play").hidden = true).catch(() => $("play").hidden = false); };
 let menuY = 0;
@@ -259,7 +259,7 @@ snds.forEach(b => b.onclick = () => { want = bgm.paused; if (want) sound(); else
 bgm.onplay = bgm.onpause = paint; paint();
 document.addEventListener("visibilitychange", () => { if (document.hidden) bgm.pause(); else if (want && !$("s-cover").classList.contains("on")) sound(); });
 document.addEventListener("click", e => { if (want && bgm.paused && !e.target.closest("[data-snd]") && !$("s-cover").classList.contains("on")) sound(); });   // 새로고침하면 처음 누를 때 켜짐
-if (MUSIC_BY) { $("credit").textContent = "음악: " + MUSIC_BY; $("credit").hidden = false; }
+if (MUSIC_BY) { const [t, l] = MUSIC_BY.split(", CC BY 4.0"), a = document.createElement("a"); a.href = "https://creativecommons.org/licenses/by/4.0/deed.ko"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "CC BY 4.0"; a.style.color = "inherit"; $("credit").append("음악: " + t + " (1분으로 편집) · ", a); $("credit").hidden = false; }
 
 /* 질문 칸: 가장 많이 맞는 안내를 찾아 보여 줌 */
 $("ask").onsubmit = e => {
