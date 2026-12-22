@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>펜션 안내 만들기 · 사장님 설문지</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
   :root { --bg:#EDF1EE; --ink:#222; --sub:#5f5f5f; --acc:#2F6B4F; --accSoft:#E6F0EA; --line:#D9E0DB; --req:#C0392B; }
   * { box-sizing:border-box; margin:0; padding:0; }
@@ -43,10 +43,6 @@
   .other { margin-top:8px; display:none; }
   .other.show { display:block; }
 
-  .file { display:block; border:2px dashed var(--line); border-radius:12px; padding:16px; text-align:center; color:var(--sub); cursor:pointer; }
-  .file input { display:none; }
-  .thumbs { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-  .thumbs img { width:64px; height:64px; object-fit:cover; border-radius:8px; }
 
   .look { display:flex; gap:14px; flex-wrap:wrap; }
   .mini { width:130px; flex:none; border-radius:12px; overflow:hidden; border:1px solid var(--line); font-size:12px; }
@@ -55,7 +51,6 @@
   .mini .t { display:flex; justify-content:space-around; padding:8px 4px; }
   .mini .t span { text-align:center; line-height:1.3; }
   .mini .t b { display:block; font-size:14px; }
-  .lk { flex:1; min-width:180px; display:flex; flex-direction:column; gap:10px; }
   /* 화면 테마 = 스타일 + 색을 하나로 (손님 앱과 같은 10가지) */
   .look.th-mode { flex-direction:column; align-items:stretch; }
   .look.th-mode .mini { width:170px; align-self:center; box-shadow:0 8px 24px rgba(0,0,0,.12); }
@@ -67,37 +62,20 @@
   .th i u { width:14px; height:14px; border-radius:50%; border:2px solid rgba(255,255,255,.85); }
   .th b { display:block; padding:6px 10px 8px; font-size:14px; color:#222; }
   .th b small { display:block; font-size:12px; font-weight:400; color:#777; }
-  .lk .chip { padding:7px 13px; font-size:15px; }
   .sw { display:flex; gap:10px; }
   .sw button { width:36px; height:36px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1.5px var(--line); cursor:pointer; }
   .sw button.on { box-shadow:0 0 0 3px var(--acc); }
-  .cname { font-size:15px; color:var(--sub); }
 
   /* 장면 고르기 */
   .f.wide { grid-template-columns:1fr !important; }
   .f.wide > .lb { padding-top:0; }
   .rec { width:100%; border:0; background:var(--acc); color:#fff; border-radius:12px; padding:14px; font-size:17px; font-weight:700; cursor:pointer; }
-  .scount { display:flex; align-items:center; gap:10px; margin:12px 0 4px; font-size:15px; font-weight:700; }
-  .scount .bar { height:10px; }
-  .scount.ok { color:var(--acc); } .scount.no { color:var(--req); }
-  .fixed { font-size:14px; color:var(--sub); background:#F4F6F5; border-radius:10px; padding:8px 12px; margin:8px 0 4px; }
-  .grp { margin-top:14px; font-size:14px; font-weight:700; color:var(--sub); }
-  .grp + .chips { margin-top:6px; }
-  .chip.full { opacity:.35; }
-  .scard { border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:10px; background:#fff; }
-  .scard h3 { font-size:16px; margin-bottom:2px; }
-  .scard h3 small { font-weight:400; color:var(--sub); font-size:13px; }
-  .scard .tip { font-size:14px; color:var(--sub); margin-bottom:8px; }
   .sph { display:flex; gap:10px; align-items:center; border:2px dashed var(--line); border-radius:10px; padding:10px; cursor:pointer; color:var(--sub); font-size:15px; }
   .sph.has { border-style:solid; border-color:var(--acc); color:var(--acc); font-weight:700; }
   .sph input { display:none; }
   .sph img { width:56px; height:56px; object-fit:cover; border-radius:8px; }
   .sph .ic { width:56px; height:56px; border-radius:8px; background:#F4F6F5; display:flex; align-items:center; justify-content:center; font-size:24px; flex:none; }
-  .ours { font-size:15px; color:var(--acc); background:var(--accSoft); border-radius:10px; padding:10px; }
-  .scard .q { margin-top:10px; font-size:15px; font-weight:700; }
-  .scard .q input, .scard .q textarea { margin-top:4px; font-size:16px; }
   .fslots .sph { margin-top:6px; }
-  .picked-h { margin-top:18px; font-size:15px; font-weight:700; }
 
   /* 눌러서 열고 닫는 칸 */
   .intro2 { margin:8px 4px 0; padding:12px 14px; background:#fff; border:1px solid var(--line); border-radius:12px; font-size:15px; color:var(--sub); }
@@ -201,14 +179,14 @@
 </div></header>
 
 <div class="wrap">
-  <p class="intro">사장님, 아래 칸을 채워 주시면 <strong>손님께 보낼 펜션 안내 영상과 안내 페이지</strong>를 만들어 드려요.<br>
-  <span class="req">✱</span> 표시만 꼭 채우시고, 나머지는 아는 것만 적으셔도 돼요. 중간에 나가셔도 이어서 쓸 수 있어요.</p>
-  <p class="intro2">① 기본 정보 아래 칸들은 <b>눌러서 열어 보세요.</b> 우리 펜션에 있는 것만 체크하고 적어 주시면,<br>🎬 <b>영상 장면이 자동으로 골라지고, 적어 주신 내용이 그대로 영상 멘트가 돼요.</b> 같은 걸 두 번 쓰지 않으셔도 돼요.</p>
+  <p class="intro">사장님, 아는 것만 적어 주시면 <strong>손님께 보낼 1분 영상과 이용 안내 페이지</strong>를 만들어 드려요.<br>
+  <span class="req">✱</span> 표시만 꼭 채워 주세요. 글은 중간에 나가셔도 남아 있어요.</p>
+  <p class="intro2">아래 칸은 <b>눌러서 열어 보세요.</b> 우리 펜션에 있는 것만 체크하고 편하게 적어 주세요.<br>문장은 저희가 보기 좋게 다듬어 드려요. 같은 내용을 두 번 쓰지 않으셔도 돼요.</p>
   <form id="form" autocomplete="off"></form>
   <button class="send" id="send">보내기</button>
-  <p class="note">보내 주시면 영상이 완성된 뒤 카톡으로 보내 드려요.</p>
+  <p class="note">보내 주시면 만든 뒤에 카톡으로 보여 드려요.</p>
   <div class="done" id="done"><h2>보내 주셔서 감사합니다! 🎬</h2>
-    <p>영상이 완성되면 카톡으로 보내 드릴게요.</p></div>
+    <p>손님 안내가 완성되면 카톡으로 보여 드릴게요.</p></div>
   <button class="adm-link" id="admBtn" type="button">🔒 관리자</button>
 </div>
 
@@ -219,6 +197,10 @@
 /* ───────── 펜션 특징 카테고리 (눌러서 열고 닫음 · 여기만 고치면 항목이 바뀜) ─────────
    항목마다: 있어요 체크 → 메모(선택) · 📱 앱에 보이기 */
 const FEATS0 = [
+  { id:"room",   title:"🛏️ 객실 · 주방 · 냉난방", sub:"수건 · 드라이어 · 조리도구 · 보일러", items:[
+    ["towel","수건","예) 1인 2장"],["wash","세면도구","예) 치약 · 샴푸 있음, 칫솔은 가져오세요"],["dryer","드라이어 · 빗",""],["aid","구급함",""],["bed","침대 · 이불","예) 퀸 침대 2개, 이불 추가 1만원"],
+    ["cook","냄비 · 그릇 · 조리도구","예) 6인분까지"],["micro","전자레인지 · 밥솥","예) 전자레인지만 있음"],["water","정수기",""],["none","주방에 없는 것","예) 가위 · 집게 없음"],
+    ["heat","보일러 · 에어컨 쓰는 법","예) 벽 스위치로 켜요"] ]},
   { id:"bbq",    title:"🔥 바비큐 · 불멍", sub:"그릴 · 숯 · 이용료 · 장작", items:[
     ["own","객실 개별 바비큐","예) 객실 앞 테라스"],["shared","공용 바비큐장","예) 주차장 옆"],["char","숯 · 그릴 준비해 드려요","예) 숯 추가 5,000원"],
     ["fee","이용료 있어요","예) 2만원 (2인 기준)"],["time","이용 시간이 정해져 있어요","예) 17~22시"],["fire","불멍 · 장작","예) 장작 1망 15,000원"],["meat","고기 세트 판매","예) 2인 39,000원"] ]},
@@ -228,7 +210,8 @@ const FEATS0 = [
   { id:"kids",   title:"🧸 키즈", sub:"놀이 시설 · 아기 용품 · 안전", items:[
     ["room","키즈 놀이방",""],["play","미끄럼틀 · 트램펄린 · 모래놀이",""],["crib","아기 침대",""],["chair","아기 의자",""],
     ["bath","아기 욕조",""],["safe","안전 문 · 모서리 보호대",""],["kpool","키즈 수영장",""] ]},
-  { id:"pet",    title:"🐶 애견 동반", sub:"크기 · 마리 수 · 요금 · 운동장", items:[
+  { id:"pet",    title:"🐶 반려동물", sub:"가능 여부 · 크기 · 요금 · 운동장", items:[
+    ["nopet","반려동물은 안 돼요",""],
     ["small","소형견 가능","예) 7kg 이하"],["big","중·대형견 가능",""],["count","마리 수 제한","예) 2마리까지"],["fee","추가 요금","예) 1마리 1만원"],
     ["run","애견 운동장",""],["goods","펫 용품 준비 (배변패드 · 식기)",""],["no","들어가면 안 되는 곳","예) 침대 · 소파 위"],["ppool","애견 수영장",""] ]},
   { id:"glamp",  title:"⛺ 글램핑 · 카라반", sub:"전기 · 난방 · 화장실 · 데크", items:[
@@ -238,47 +221,37 @@ const FEATS0 = [
     ["spa","스파 · 월풀",""],["movie","빔프로젝터 · 넷플릭스",""] ]},
   { id:"group",  title:"👥 단체 · 워크숍", sub:"세미나실 · 노래방 · 운동장", items:[
     ["seminar","세미나실","예) 30명, 빔 있음"],["sport","족구장 · 운동장",""],["gbbq","단체 바비큐",""],["kitchen","대형 주방",""] ]},
-  { id:"nature", title:"🏞️ 계곡 · 자연 · 레저 · 즐길거리", sub:"계곡 · 노래방 · 놀이 · 수상레저 · 별", items:[
+  { id:"nature", title:"🏞️ 계곡 · 자연 · 레저 · 즐길거리", sub:"계곡 · 노래방 · 놀이 · 별 · 맛집", items:[
     ["valley","계곡 (걸어서 갈 수 있어요)","예) 걸어서 3분"],["depth","물 깊이 주의","예) 비 온 뒤 출입 금지"],["water","수상레저 연결","예) 바나나보트 할인"],
     ["walk","산책길",""],["star","별 보기 좋아요",""],
     ["sing","노래방","",["위치 | 예) 관리동 2층 · 객실 안","사용 가능 시간 | 예) 10~22시 (밤 10시 이후 금지)","주의사항 | 예) 마이크 정리 · 음료 반입 금지"]],
-    ["table","탁구 · 포켓볼 · 게임기",""],["board","보드게임 · 장난감 대여",""],["bike","자전거 대여","예) 1시간 5,000원"] ]},
-  { id:"svc",    title:"📱 손님 앱 서비스", sub:"앱에서 손님이 할 수 있는 것", items:[
-    ["bbqbook","바비큐 시간 예약","손님이 앱에서 시간을 골라요"],["order","추가 주문 (숯 · 장작 · 튜브 등)","주문이 사장님께 바로 와요"],["req","요청함 (수건 · 고장 등)","손님 요청이 사장님께 와요"],
-    ["fac","부대시설 예약 (노래방 · 스파 등)",""],["video","안내 영상",""] ]}
+    ["table","탁구 · 포켓볼 · 게임기",""],["board","보드게임 · 장난감 대여",""],["bike","자전거 대여","예) 1시간 5,000원"],
+    ["eat","추천 맛집","예) ○○식당 닭갈비, 차로 5분"],["spot","추천 관광지","예) ○○수목원, 차로 20분"] ]}
 ];
 const BASIC0 = [
     { id:"name",  type:"text", label:"펜션 이름", req:true, ph:"예) 솔숲 펜션", always:true },
-    { id:"owner", type:"text", label:"사장님 호칭", help:"영상에서 이렇게 소개해요", ph:"예) 김 사장님 부부" },
-    { id:"phone", type:"tel",  label:"연락처", req:true, help:"손님 급할 때 연락처", ph:"010-0000-0000" },
+    { id:"owner", type:"text", label:"사장님 호칭", help:"연락드릴 때 이렇게 불러요 · 손님에게는 안 보여요", ph:"예) 김 사장님", inner:true },
+    { id:"phone", type:"tel",  label:"연락처", req:true, help:"저희가 연락드릴 번호예요 · 손님에게는 안 보여요", ph:"010-0000-0000", inner:true },
     { id:"addr",  type:"text", label:"내비 검색어", help:"주소도 괜찮아요", ph:"예) 가평 설악면 솔숲펜션" },
     { id:"ci",    type:"one",  label:"체크인", req:true, opts:["14시","15시","16시"], other:true },
     { id:"co",    type:"one",  label:"체크아웃", req:true, opts:["10시","11시","12시"], other:true },
     { id:"park",   type:"one",  label:"주차", opts:["펜션 바로 앞","별도 주차장","객실 앞 1대씩"], other:true },
     { id:"wifi",   type:"one",  label:"와이파이", opts:["돼요","안 돼요"] },
-    { id:"wifipw", type:"text", label:"와이파이 이름 / 비밀번호", ph:"예) solsup / 12345678", when:a=>a.wifi==="돼요" },
+    { id:"wifiat", type:"text", label:"와이파이 비밀번호가 적힌 곳", help:"비밀번호 말고, 손님이 볼 수 있는 곳만 적어 주세요", ph:"예) 거실 벽 안내판", when:a=>a.wifi==="돼요", inner:true },
     { id:"trash",  type:"text", label:"분리수거 장소", ph:"예) 주차장 옆 초록 창고" },
     { id:"out",    type:"many", label:"퇴실 때 부탁", help:"여러 개 골라도 돼요", opts:["설거지","쓰레기 분리","이불 정리","키 반납","보일러 끄기","에어컨 끄기"], other:true },
-    { id:"faq",  type:"long", label:"자주 받는 질문", help:"적어 주신 건 AI가 대신 답해 드려요", ph:"예) 근처 마트 몇 시까지 해요? 계곡 가까워요?" },
-    { id:"best", type:"text", label:"펜션 자랑 한마디", help:"영상 첫 장면에 들어가요", ph:"예) 밤에 별이 정말 잘 보여요" }
+    { id:"quiet", type:"text", label:"조용히 해야 하는 시간", ph:"예) 밤 10시부터", ex:true },
+    { id:"faq",  type:"long", label:"자주 받는 질문과 답", help:"답까지 적어 주시면 손님 안내에 넣어 드려요", ph:"예) 늦게 들어가도 되나요? → 밤 10시까지 돼요" },
+    { id:"best", type:"text", label:"펜션 자랑 한마디", help:"손님 안내에 넣어 드려요", ph:"예) 밤에 별이 정말 잘 보여요" }
 ];
 const sectionsOf = () => [
   { title:T.basicTitle, common:true, items:BASIC },
   ...FEATS.map(c => ({ title:c.title, sub:c.sub, acc:true, cat:c.id, items:[{ id:"cat_" + c.id, type:"feats", cat:c }] })),
-  { title:"🎬 영상에 넣을 장면", sub:`위에서 체크한 것으로 자동 추천 · 빼고 싶은 것만 끄기`, acc:true, items:[
-    { id:"scenes", type:"scenes", label:`장면 ${SMIN}~${SMAX}개 고르기`, req:true, help:"✨ 표시 = 위에서 체크한 특징이에요. 멘트는 위에 적은 내용으로 자동으로 채워져요. 사진이 없어도 영상은 만들어져요" }
+  { title:"📷 펜션 사진", items:[
+    { id:"photos", type:"photos", label:"사진 올리기", help:"영상과 손님 페이지에 들어가요. 없는 것은 비워 두셔도 돼요. 이 화면을 나갔다 오면 사진은 다시 골라야 해요" }
   ]},
-  { title:"🎨 손님 화면 테마", sub:"카드 10개 중 하나", acc:true, items:[
-    { id:"look", type:"look", label:"화면 테마", help:"카드 하나만 고르면 돼요 · 누르면 위 미리보기가 바뀌어요" }
-  ]},
-  { title:"🙋 사장님 인사 (선택)", sub:"얼굴 사진 · 목소리", acc:true, items:[
-    { id:"face",  type:"media", label:"사장님 정면 사진 1장", accept:"image/*",
-      help:"영상 첫 인사에서 사장님 얼굴이 말하는 모습으로 만들어요. 밝은 곳에서, 얼굴이 화면 가운데 오게" },
-    { id:"voice", type:"media", label:"사장님 목소리 (10초~1분)", accept:"video/*,audio/*", maxMB:20,
-      help:"이 목소리로 영상 속 안내를 읽어 드려요. 길수록 자연스러워요 (1분이면 가장 좋아요). 영상이 크면 휴대폰 녹음 앱 파일도 돼요",
-      script:"안녕하세요, ○○펜션 사장 ○○○입니다. 저희 펜션에 오시는 길부터 체크인, 바비큐, 퇴실까지 미리 안내해 드릴게요. 편하게 쉬다 가세요." },
-    { id:"voiceAgree", type:"agree", label:"얼굴 · 목소리 사용 동의", reqIf:a => !!(MEDIA.face || MEDIA.voice), when:a => !!(MEDIA.face || MEDIA.voice),
-      text:"제 얼굴 사진과 목소리로 AI가 이 펜션 안내 영상을 만드는 데 동의합니다. 이 펜션 안내에만 쓰고, 요청하면 지워요." }
+  { title:"🎨 손님 화면 테마", sub:"손님이 볼 색 고르기 · 안 고르셔도 돼요", acc:true, items:[
+    { id:"look", type:"look", label:"화면 테마", help:"누르면 손님이 볼 첫 화면이 바뀌어요" }
   ]},
   { title:T.ideaTitle, idea:true, items:[
     { id:"idea", type:"idea", label:"편하게 적어 주세요", help:T.ideaHelp }
@@ -288,66 +261,43 @@ const sectionsOf = () => [
   ]}
 ];
 
-/* 영상 장면 20개 (scene-recipes.html 의 레시피와 같은 id) */
-const SCENES0 = [
-  {id:"road",g:"도착·입실",name:"오시는 길",photo:"마지막 갈림길 또는 입구 간판",tip:"차에서 보이는 방향으로, 간판이 보이게",ask:"헷갈리는 갈림길이 있나요? (예: 다리 건너 바로 오른쪽)"},
-  {id:"park",g:"도착·입실",name:"주차",photo:"주차장 전체",tip:"차 2~3대 들어간 모습이면 더 좋아요"},
-  {id:"checkin",g:"도착·입실",name:"체크인 방법",photo:"현관문 · 도어락 · 키 보관함",tip:"번호판이 안 보이게 살짝 비켜서",ask:"입실은 어떻게 하나요? (도어락 비번 문자 / 사장님이 맞이 / 키 보관함)"},
-  {id:"wifi",g:"도착·입실",name:"와이파이",photo:"거실 공유기 또는 비밀번호 안내판",tip:"비밀번호는 영상에 안 나와요"},
-  {id:"room",g:"객실·시설",name:"객실 둘러보기",photo:"객실 넓게 1장 (가능하면 2~3장)",tip:"불 다 켜고, 문 쪽에서 방 안쪽으로",ask:"객실에 준비된 것 (수건 · 드라이어 · 세면도구 · 기타)"},
-  {id:"kitchen",g:"객실·시설",name:"주방 · 취사",photo:"주방 싱크대 · 조리도구",tip:"그릇이 보이게 찬장 살짝 열고",ask:"주방에 없는 것이 있나요? (예: 전자레인지 없음)"},
-  {id:"heat",g:"객실·시설",name:"난방 · 에어컨",photo:"보일러 · 에어컨 리모컨",tip:"버튼이 보이게 가까이",ask:"보일러·에어컨 쓸 때 주의할 점"},
-  {id:"bbq",g:"객실·시설",name:"바비큐",photo:"바비큐장 전체",tip:"그릴이 보이게, 낮에",ask:"바비큐 가능 시간 (예: 17~22시)"},
-  {id:"fire",g:"객실·시설",name:"불멍 · 캠프파이어",photo:"화로대 · 불멍 자리",tip:"저녁에 불 피운 모습이면 최고",ask:"불멍 요금 · 장작 준비 방법"},
-  {id:"pool",g:"객실·시설",name:"수영장",photo:"수영장 전체",tip:"물이 차 있는 맑은 날",ask:"수영장 운영 기간 · 시간 · 온수 여부"},
-  {id:"kids",g:"객실·시설",name:"키즈 시설",photo:"키즈 놀이방 · 놀이터",tip:"장난감이 보이게, 밝은 낮에"},
-  {id:"couple",g:"객실·시설",name:"스파 · 기념일",photo:"스파 · 꾸민 객실",tip:"조명 켜고 분위기 있게"},
-  {id:"group",g:"객실·시설",name:"단체 시설",photo:"세미나실 · 운동장",tip:"넓게 전체가 보이게"},
-  {id:"nature",g:"즐길 거리",name:"계곡 · 주변 자연",photo:"근처 계곡 · 산책길",tip:"펜션에서 걸어가는 길이면 더 좋아요",ask:"걸어서 몇 분? 물 깊이 주의할 점"},
-  {id:"night",g:"즐길 거리",name:"별 · 야경 · 사계절",photo:"밤하늘 · 야경 · 계절 풍경",tip:"휴대폰 야간 모드로"},
-  {id:"food",g:"즐길 거리",name:"근처 맛집",photo:"사장님 추천 식당 1곳 (간판 · 음식)",tip:"식당 허락 받고 찍기",ask:"추천 맛집 이름 · 거리 · 대표 메뉴"},
-  {id:"play",g:"즐길 거리",name:"놀거리 · 관광지",photo:"근처 관광지 1곳",tip:"인터넷 사진 말고 직접 찍은 것",ask:"추천 놀거리 2~3곳 (이름 · 차로 몇 분)"},
-  {id:"karaoke",g:"즐길 거리",name:"노래방",photo:"노래방 내부 (화면 · 마이크)",tip:"불 켜고 화면이 켜진 모습으로",ask:"사용 가능 시간 · 요금 · 예약 방법 (예: 10~22시, 1시간 1만원, 카톡 예약)"},
-  {id:"store",g:"즐길 거리",name:"근처 마트 · 편의점",photo:"(우리가 준비) 편의점 · 빙수 사진",tip:"사장님은 사진 안 주셔도 돼요",ours:1},
-  {id:"pet",g:"규칙·퇴실",name:"반려동물",photo:"반려견 놀 수 있는 마당 (가능한 펜션만)",tip:"안 되는 펜션은 사진 없이 카드로"},
-  {id:"quiet",g:"규칙·퇴실",name:"조용한 시간",photo:"밤의 펜션 외관",tip:"불 켜진 밤 사진",ask:"조용히 해야 하는 시간 (예: 22시)"},
-  {id:"trash",g:"규칙·퇴실",name:"분리수거",photo:"분리수거 장소",tip:"통 이름표가 보이게"},
-  {id:"checkout",g:"규칙·퇴실",name:"퇴실 방법",photo:"정리된 객실 또는 키 반납 장소",tip:"깔끔하게 정리된 모습"},
-  {id:"proud",g:"규칙·퇴실",name:"사장님 자랑 한마디",photo:"펜션에서 제일 자랑하고 싶은 곳",tip:"제일 예쁜 사진 1장"}
+/* 사진 자리. 코드가 사진 파일 이름이 되고, 관리 앱이 그 이름으로 알맞은 주제에 넣어요 */
+const COVERS = [
+  {id:"cover",name:"펜션 전경",photo:"건물이 다 나오게, 맑은 낮이나 노을 때",tip:1},
+  {id:"cover2",name:"전경 한 장 더",photo:"마당이나 수영장이 보이는 쪽"},
+  {id:"cover3",name:"전경 또 한 장",photo:"밤에 불 켜진 모습도 좋아요"}
 ];
-const GROUP_ICON = { "도착·입실":"🚗", "객실·시설":"🛏", "즐길 거리":"🌲", "규칙·퇴실":"🗑" };
-const RECOMMEND0 = ["road","park","checkin","room","bbq","trash","checkout"];
+const SCENES = [
+  {id:"kids",name:"키즈 시설",photo:"놀이방이 넓게 보이게"},
+  {id:"room",name:"객실",photo:"불을 다 켜고 문 쪽에서 안쪽으로"},
+  {id:"kitchen",name:"주방",photo:"싱크대와 조리도구가 보이게"},
+  {id:"heat",name:"보일러 · 에어컨",photo:"버튼이 보이게 가까이"},
+  {id:"pool",name:"수영장",photo:"물이 차 있을 때 전체"},
+  {id:"bbq",name:"바비큐",photo:"그릴이 보이게"},
+  {id:"fire",name:"불멍",photo:"저녁에 불 피운 모습"},
+  {id:"couple",name:"스파 · 기념일",photo:"조명을 켜고"},
+  {id:"group",name:"단체 시설",photo:"넓게 전체가 보이게"},
+  {id:"pet",name:"반려동물",photo:"뛰어놀 수 있는 마당"},
+  {id:"nature",name:"계곡 · 자연",photo:"가까운 계곡이나 산책길"},
+  {id:"karaoke",name:"노래방",photo:"화면을 켠 모습"},
+  {id:"play",name:"놀거리",photo:"탁구대 · 보드게임 등"},
+  {id:"night",name:"별 · 야경",photo:"휴대폰 야간 모드로"},
+  {id:"food",name:"추천 맛집",photo:"사장님이 직접 찍은 사진만"}
+];
+const ALWAYS = ["room", "kitchen"], FILM_MAX = 8;
 /* 특징 항목 → 영상 장면 (한 번 적으면 장면 추천 · 멘트 · 사진이 다 여기서 이어져요) */
 const FEAT_SCENE = {
+  room:{ towel:"room", wash:"room", dryer:"room", aid:"room", bed:"room", cook:"kitchen", micro:"kitchen", water:"kitchen", none:"kitchen", heat:"heat" },
   bbq:{ own:"bbq", shared:"bbq", char:"bbq", fee:"bbq", time:"bbq", meat:"bbq", fire:"fire" },
-  pool:"pool", kids:"kids", pet:"pet", glamp:"room",
+  pool:"pool", kids:"kids", pet:{ small:"pet", big:"pet", count:"pet", fee:"pet", run:"pet", goods:"pet", no:"pet", ppool:"pet" }, glamp:"room",
   couple:{ alone:"room", party:"couple", cake:"couple", spa:"couple", movie:"couple" },
   group:{ seminar:"group", sport:"group", gbbq:"bbq", kitchen:"kitchen" },
-  nature:{ valley:"nature", depth:"nature", water:"nature", walk:"nature", star:"night", sing:"karaoke", table:"play", board:"play", bike:"play" }
+  nature:{ valley:"nature", depth:"nature", water:"nature", walk:"nature", star:"night", sing:"karaoke", table:"play", board:"play", bike:"play", eat:"food", spot:"play" }
 };
 const sceneOf = (cat, k) => { const m = FEAT_SCENE[cat]; return !m ? "" : typeof m === "string" ? m : (m[k] || ""); };
-/* 기본 정보에서 오는 멘트 */
-const BASIC_LINE = {
-  road: a => a.addr && `내비에 "${a.addr}" 검색하시면 돼요`,
-  park: a => a.park && `주차는 ${a.park}`,
-  checkin: a => a.ci && `체크인은 ${a.ci}부터예요`,
-  wifi: a => a.wifi === "돼요" && "와이파이 돼요 (비밀번호는 안내 페이지에)",
-  trash: a => a.trash && `분리수거는 ${a.trash}`,
-  checkout: a => [a.co && `체크아웃은 ${a.co}`, [].concat(a.out || []).length && `나가실 때 ${[].concat(a.out).join(" · ")} 부탁드려요`].filter(Boolean).join(", "),
-  proud: a => a.best
-};
-function featLines(id) {
-  const out = [];
-  FEATS.forEach(c => { const S = A.f[c.id] || {};
-    c.items.forEach(([k, name, , subs]) => { const v = S[k]; if (!v || !v.on || sceneOf(c.id, k) !== id) return;
-      const det = [v.note, ...(subs ? (v.v || []).map((x, j) => x ? subs[j].split("|")[0].trim() + " " + x : "") : [])].filter(Boolean).join(", ");
-      out.push(det ? `${name} (${det})` : name); }); });
-  return out;
-}
-const autoLine = id => [BASIC_LINE[id] ? BASIC_LINE[id](A) : "", ...featLines(id)].filter(Boolean).join(". ");
-const linkedScenes = () => SCENES.filter(s => featLines(s.id).length).map(s => s.id);
-const sceneText = id => A.sceneAns[id] || autoLine(id);
-const recList = () => { const l = [...new Set([...Object.keys(SPHOTO).filter(k => SCENES.some(s => s.id === k)), ...linkedScenes(), ...RECOMMEND])].slice(0, SMAX); return SCENES.filter(s => l.includes(s.id)).map(s => s.id); };
+/* 체크한 것 → 사진 자리 · 영상에 먼저 넣을 것 (사진이 있는 것부터). 사장님이 따로 고르지 않아요 */
+const linked = shownOnly => { const on = new Set(); FEATS.forEach(c => { const S = A.f[c.id] || {}; c.items.forEach(([k]) => { if (S[k] && S[k].on && !(shownOnly && S[k].app === false)) on.add(sceneOf(c.id, k)); }); }); return SCENES.filter(s => on.has(s.id)); };
+const filmPick = () => { const l = linked(true), p = SCENES.filter(s => SPHOTO[s.id]), ids = [...new Set([...p, ...l].map(s => s.id))].slice(0, FILM_MAX); return SCENES.filter(s => ids.includes(s.id)); };
 /* 장면 사진 칸 (특징 카드 · 장면 카드 어디서 올려도 같은 사진) */
 function photoSlot(s) {
   const ph = el("label", "sph"), inp = el("input"); inp.type = "file"; inp.accept = "image/*"; ph.dataset.sid = s.id;
@@ -356,13 +306,12 @@ function photoSlot(s) {
     ph.classList.toggle("has", !!f);
     ph.innerHTML = ""; ph.appendChild(inp);
     if (f) { const im = new Image(); im.src = f.url; ph.append(im, document.createTextNode(`${s.name} 사진 넣었어요 ✓ (누르면 바꾸기)`)); }
-    else { ph.append(el("span", "ic", "📷"), document.createTextNode(`${s.name} 사진 올리기 · ${s.photo} (없으면 그냥 두셔도 돼요)`)); }
+    else { ph.append(el("span", "ic", "📷"), document.createTextNode(`${s.name} · ${s.photo}`)); }
   };
   inp.onchange = () => {
     const f = inp.files[0]; if (!f) return;
     if (SPHOTO[s.id]) URL.revokeObjectURL(SPHOTO[s.id].url);
     SPHOTO[s.id] = { file:f, url:URL.createObjectURL(f) };
-    if (!A.scenes.includes(s.id) && A.scenes.length < SMAX) A.scenes = [...A.scenes, s.id];   // 사진을 올리면 그 장면도 자동으로 골라요
     document.querySelectorAll(`.sph[data-sid="${s.id}"]`).forEach(x => x._paint && x._paint());
     save();
   };
@@ -372,19 +321,19 @@ const THEMES_ALL = [["hotel",0],["hotel",2],["simple",0],["simple",1],["cute",0]
 /* 사장님이 보는 글자 (관리자 모드에서 바꿀 수 있음) */
 const T0 = {
   head:"🏡 펜션 안내 영상 만들기 · 사장님 설문지",
-  intro:"사장님, 아래 칸을 채워 주시면 손님께 보낼 펜션 안내 영상과 안내 페이지를 만들어 드려요.\n✱ 표시만 꼭 채우시고, 나머지는 아는 것만 적으셔도 돼요. 중간에 나가셔도 이어서 쓸 수 있어요.",
-  intro2:"① 기본 정보 아래 칸들은 눌러서 열어 보세요. 우리 펜션에 있는 것만 체크하고 적어 주시면,\n🎬 영상 장면이 자동으로 골라지고, 적어 주신 내용이 그대로 영상 멘트가 돼요. 같은 걸 두 번 쓰지 않으셔도 돼요.",
+  intro:"사장님, 아는 것만 적어 주시면 손님께 보낼 1분 영상과 이용 안내 페이지를 만들어 드려요.\n✱ 표시만 꼭 채워 주세요. 글은 중간에 나가셔도 남아 있어요.",
+  intro2:"아래 칸은 눌러서 열어 보세요. 우리 펜션에 있는 것만 체크하고 편하게 적어 주세요.\n문장은 저희가 보기 좋게 다듬어 드려요. 같은 내용을 두 번 쓰지 않으셔도 돼요.",
   basicTitle:"① 우리 펜션 기본 정보",
   ideaTitle:"💡 사장님 제안 메모",
-  ideaHelp:"이런 게 있으면 좋겠다, 우리 펜션만의 특별한 것, 손님이 자주 불편해하는 것… 무엇이든 좋아요. 읽어 보고 다음 버전에 반영해 드릴게요.",
+  ideaHelp:"이런 게 있으면 좋겠다, 우리 펜션만의 특별한 것, 손님이 자주 불편해하는 것… 무엇이든 좋아요. 저희만 읽어요.",
   ideaChips:"➕ 이런 항목도 있으면 좋겠어요\n⭐ 우리 펜션만의 특별한 것\n😓 손님이 자주 불편해하는 것\n💬 앱·영상에 바라는 점",
-  agreeText:"적어 주신 정보와 사진을 손님 안내 영상 · 페이지 제작에 쓰는 데 동의합니다.",
-  sendNote:"보내 주시면 영상이 완성된 뒤 카톡으로 보내 드려요.",
+  agreeText:"적은 내용과 올린 사진을 손님 안내 영상과 인터넷 페이지에 쓰는 데 동의해요. 올린 사진은 제가 써도 되는 사진이에요. (연락처는 공개하지 않아요)",
+  sendNote:"보내 주시면 만든 뒤에 카톡으로 보여 드려요.",
   doneTitle:"보내 주셔서 감사합니다! 🎬",
-  doneText:"영상이 완성되면 카톡으로 보내 드릴게요."
+  doneText:"손님 안내가 완성되면 카톡으로 보여 드릴게요."
 };
 /* 지금 쓰는 값 (applyCfg 가 채움) */
-let T = { ...T0 }, BASIC_ALL = [], BASIC = [], FEATS_ALL = [], FEATS = [], SCENES_ALL = [], SCENES = [], RECOMMEND = [], SMIN = 5, SMAX = 8;
+let T = { ...T0 }, BASIC_ALL = [], BASIC = [], FEATS_ALL = [], FEATS = [];
 let THEMES = THEMES_ALL, THEME_DEF = "hotel:0", REMOVED = [], SECTIONS = [], ITEMS = [];
 const clone = o => JSON.parse(JSON.stringify(o));
 // 처음 목록 + 관리자 설정 합치기 (설정에 없는 새 기본 항목은 뒤에 붙임, 지운 것은 removed)
@@ -400,14 +349,10 @@ function applyCfg(cfg) {
   T = { ...T0, ...(cfg.t || {}) };
   BASIC_ALL = mergeList(BASIC0, cfg.basic, REMOVED); BASIC = BASIC_ALL.filter(b => !b.hide || b.id === "name");
   FEATS_ALL = mergeList(FEATS0, cfg.feats, REMOVED); FEATS = FEATS_ALL.filter(c => !c.hide);
-  SCENES_ALL = mergeList(SCENES0.map(s => ({ ...s, rec: RECOMMEND0.includes(s.id) })), cfg.scenes, REMOVED); SCENES = SCENES_ALL.filter(s => !s.hide);
-  RECOMMEND = SCENES.filter(s => s.rec).map(s => s.id);
-  SMIN = Math.max(1, +cfg.smin || 5); SMAX = Math.max(SMIN, +cfg.smax || 8);
   THEMES = cfg.themes ? THEMES_ALL.filter(([s, c]) => cfg.themes.includes(s + ":" + c)) : THEMES_ALL;
   if (!THEMES.length) THEMES = THEMES_ALL;
   THEME_DEF = cfg.themeDef && THEMES.some(([s, c]) => s + ":" + c === cfg.themeDef) ? cfg.themeDef : THEMES[0].join(":");
   SECTIONS = sectionsOf(); ITEMS = SECTIONS.flatMap(s => s.items);
-  if (Array.isArray(A.scenes)) A.scenes = A.scenes.filter(id => SCENES.some(s => s.id === id));
   // 화면 글자
   const html = (k, sel) => { const e = document.querySelector(sel); if (e._o === undefined) e._o = e.innerHTML; e.innerHTML = T[k] !== T0[k] ? esc(T[k]).replace(/\n/g, "<br>") : e._o; };
   document.querySelector("header b").textContent = T.head;
@@ -418,6 +363,7 @@ function applyCfg(cfg) {
 }
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 
+const GUEST = {"민트초코":["#1F5247","#8FD3C1","#F5FCFA","#DDF3EC","#2F7D6D"],"딸기우유":["#7A2A46","#FFB3C7","#FFF7F9","#FFE3EC","#A8456A"],"포레스트 & 브라스":["#1F3A2E","#B99A6B","#F8FAF8","#E6EEE9"],"블랙 & 골드":["#1C1B19","#C4A66D","#FAFAF8","#EFEBE2"],"화이트 & 블랙":["#111111","#C4C4C4","#FFFFFF","#F2F2F2"],"화이트 & 블루":["#14345E","#8DB4E2","#FFFFFF","#EEF3F9"],"황토 & 나무":["#5A3519","#D0A06C","#F7F0E4","#EFE0C8"],"논밭 초록":["#3A5121","#B4C27A","#F5F3E7","#E6E8CC"],"블루":["#0F416F","#85B7EB","#FFFFFF","#E6F0FA"],"그린":["#12543A","#7FCFA7","#FFFFFF","#E3F4EC"]};   // 손님 화면과 같은 색 (공용.js)
 const STYLES = {
   hotel:  { name:"호텔", colors:[["블랙 & 골드","#1C1B19","#B8975A","#FAFAF8","#1C1B19","#fff"],["네이비 & 샴페인","#1B2A41","#C9B37E","#F8F9FA","#1B2A41","#fff"],["포레스트 & 브라스","#1F3A2E","#B08D57","#F8FAF8","#1F3A2E","#fff"],["버건디 & 로즈골드","#4A1C24","#D4A593","#FBF9F9","#4A1C24","#fff"],["차콜 & 실버","#2E3133","#B9BCC0","#F9F9F9","#2E3133","#fff"]] },
   simple: { name:"심플", colors:[["화이트 & 블랙","#111111","#111111","#FFFFFF","#F2F2F2","#111111"],["화이트 & 블루","#1F4E8C","#1F4E8C","#FFFFFF","#EEF3F9","#14345E"],["화이트 & 그린","#2F6B4F","#2F6B4F","#FFFFFF","#EEF5F1","#1E4634"],["화이트 & 테라코타","#A94F2A","#A94F2A","#FFFFFF","#F8EFEA","#6E3219"],["그레이 & 머스터드","#3A3A3A","#B8890F","#FFFFFF","#F1F1EF","#2A2A2A"]] },
@@ -428,37 +374,31 @@ const STYLES = {
 
 /* ───────── 답 (휴대폰에 임시 저장 → 나갔다 와도 이어서) ───────── */
 // ▼ 구글 Apps Script 웹 앱 주소 (배포 후 받은 주소를 따옴표 안에 붙여 넣기. 비어 있으면 미리보기 모드)
-// v2 시험본: 진짜 응답이 쌓이지 않게 비워 둠. survey-server-v2.gs 를 배포한 뒤 그 주소를 넣으세요.
-// (지금 온라인 설문지 서버 주소: https://script.google.com/macros/s/AKfycbyLCsk5_XLE5q3o04Fn1U85_wdpPM1Gptdyt7UJFUQZZUyul4otz432fg32yZ-kDzAVjQ/exec )
 const SERVER = "https://script.google.com/macros/s/AKfycbyLCsk5_XLE5q3o04Fn1U85_wdpPM1Gptdyt7UJFUQZZUyul4otz432fg32yZ-kDzAVjQ/exec";   // 2026-12-20 v3 서버(버전 4) 연결
 
 const KEY = "pensionSurvey3";
 const SPHOTO = {};  // 장면별 사진 { bbq: File } (보내기 누를 때 줄여서 올림)
-const MEDIA = {};   // 사장님 인사 { face: File, voice: File }
 let A = {};
 try { A = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 if (!A.look) A.look = { s:"", c:0 };   // 테마는 lookBox 에서 기본값(관리자 설정)으로
-if (!Array.isArray(A.scenes)) A.scenes = [];
-if (!A.sceneAns) A.sceneAns = {};
+['scenes','sceneAns','scenesTouched','wifipw','voiceAgree'].forEach(k => delete A[k]);   // 옛 설문지에서 쓰던 칸
 if (!A.f) A.f = {};        // 특징 { pool: { warm: { on:true, note:"", app:true } } }
 if (!A.hideApp) A.hideApp = {};  // 기본 정보 중 앱에 안 보일 것
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e) {} refresh(); };
 const filled = v => Array.isArray(v) ? v.length > 0 : v !== undefined && v !== "" && v !== false && v !== 0;
-const ok = q => q.type === "feats" ? Object.values(A.f[q.cat.id] || {}).some(x => x.on) : q.type === "media" ? !!MEDIA[q.id] : q.type === "scenes" ? A.scenes.length >= SMIN && A.scenes.length <= SMAX : filled(A[q.id]);
+const ok = q => q.type === "feats" ? Object.values(A.f[q.cat.id] || {}).some(x => x.on) : q.type === "photos" ? Object.keys(SPHOTO).length > 0 : filled(A[q.id]);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 
 function refresh() {
   ITEMS.forEach(q => { if (q.when) document.getElementById("f_" + q.id)?.classList.toggle("hide", !q.when(A)); });
   ITEMS.forEach(q => { if (ok(q)) document.getElementById("f_" + q.id)?.classList.remove("miss"); });
-  const shown = ITEMS.filter(q => (!q.when || q.when(A)) && q.type !== "look" && q.type !== "media" && q.type !== "feats" && q.type !== "idea");
+  const shown = ITEMS.filter(q => (!q.when || q.when(A)) && q.type !== "look" && q.type !== "feats" && q.type !== "idea");
   const done = shown.filter(ok).length;
   document.getElementById("bar").style.width = (done / shown.length * 100) + "%";
   document.getElementById("cnt").textContent = `${done} / ${shown.length} 채움`;
   if (typeof badges === "function") badges();
-  const a = document.activeElement;
-  if (window.drawScenes && !drawingScenes && !(a && a.closest && a.closest("#scenelist"))) window.drawScenes();
+  if (window.drawPhotos) window.drawPhotos();
 }
-let drawingScenes = false;
 
 function build() {
   const form = document.getElementById("form");
@@ -471,15 +411,15 @@ function build() {
       sec.dataset.k = s.cat || s.items[0].id; sec.append(h, host);
     } else sec.appendChild(el("h2", "", s.title));
     s.items.forEach(q => {
-      const f = el("div", q.type === "scenes" ? "f wide" : "f"); f.id = "f_" + q.id;
+      const f = el("div", q.type === "photos" ? "f wide" : "f"); f.id = "f_" + q.id;
       const lb = el(["text","tel","long"].includes(q.type) ? "label" : "div", "lb");
       if (lb.tagName === "LABEL") lb.htmlFor = "i_" + q.id;
       lb.textContent = q.label;
       if (q.req) lb.insertAdjacentHTML("beforeend", ' <span class="req">✱</span>');
       if (q.help) lb.appendChild(el("span", "help")).textContent = q.help;
-      if (s.common && !q.always) {   // 📱 앱에 보이기 (기본 켜짐)
+      if (s.common && !q.always && !q.inner) {   // 손님에게 보이기 (기본 켜짐)
         const sw = el("label", "app"), c = el("input"); c.type = "checkbox"; c.checked = !A.hideApp[q.id];
-        c.onchange = () => { A.hideApp[q.id] = !c.checked; save(); }; sw.append(c, document.createTextNode(" 📱 앱에 보이기")); f._app = sw;
+        c.onchange = () => { A.hideApp[q.id] = !c.checked; save(); }; sw.append(c, document.createTextNode(" 손님에게 보이기")); f._app = sw;
       }
       if (q.type === "idea") f.className = "f wide";
       if (q.type === "feats") { f.className = "f wide"; f.append(field(q)); } else { const fb = field(q); if (f._app) fb.appendChild(f._app); f.append(lb, fb); }
@@ -549,8 +489,7 @@ function field(q) {
     });
     box.append(chips, ta);
   }
-  if (q.type === "media") box.appendChild(mediaBox(q));
-  if (q.type === "scenes") box.appendChild(sceneBox());
+  if (q.type === "photos") box.appendChild(photoBox());
   if (q.type === "look") box.appendChild(lookBox());
   if (q.type === "agree") {
     const l = el("label", "agree"), c = el("input"); c.type = "checkbox"; c.checked = !!A[q.id];
@@ -569,7 +508,7 @@ function featBox(cat) {
     b.innerHTML = `<i aria-hidden="true"></i><span>${name}</span>`;
     const more = el("div", "ft-m"), note = el("input"); note.type = "text"; note.placeholder = ph && ph.startsWith("예)") ? ph : "메모 (안 적어도 돼요)";
     const sw = el("label", "app"), c = el("input"); c.type = "checkbox";
-    sw.append(c, document.createTextNode(" 📱 앱에 보이기"));
+    sw.append(c, document.createTextNode(" 손님에게 보이기"));
     if (ph && !ph.startsWith("예)")) more.appendChild(el("p", "fhint", ph));
     const subIn = (subs || []).map((s, j) => {   // 세부 칸: "이름 | 예시"
       const [lab, ex] = s.split("|").map(x => x.trim()), w = el("label", "sub"), i = el("input"); i.type = "text"; i.placeholder = ex || "";
@@ -588,8 +527,8 @@ function featBox(cat) {
   const paintSlots = () => {
     slots.innerHTML = "";
     const sids = [...new Set(cat.items.filter(([k]) => S[k] && S[k].on).map(([k]) => sceneOf(cat.id, k)).filter(Boolean))];
-    sids.forEach(sid => { const s = SCENES.find(x => x.id === sid); if (s && !s.ours) slots.appendChild(photoSlot(s)); });
-    if (sids.length) slots.insertAdjacentHTML("afterbegin", '<p class="fhint" style="margin-top:12px">📷 체크한 것의 사진을 여기서 바로 올려도 돼요 (영상에 들어가요)</p>');
+    sids.forEach(sid => { const s = SCENES.find(x => x.id === sid); if (s) slots.appendChild(photoSlot(s)); });
+    if (sids.length) slots.insertAdjacentHTML("afterbegin", '<p class="fhint" style="margin-top:12px">📷 사진이 있으면 여기서 바로 올려 주세요</p>');
   };
   wrap.addEventListener("click", e => { if (e.target.closest(".ft-b")) paintSlots(); });
   wrap.appendChild(slots); paintSlots();
@@ -598,123 +537,38 @@ function featBox(cat) {
 function badges() {
   document.querySelectorAll("section.acc").forEach(sec => {
     const k = sec.dataset.k, bd = sec.querySelector(".bd"); let n = 0;
-    if (A.f[k]) n = Object.values(A.f[k]).filter(x => x.on).length; else if (k === "scenes") n = A.scenes.length; else if (k === "look") n = 1; else if (k === "face") n = (MEDIA.face ? 1 : 0) + (MEDIA.voice ? 1 : 0);
+    if (A.f[k]) n = Object.values(A.f[k]).filter(x => x.on).length;
     bd.textContent = k === "look" ? "" : (n ? `✓ ${n}` : ""); bd.classList.toggle("has", n > 0);
   });
 }
-const featText = () => FEATS.map(c => { const S = A.f[c.id] || {}; const on = c.items.filter(([k]) => S[k] && S[k].on);
-  return on.length ? `[${c.title}] ` + on.map(([k, n, , subs]) => n + (subs ? ((S[k].v || []).map((x, j) => x ? subs[j].split("|")[0].trim() + ": " + x : "").filter(Boolean).join(", ").replace(/^(.+)$/, "($1)")) : "") + (S[k].note ? `(${S[k].note})` : "") + (S[k].app === false ? " ·앱X" : "")).join(", ") : ""; }).filter(Boolean).join("\n");
+const featText = () => FEATS.flatMap(c => { const S = A.f[c.id] || {}, on = c.items.filter(([k]) => S[k] && S[k].on);
+  const say = ([k, n, , subs]) => n + (subs ? ((S[k].v || []).map((x, j) => x ? subs[j].split("|")[0].trim() + ": " + x : "").filter(Boolean).join(", ").replace(/^(.+)$/, "($1)")) : "") + (S[k].note ? `(${S[k].note})` : "");
+  return [["", on.filter(([k]) => S[k].app !== false)], [" · 손님에게 숨김", on.filter(([k]) => S[k].app === false)]].filter(x => x[1].length).map(([h, L]) => `[${c.title}${h}] ` + L.map(say).join(", ")); }).join("\n");
 
-/* ───────── 사장님 인사: 사진 · 목소리 올리기 ───────── */
-function mediaBox(q) {
-  const wrap = el("div", "media");
-  if (q.script) wrap.appendChild(el("div", "fixed", "📖 읽을 문장 (예시)<br><b>" + q.script + "</b>"));
-  const pick = el("label", "rec"); pick.textContent = q.accept.startsWith("image") ? "📷 사진 고르기" : "🎙️ 영상 · 녹음 고르기";
-  const inp = el("input"); inp.type = "file"; inp.accept = q.accept; inp.style.display = "none"; pick.appendChild(inp);
-  const info = el("div", "help");
-  const paint = () => {
-    const m = MEDIA[q.id];
-    info.textContent = m ? "✅ " + m.name + " (" + (m.size / 1048576).toFixed(1) + "MB)" : "아직 안 골랐어요 (안 주셔도 영상은 만들어져요)";
-  };
-  inp.onchange = () => {
-    const f = inp.files[0]; if (!f) return;
-    if (q.maxMB && f.size > q.maxMB * 1048576) { MEDIA[q.id] = null; info.textContent = "⚠️ " + q.maxMB + "MB보다 커요. 30초 이하로 다시 찍거나, 카톡으로 보내 주세요."; return; }
-    MEDIA[q.id] = f; paint(); refresh();
-  };
-  wrap.append(pick, info); paint();
-  return wrap;
-}
-const fileData = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
-
-/* ───────── 장면 고르기 ───────── */
-function sceneBox() {
-  const wrap = el("div");
-  const rec = el("button", "rec", "⭐ 우리 펜션 맞춤 추천으로 채우기"); rec.type = "button";
-  const cnt = el("div", "scount", '<div class="bar"><i></i></div><span></span>');
-  const fixed = el("div", "fixed", "🎬 처음 <b>사장님 인사</b>와 끝 <b>배달 안내</b>는 항상 들어가요 (고르지 않으셔도 돼요)");
-  const picks = el("div"), list = el("div"); list.id = "scenelist";
-  wrap.append(rec, cnt, fixed, picks, list);
-
-  const groups = [...new Set(SCENES.map(s => s.g))];
-  groups.forEach(g => {
-    picks.appendChild(el("div", "grp", `${GROUP_ICON[g] || ""} ${g}`));
-    const chips = el("div", "chips");
-    SCENES.filter(s => s.g === g).forEach(s => {
-      const c = el("button", "chip"); c.type = "button"; c.dataset.s = s.id; c.textContent = s.name;
-      c.onclick = () => {
-        A.scenesTouched = true;
-        if (A.scenes.includes(s.id)) { A.scenes = A.scenes.filter(x => x !== s.id); }
-        else if (A.scenes.length >= SMAX) { flash(); return; }
-        else A.scenes = [...A.scenes, s.id];
-        draw();
-      };
-      chips.appendChild(c);
-    });
-    picks.appendChild(chips);
-  });
-  rec.onclick = () => {
-    const l = recList();
-    if (A.scenes.length && !confirm(`지금 고른 장면을 맞춤 추천 ${l.length}개로 바꿀까요?`)) return;
-    A.scenes = l; draw();
-  };
-  let msg = "";
-  const flash = () => { msg = `최대 ${SMAX}개까지예요. 하나를 빼고 골라 주세요`; draw(); msg = ""; };
-
-  function draw() {
-    drawingScenes = true;
-    if (!A.scenesTouched) A.scenes = recList();   // 사장님이 장면을 직접 고치기 전까지는 체크한 특징대로 자동으로 따라가요
-    const linked = linkedScenes();
-    const n = A.scenes.length, good = n >= SMIN && n <= SMAX;
-    cnt.className = "scount " + (good ? "ok" : n ? "no" : "");
-    cnt.querySelector("i").style.width = Math.min(n / SMAX, 1) * 100 + "%";
-    cnt.querySelector("span").textContent = msg || (n < SMIN ? `${n}개 골랐어요 · ${SMIN - n}개 더 골라 주세요` : `${n}개 골랐어요 ✓ (${SMIN}~${SMAX}개)`);
-    picks.querySelectorAll(".chip").forEach(c => {
-      const on = A.scenes.includes(c.dataset.s);
-      c.classList.toggle("on", on); c.classList.toggle("full", !on && n >= SMAX);
-      c.textContent = (on ? "✓ " : "") + SCENES.find(s => s.id === c.dataset.s).name + (linked.includes(c.dataset.s) ? " ✨" : "");
-    });
-    // 고른 장면 카드 (레시피 순서 = 영상 순서)
-    list.innerHTML = "";
-    const chosen = SCENES.filter(s => A.scenes.includes(s.id));
-    if (chosen.length) list.appendChild(el("div", "picked-h", "🎬 고른 장면 (영상에 나오는 순서) · 멘트는 위에 적은 내용으로 자동으로 채워져요"));
-    chosen.forEach((s, i) => {
-      const card = el("div", "scard");
-      card.appendChild(el("h3")).innerHTML = `${i + 1}. ${s.name} <small>· ${s.photo}</small>`;
-      if (s.ours) { card.appendChild(el("div", "ours", "🏪 이 장면 사진은 저희가 준비해요. 안 올리셔도 돼요.")); list.appendChild(card); return; }
-      card.appendChild(el("div", "tip")).textContent = "💡 " + s.tip;
-      card.appendChild(photoSlot(s));
-      const auto = autoLine(s.id);
-      const q = el("label", "q"); q.textContent = auto ? "🎙 영상 멘트 (위에 적어 주신 내용이에요 · 고쳐도 돼요)" : "🎙 영상 멘트" + (s.ask ? " · " + s.ask : "");
-      const t = el("textarea"); t.rows = 2; t.value = A.sceneAns[s.id] || auto; t.placeholder = auto ? "" : "아는 것만 적어 주세요";
-      t.oninput = () => { const v = t.value.trim(); if (v && v !== auto) A.sceneAns[s.id] = v; else delete A.sceneAns[s.id]; save(); };
-      q.appendChild(t); card.appendChild(q);
-      list.appendChild(card);
-    });
-    save();
-    drawingScenes = false;
-  }
-  window.drawScenes = draw;
-  draw();
-  return wrap;
+/* ───────── 펜션 사진: 전경은 늘, 나머지는 체크한 것만 ───────── */
+function photoBox() {
+  const wrap = el("div", "fslots"), more = el("div"); let key = "";
+  wrap.append(el("p", "fhint", "<b>첫 화면 사진</b> · 손님이 링크를 열면 가장 먼저 보여요"), ...COVERS.map(photoSlot), el("p", "fhint", "<b>안내 사진</b> · 위에서 체크하면 자리가 늘어나요"), more);
+  wrap.querySelectorAll(".fhint").forEach(p => { p.style.margin = "14px 0 2px"; });
+  window.drawPhotos = () => { const on = linked().map(s => s.id), L = SCENES.filter(s => ALWAYS.includes(s.id) || on.includes(s.id) || SPHOTO[s.id]), k = L.map(s => s.id).join(); if (k !== key) { key = k; more.replaceChildren(...L.map(photoSlot)); } };
+  window.drawPhotos(); return wrap;
 }
 
 function lookBox() {
   // 손님 앱과 같은 10가지 테마 (스타일마다 잘 어울리는 색 2개). 답은 그대로 A.look = { s, c }
-  const FONT = { hotel:"Noto Serif KR, serif", simple:"inherit", cute:"Jua, sans-serif", rustic:"Nanum Pen Script, cursive", modern:"inherit" };
+  const FONT = { cute:"Jua, sans-serif" };   // 손님 화면도 귀여움만 글씨체가 달라요
   if (!A.lookPicked || !THEMES.some(([s, c]) => s === A.look.s && c === A.look.c)) {   /* 사장님이 아직 안 골랐으면 관리자 기본 테마 */ const [s, c] = THEME_DEF.split(":"); A.look = { s, c:+c }; }
   const wrap = el("div", "look th-mode"), mini = el("div", "mini"), grid = el("div", "themes");
   const paint = () => {
-    const { s, c } = A.look, [n, ink, acc, paper, hero, heroT] = STYLES[s].colors[c];
-    mini.style.background = paper;
-    mini.innerHTML = `<div class="h" style="background:${hero};color:${heroT}"><b></b><div style="width:24px;height:2px;margin:6px auto 0;background:${acc}"></div></div>
-      <div class="t" style="color:${ink}"><span>입실<b>${(A.ci || "15시")}</b></span><span>퇴실<b>${(A.co || "11시")}</b></span></div>
-      <div style="margin:0 8px 10px;padding:6px;border-radius:8px;text-align:center;background:${ink};color:${paper}">▶ 영상 보기</div>`;
-    mini.querySelector("b").textContent = A.name || "우리 펜션";
+    const { s, c } = A.look, t = GUEST[STYLES[s].colors[c][0]];
+    mini.style.background = t[2]; mini.style.color = t[0];
+    mini.innerHTML = `<div class="h" style="background:${t[1]};color:${t[0]}"><b style="font-family:${FONT[s] || "inherit"}"></b></div><div class="t"><span>체크인<b></b></span><span>체크아웃<b></b></span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 8px 8px">${["수영장", "바비큐", "객실", "즐길거리"].map(x => `<span style="background:${t[3]};border-radius:8px;padding:9px 4px;text-align:center">${x}</span>`).join("")}</div><div style="margin:0 8px 10px;padding:7px;border-radius:8px;text-align:center;background:${t[4] || t[0]};color:#fff">안내 보기</div>`;
+    const B = mini.querySelectorAll("b"); B[0].textContent = A.name || "우리 펜션"; B[1].textContent = A.ci || "15시"; B[2].textContent = A.co || "11시";
     [...grid.children].forEach(b => b.classList.toggle("on", b.dataset.s === s && +b.dataset.c === c));
   };
   THEMES.forEach(([s, c]) => {
     const k = STYLES[s].colors[c], b = el("button", "th"); b.type = "button"; b.dataset.s = s; b.dataset.c = c;
-    b.innerHTML = `<i style="background:${k[4]};color:${k[5]};font-family:${FONT[s]}">가나<u style="background:${k[2]}"></u></i><b>${STYLES[s].name}<small>${k[0]}</small></b>`;
+    b.innerHTML = `<i style="background:${GUEST[k[0]][1]};color:${GUEST[k[0]][0]};font-family:${FONT[s] || "inherit"}">가나<u style="background:${GUEST[k[0]][4] || GUEST[k[0]][0]}"></u></i><b>${STYLES[s].name}<small>${k[0]}</small></b>`;
     b.onclick = () => { A.look = { s, c }; A.lookPicked = true; save(); paint(); }; grid.appendChild(b);
   });
   wrap.append(mini, grid);
@@ -762,28 +616,18 @@ async function submit() {
   btn.disabled = true; btn.textContent = "보내는 중…";
   try {
     const st = STYLES[A.look.s];
-    const chosen = SCENES.filter(s => A.scenes.includes(s.id));
-    const res = await post({ kind:"answers", a:{ ...A, look:{ style:st.name, color:st.colors[A.look.c][0] },
+    const chosen = filmPick(), { f, lookPicked, wifiat, ...plain } = A;
+    const res = await post({ kind:"answers", a:{ ...plain, look:{ style:st.name, color:st.colors[A.look.c][0] },
       scenes: chosen.map(s => s.name).join(", "),
       sceneIds: chosen.map(s => s.id).join(","),
-      sceneAns: chosen.filter(s => sceneText(s.id)).map(s => `[${s.name}] ${sceneText(s.id).replace(/\n/g, " ")}`).join("\n"),
-      feats: featText(), extra: BASIC.filter(b => b.extra && filled(A[b.id])).map(b => `[${b.label}] ${[].concat(A[b.id]).join(", ")}`).join("\n"), hideApp: Object.keys(A.hideApp).filter(k => A.hideApp[k]).join(",") } });
+      wifi: A.wifi === "돼요" && wifiat ? "돼요 (비밀번호 적힌 곳: " + wifiat + ")" : A.wifi || "",
+      feats: featText(), extra: BASIC.filter(b => (b.extra || b.ex) && filled(A[b.id]) && !A.hideApp[b.id]).map(b => `[${b.label}] ${[].concat(A[b.id]).join(", ")}`).join("\n"), hideApp: Object.keys(A.hideApp).filter(k => A.hideApp[k]).join(",") } });
     if (!res.ok) throw new Error(res.error);
     let fail = 0;
-    const ups = chosen.filter(s => SPHOTO[s.id]);
+    const ups = [...COVERS, ...SCENES].filter(s => SPHOTO[s.id]);
     for (let i = 0; i < ups.length; i++) {
       btn.textContent = `사진 올리는 중… ${i + 1} / ${ups.length}`;
       try { const r = await post({ kind:"photo", id:res.id, n:ups[i].id, data:await shrink(SPHOTO[ups[i].id].file) }); if (!r.ok) fail++; } catch (e) { fail++; }
-    }
-    // 사장님 인사: 사진은 줄여서, 목소리 영상은 그대로 (파일 이름 owner_face.jpg / owner_voice.mp4)
-    if (MEDIA.face) {
-      btn.textContent = "사장님 사진 올리는 중…";
-      try { const r = await post({ kind:"photo", id:res.id, n:"owner_face", data:await shrink(MEDIA.face) }); if (!r.ok) fail++; } catch (e) { fail++; }
-    }
-    if (MEDIA.voice) {
-      btn.textContent = "목소리 영상 올리는 중… (조금 걸려요)";
-      const ext = (MEDIA.voice.name.split(".").pop() || "mp4").toLowerCase().slice(0, 5);
-      try { const r = await post({ kind:"media", id:res.id, n:"owner_voice." + ext, mime:MEDIA.voice.type || "video/mp4", data:await fileData(MEDIA.voice) }); if (!r.ok) fail++; } catch (e) { fail++; }
     }
     if (fail) document.querySelector("#done p").innerHTML = `${esc(T.doneText)}<br>사진 ${fail}장은 올라가지 않았어요. 카톡으로 보내 주세요 🙏`;
     else document.querySelector("#done p").textContent = T.doneText;
@@ -797,12 +641,12 @@ async function submit() {
 }
 
 /* ───────── 🛠 관리자 모드 (비밀번호는 서버에만 있어요) ─────────
-   🔒 관리자 → 비밀번호 → 문구 · 기본 정보 · 카테고리 · 장면 · 테마 고치기 → 💾 저장
+   🔒 관리자 → 비밀번호 → 문구 · 기본 정보 · 카테고리 · 테마 고치기 → 💾 저장
    저장하면 구글 시트 "설정" 탭에 한 줄 쌓이고, 사장님들이 다음에 열 때 바뀐 설문지가 보여요. */
 let PW = "", SHEET_URL = "", ADM_TAB = "text", D = null;
 const ADM_OPEN = new Set();
 const nid = p => p + Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 5);
-const draftNow = () => clone({ t:T, basic:BASIC_ALL, feats:FEATS_ALL, scenes:SCENES_ALL, smin:SMIN, smax:SMAX,
+const draftNow = () => clone({ t:T, basic:BASIC_ALL, feats:FEATS_ALL, 
   themes:THEMES.map(x => x.join(":")), themeDef:THEME_DEF, removed:REMOVED });
 const dirty = () => D && JSON.stringify(D) !== JSON.stringify(draftNow());
 function toast(m) { let b = document.getElementById("admToast"); if (!b) { b = el("div"); b.id = "admToast"; document.body.appendChild(b); }
@@ -871,7 +715,7 @@ function admLogin(box) {
   box.querySelector("#admGo").onclick = go; inp.onkeydown = e => { if (e.key === "Enter") go(); };
   setTimeout(() => inp.focus(), 50);
 }
-const TABS = [["text","✏️ 문구"],["basic","① 기본 정보"],["feats","📂 카테고리"],["scenes","🎬 장면"],["theme","🎨 테마"],["answers","📥 받은 설문"],["qa","💬 질문함"],["set","⚙️ 설정"]];
+const TABS = [["text","✏️ 문구"],["basic","① 기본 정보"],["feats","📂 카테고리"],["theme","🎨 테마"],["set","⚙️ 설정"]];
 function admDraw() {
   const box = document.getElementById("adm"), old = box.querySelector(".body"), keep = old && box.dataset.tab === ADM_TAB ? old.scrollTop : 0;
   box.dataset.tab = ADM_TAB;
@@ -882,8 +726,8 @@ function admDraw() {
   TABS.forEach(([k, n]) => { const b = txt("button", k === ADM_TAB ? "on" : "", n); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", k === ADM_TAB);
     b.onclick = () => { ADM_TAB = k; admDraw(); }; tabs.appendChild(b); });
   const body = box.querySelector(".in");
-  ({ text:admText, basic:admBasic, feats:admFeats, scenes:admScenes, theme:admTheme, answers:admAnswers, qa:admQA, set:admSet })[ADM_TAB](body);
-  const bar = box.querySelector(".bar2"); bar.style.display = ["answers", "qa", "set"].includes(ADM_TAB) ? "none" : "";
+  ({ text:admText, basic:admBasic, feats:admFeats, theme:admTheme, set:admSet })[ADM_TAB](body);
+  const bar = box.querySelector(".bar2"); bar.style.display = ADM_TAB === "set" ? "none" : "";
   bar.querySelector(".undo").onclick = () => { if (!dirty() || confirm("저장하기 전으로 모두 되돌릴까요?")) { D = draftNow(); admDraw(); } };
   bar.querySelector(".save").onclick = admSave;
   box.querySelector(".body").scrollTop = keep;
@@ -891,7 +735,6 @@ function admDraw() {
 }
 async function admSave() {
   if (!D.themes.length) return alert("테마를 1개 이상 보이게 해 주세요");
-  if (D.smin < 1 || D.smax < D.smin) return alert("장면 개수: 최소는 1 이상, 최대는 최소보다 크게 해 주세요");
   const btn = document.querySelector("#adm .save"); btn.disabled = true; btn.textContent = "저장 중…";
   try {
     const r = await post({ kind:"config", pw:PW, cfg:D });
@@ -955,24 +798,6 @@ function admFeats(b) {
   });
   b.appendChild(addBtn("➕ 새 카테고리 더하기", () => { const id = nid("c"); D.feats.push({ id, title:"🆕 새 카테고리", sub:"", items:[[nid("i"), "새 항목", ""]] }); ADM_OPEN.add("c_" + id); }));
 }
-/* 🎬 장면 */
-function admScenes(b) {
-  b.appendChild(txt("p", "hint", "영상에 넣을 장면 목록이에요. ⭐추천은 '추천으로 채우기' 버튼에 들어가요. 묶음 이름이 같으면 같은 줄에 모여요."));
-  const n = el("div", "card"); n.appendChild(txt("b", "", "고를 장면 수"));
-  const r = el("div", "row"); const a = fld(D, "smin", "최소", { num:1 }), z = fld(D, "smax", "최대", { num:1 }); a.className = z.className = "grow"; r.append(a, z); n.appendChild(r); b.appendChild(n);
-  const groups = [...new Set(D.scenes.map(s => s.g))], dl = el("datalist"); dl.id = "admGroups";
-  groups.forEach(g => { const o = el("option"); o.value = g; dl.appendChild(o); }); b.appendChild(dl);
-  D.scenes.forEach((s, i) => {
-    const d = fold("s_" + s.id, s.name, [[s.g], ...(s.rec ? [["⭐ 추천", 1]] : []), ...(s.hide ? [["숨김"]] : [])]);
-    if (s.hide) d.classList.add("off");
-    const g = fld(s, "g", "묶음 (예: 즐길 거리)"); g.querySelector("input").setAttribute("list", "admGroups");
-    d.append(fld(s, "name", "장면 이름"), g, fld(s, "photo", "필요한 사진"), fld(s, "tip", "사진 찍는 팁"), fld(s, "ask", "사장님께 물어볼 것 (비우면 질문 없음)"));
-    const ck = el("div"); ck.append(chk(s, "rec", "⭐ 추천"), chk(s, "ours", "사진은 우리가 준비"), chk(s, "hide", "숨기기")); d.appendChild(ck);
-    d.appendChild(mover(D.scenes, i, () => { removeId(s.id); D.scenes.splice(i, 1); }));
-    b.appendChild(d);
-  });
-  b.appendChild(addBtn("➕ 새 장면 더하기", () => { const id = nid("s"); D.scenes.push({ id, g:"즐길 거리", name:"새 장면", photo:"", tip:"", ask:"" }); ADM_OPEN.add("s_" + id); }));
-}
 /* 🎨 테마 */
 function admTheme(b) {
   b.appendChild(txt("p", "hint", "사장님이 고를 수 있는 화면 테마예요. 보이기를 끄면 목록에서 빠지고, ⭐기본은 처음에 골라져 있어요."));
@@ -988,45 +813,6 @@ function admTheme(b) {
     if (!oc.checked) card.classList.add("off");
     b.appendChild(card);
   });
-}
-/* 📥 받은 설문 */
-async function admAnswers(b) {
-  b.appendChild(txt("p", "hint", "사장님들이 보낸 설문 (최근 50건, 새것부터). 자세한 표와 사진은 구글 시트 · 드라이브에서 볼 수 있어요."));
-  if (SHEET_URL) { const a = txt("a", "", "📊 구글 시트 열기"); a.href = SHEET_URL; a.target = "_blank"; a.rel = "noopener"; const p = el("p", "hint"); p.appendChild(a); b.appendChild(p); }
-  const list = txt("div", "hint", "불러오는 중…"); b.appendChild(list);
-  try {
-    const r = await post({ kind:"list", pw:PW }); if (!r.ok) throw new Error(r.error);
-    list.textContent = `모두 ${r.total}건`; list.className = "hint";
-    r.rows.forEach((row, i) => {
-      const get = h => (row.find(x => x[0] === h) || [])[1] || "";
-      const d = fold("a_" + get("접수번호"), `${get("펜션 이름") || "(이름 없음)"}`, [[get("접수 시각")]]);
-      row.forEach(([h, v]) => {
-        const kv = el("div", "kv"); kv.appendChild(txt("b", "", h));
-        if (/^https?:\/\//.test(v)) { const a = txt("a", "", "열기 ↗"); a.href = v; a.target = "_blank"; a.rel = "noopener"; kv.appendChild(a); } else kv.appendChild(document.createTextNode(v));
-        d.appendChild(kv);
-      });
-      b.appendChild(d);
-    });
-  } catch (e) { list.textContent = "불러오지 못했어요 (" + (e.message || "인터넷") + ")"; }
-}
-/* 💬 질문함 */
-async function admQA(b) {
-  b.appendChild(txt("p", "hint", "손님 채팅이 답하지 못한 질문이에요. 답을 적고 '공개'를 켜면, 다음 손님부터 채팅이 그 답을 말해요."));
-  const list = txt("div", "hint", "불러오는 중…"); b.appendChild(list);
-  try {
-    const r = await post({ kind:"qa_list", pw:PW }); if (!r.ok) throw new Error(r.error);
-    list.textContent = r.items.length ? `질문 ${r.items.length}개` : "아직 질문이 없어요";
-    r.items.forEach(q => {
-      const c = el("div", "card"); c.appendChild(txt("b", "", q.q)); c.appendChild(txt("p", "hint", `${q.p || "펜션 미상"} · ${q.time}`));
-      const ta = el("textarea"); ta.rows = 2; ta.value = q.a; ta.placeholder = "답을 적어 주세요";
-      const ck = el("label", "ck"), cb = el("input"); cb.type = "checkbox"; cb.checked = q.pub; ck.append(cb, document.createTextNode("공개 (손님 채팅이 이 답을 써요)"));
-      const sv = txt("button", "add", "이 답 저장"); sv.type = "button";
-      sv.onclick = async () => { sv.disabled = true; sv.textContent = "저장 중…";
-        try { const x = await post({ kind:"qa_save", pw:PW, row:q.row, a:ta.value, pub:cb.checked }); if (!x.ok) throw 0; sv.textContent = "저장했어요 ✓"; }
-        catch (e) { sv.textContent = "저장 실패 · 다시 누르기"; } sv.disabled = false; };
-      c.append(ta, ck, sv); b.appendChild(c);
-    });
-  } catch (e) { list.textContent = "불러오지 못했어요 (" + (e.message || "인터넷") + ")"; }
 }
 /* ⚙️ 설정 */
 function admSet(b) {
@@ -1051,7 +837,7 @@ function admSet(b) {
   };
   c2.appendChild(rs); b.appendChild(c2);
   const c3 = el("div", "card"); c3.appendChild(txt("b", "", "📊 저장되는 곳"));
-  c3.appendChild(txt("p", "hint", "사장님 답 → 구글 시트 '응답' 탭 · 사진 → 드라이브 '펜션 설문 사진' · 관리자 설정 → '설정' 탭 · 손님 질문 → '질문함' 탭"));
+  c3.appendChild(txt("p", "hint", "받은 설문은 '펜션 안내 도우미' 관리 앱에 저절로 나와요. 여기서는 설문지 질문만 고쳐요."));
   if (SHEET_URL) { const a = txt("a", "", "구글 시트 열기 ↗"); a.href = SHEET_URL; a.target = "_blank"; a.rel = "noopener"; c3.appendChild(a); }
   b.appendChild(c3);
 }
