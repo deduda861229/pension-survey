@@ -80,6 +80,13 @@ const wifiAt = v => { const m = String(v || "").match(/\(비밀번호 적힌 곳
 const wifiOk = v => { v = String(v || "").split("(")[0]; return /돼|되|가능|있|네|무료/.test(v) && !/안|없|불가/.test(v); };
 /* 사장님이 설문에서 '손님에게 보이기'를 끈 기본 정보 */
 const hidden = r => String(r.hideApp || "").split(",").map(x => x.trim()).filter(Boolean);
+/* 손님에게 보일 전화: 앱에서 적은 것(h.tel) → 없으면 사장님이 설문의 '손님에게 보여 줄 전화번호'에 직접 적은 것. 연락처(phone)는 절대 쓰지 않음 */
+const telRaw = (r, h) => typeof h.tel === "string" ? h.tel : (String(r.sceneAns || "").match(/^\[손님전화\]\s*(.+)$/m) || [])[1] || "";
+const telOf = (r, h) => { const v = telRaw(r, h).replace(/[^\d-]/g, ""), n = v.replace(/-/g, "").length; return n >= 8 && n <= 12 ? v : ""; };
+/* 길찾기 주소 */
+const mapUrls = a => [["네이버 지도", "https://map.naver.com/p/search/" + encodeURIComponent(a)], ["카카오맵", "https://map.kakao.com/link/search/" + encodeURIComponent(a)]];
+/* 답에 붙일 수 있는 우리 가게 */
+const SHOPS = { s7: ["세븐일레븐", "https://pf.kakao.com/_WUJWxj/chat"], gb: ["과빙당", "https://pf.kakao.com/_YhTkG/chat"] };
 /* 설문 줄(r) + 정리한 내용(h) + 사진(g) + 첫 화면 사진(cv) → 손님에게 보이는 내용 하나. 연락처 · 와이파이 비밀번호 · 사장님 이름은 절대 넣지 않음 */
 function buildContent(r, h, g, cv) {
   const T = h.topics || {}, L = id => splitLines(T[id]?.x), ph = id => g[id]?.c || "", name = String(r.name || "").trim(), tn = id => T[id]?.n || TOPICS[id][0];
@@ -107,7 +114,7 @@ function buildContent(r, h, g, cv) {
   film.push({ type: "outro", id: "outro", sec: 3.5, photo: SITE + "g/store.jpg", y: 1, zoom: 1, pan: [.5, .5], title: "필요한 건\n펜션까지 배달", lines: ["아래 띠를 누르면 볼 수 있어요"] });
   const sum = film.reduce((n, s) => n + s.sec, 0), k = Math.min(1, 60 / sum); film.forEach(s => s.sec = Math.max(3, Math.round(s.sec * k * 10) / 10));   // 1분 안쪽으로
   const m = h.music || {};
-  return { v: 1, id: String(r.id), name, short: h.short || name.replace(/(키즈|풀빌라|펜션|글램핑|캠핑장|독채|스테이)+$/g, "").trim() || name, en: h.en || "", sub: h.sub || "", in: inn, out, style: r.style || "", color: r.color || "",
+  return { v: 1, id: String(r.id), name, short: h.short || name.replace(/(키즈|풀빌라|펜션|글램핑|캠핑장|독채|스테이)+$/g, "").trim() || name, en: h.en || "", sub: h.sub || "", in: inn, out, addr, tel: telOf(r, h), style: r.style || "", color: r.color || "",
     covers, cover, vol: Number.isInteger(h.vol) ? h.vol : 100, music: /^[a-z0-9_-]+$/.test(m.id || "") ? { id: m.id, t: String(m.t || "") } : { id: "bliss", t: "Almost Bliss" }, tiles, film, at: h.at || "" };
 }
 /* 사진 주소: d.드라이브번호 또는 https 주소만 */
@@ -117,8 +124,8 @@ const guestMsg = (c, url) => { const t = [c.in && "체크인 " + c.in, c.out && 
 
 /* ===== 질문 알아듣기: 말이 달라도 같은 뜻이면 찾음. AI 를 부르지 않아서 빠르고, 적혀 있지 않은 말은 하지 않음 ===== */
 const SERVER = "https://script.google.com/macros/s/AKfycbyLCsk5_XLE5q3o04Fn1U85_wdpPM1Gptdyt7UJFUQZZUyul4otz432fg32yZ-kDzAVjQ/exec";
-const Q_SAME = ["바비큐 바베큐 비비큐 bbq 그릴 고기", "와이파이 wifi 인터넷 와파", "비밀번호 비번 패스워드", "체크인 입실 들어가 들어갈", "체크아웃 퇴실 나가 나갈 나가야 나가면", "내비 네비 주소 오시는 찾아가", "분리수거 쓰레기 재활용", "반려동물 강아지 애견 반려견 고양이 애완견", "불멍 장작 모닥불 캠프파이어", "수영장 물놀이 풀장", "온수 미온수", "주차 주차장 차량", "대여 빌리 빌릴 빌려 빌려주 렌탈", "객실 방 룸", "아이스박스 쿨러", "드라이어 드라이기 헤어드라이", "수건 타월 타올", "이불 침구 이부자리", "아이 아기 애기 유아", "난방 보일러 히터", "에어컨 냉방", "맛집 식당 음식점", "늦게 늦은 늦어 늦으면"].map(x => x.split(" "));
-const Q_STOP = new Set("있 있는 있을 없 없는 되 돼 될 되는 하 할 해 하는 수 좀 혹시 저희 저희가 우리 저 제가 펜션 이용 사용 쓸 쓰 쓸수 가능 가능한 가능할 알려 알고 궁금 궁금한 궁금해 뭐 무엇 뭔 무슨 어떻게 어떤 어디 얼마 얼만 몇 몇시 언제 시간 요금 가격 비용 이용료 금액 유료 무료 공짜 안녕 안녕하세 그리고 여기 거기 근데 싶은 싶은데 건 것 거 게 때 더 안 못 다 꼭 따로 그냥 같이 함께 제공 구비 비치 준비 주 줘 줄 주시 주나 볼 보 사장님 문의 질문 부탁 부탁드 드려 위치 정도 지금 오늘 내일 요 네 구울 구워 굽 데려가 데리고 안내 설명 방법 얼마나 걸려 걸리 걸릴 포함 포함인".split(" "));
+const Q_SAME = ["바비큐 바베큐 비비큐 bbq 그릴 고기", "와이파이 wifi 인터넷 와파", "비밀번호 비번 패스워드", "체크인 입실 들어가 들어갈", "체크아웃 퇴실 나가 나갈 나가야 나가면", "내비 네비 주소 오시는 찾아가", "분리수거 쓰레기 재활용", "반려동물 강아지 애견 반려견 고양이 애완견", "불멍 장작 모닥불 캠프파이어", "수영장 물놀이 풀장", "온수 미온수", "주차 주차장 차량", "대여 빌리 빌릴 빌려 빌려주 렌탈", "객실 방 룸", "아이스박스 쿨러", "드라이어 드라이기 헤어드라이", "수건 타월 타올", "이불 침구 이부자리", "아이 아기 애기 유아", "난방 보일러 히터", "에어컨 냉방", "맛집 식당 음식점", "늦게 늦은 늦어 늦으면", "구매 구입 사 사요 살 팔아 팔 파"].map(x => x.split(" "));
+const Q_STOP = new Set("있 있는 있을 없 없는 되 돼 될 되는 하 할 해 하는 수 좀 혹시 저희 저희가 우리 저 제가 펜션 이용 사용 쓸 쓰 쓸수 가능 가능한 가능할 알려 알고 궁금 궁금한 궁금해 뭐 무엇 뭔 무슨 어떻게 어떤 어디 어디서 어디에 어딨 얼마 얼만 몇 몇시 언제 시간 요금 가격 비용 이용료 금액 유료 무료 공짜 안녕 안녕하세 그리고 여기 거기 근데 싶은 싶은데 건 것 거 게 때 더 안 못 다 꼭 따로 그냥 같이 함께 제공 구비 비치 준비 주 줘 줄 주시 주나 볼 보 사장님 문의 질문 부탁 부탁드 드려 위치 정도 지금 오늘 내일 요 네 구울 구워 굽 데려가 데리고 안내 설명 방법 얼마나 걸려 걸리 걸릴 포함 포함인".split(" "));
 const Q_WANT = [[/얼마(?!나)|얼만|요금|가격|비용|이용료|금액|유료|무료|공짜/, /\d\s*(만|천)?\s*원|만원|천원|무료|공짜|유료|요금/], [/몇 ?시|언제|시간/, /\d\s*시|\d:\d|\d\s*분|언제든/]];
 const qSame = w => { for (const g of Q_SAME) if (g.some(v => w === v || (v.length > 2 && w.startsWith(v)))) return g[0]; return ""; };
 const qWord = w => {
@@ -139,7 +146,7 @@ const qClean = s => String(s || "").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, " ").rep
 /* 답 찾기: 사장님이 답한 질문 → 안내 글. near = 비슷한 안내만 있음, null = 모름 */
 function findAnswer(q, qa, tiles) {
   let best = null; const put = (s, x) => { if (!best || s > best.s) best = { s, ...x }; };
-  qa.forEach(x => { const s = Math.max(...[x.q, ...(x.alt || [])].map(o => qLike(q, o, x.a))); if (s >= .5) put(s + (s >= .75 ? 1 : 0), { t: "", lines: splitLines(x.a), near: s < .75 }); });
+  qa.forEach(x => { const s = Math.max(...[x.q, ...(x.alt || [])].map(o => qLike(q, o, x.a))); if (s >= .5) put(s + (x.c ? -.05 : s >= .75 ? 1 : 0), { t: "", lines: splitLines(x.a), near: s < .75, shop: x.shop }); /* x.c = 공통 답: 그 펜션 안내가 있으면 그쪽이 먼저 */ });
   tiles.forEach(t => t.rows.forEach(([n, L]) => { const s = qIn(q, n + " " + L.join(" ")); if (s < .5) return; const K = qKeys(q), sc = L.map(l => K.filter(w => qHit(w, qKeys(l), l)).length + (Q_WANT.some(([a, b]) => a.test(q) && b.test(l)) ? 1.5 : 0)), hi = Math.max(...sc);
     put(s + (qIn(q, n) ? .1 : 0), { t: n, lines: (hi ? L.filter((_, i) => sc[i] >= hi * .7) : L).slice(0, 4), near: s < .6 }); }));
   return best;
