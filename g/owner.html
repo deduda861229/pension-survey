@@ -83,8 +83,16 @@ const hidden = r => String(r.hideApp || "").split(",").map(x => x.trim()).filter
 /* 손님에게 보일 전화: 앱에서 적은 것(h.tel) → 없으면 사장님이 설문의 '손님에게 보여 줄 전화번호'에 직접 적은 것. 연락처(phone)는 절대 쓰지 않음 */
 const telRaw = (r, h) => typeof h.tel === "string" ? h.tel : (String(r.sceneAns || "").match(/^\[손님전화\]\s*(.+)$/m) || [])[1] || "";
 const telOf = (r, h) => { const v = telRaw(r, h).replace(/[^\d-]/g, ""), n = v.replace(/-/g, "").length; return n >= 8 && n <= 12 ? v : ""; };
-/* 길찾기 주소 */
-const mapUrls = a => [["네이버 지도", "https://map.naver.com/p/search/" + encodeURIComponent(a)], ["카카오맵", "https://map.kakao.com/link/search/" + encodeURIComponent(a)]];
+/* 펜션 위치: 앱에서 적은 "위도, 경도" → [위도, 경도]. 우리나라 밖이면 버림 */
+const geoOf = v => { const m = String(v || "").match(/(\d{2}\.\d+)\s*,\s*(\d{3}\.\d+)/); return m && +m[1] > 33 && +m[1] < 39 && +m[2] > 124 && +m[2] < 132 ? [+m[1], +m[2]] : null; };
+/* 내비 앱: [이름, 앱 주소 앞부분, 안드로이드 앱 이름, 앱스토어 번호, 길안내, 위치를 모를 때 검색, 컴퓨터에서 열 지도] */
+const NAVS = {
+  tmap: ["티맵", "tmap", "com.skt.tmap.ku", "431589174", (n, a, o) => `route?goalname=${n}&goalx=${o}&goaly=${a}`, n => "search?name=" + n, null],
+  kmap: ["카카오맵", "kakaomap", "net.daum.android.map", "304608425", (n, a, o) => `route?ep=${a},${o}&by=CAR`, n => "search?q=" + n, (n, g) => "https://map.kakao.com/link/" + (g ? `to/${n},${g}` : "search/" + n)],
+  naver: ["네이버 지도", "nmap", "com.nhn.android.nmap", "311867728", (n, a, o, w) => `navigation?dlat=${a}&dlng=${o}&dname=${n}&appname=${w}`, (n, w) => `search?query=${n}&appname=${w}`, n => "https://map.naver.com/p/search/" + n]
+};
+/* os: "android" · "ios" · "" (컴퓨터). 안드로이드는 앱이 없으면 저절로 설치 화면이 열림 */
+const navUrl = (k, name, geo, os, web) => { const [, sc, pk, , go, find, pc] = NAVS[k], n = encodeURIComponent(name).replace(/'/g, "%27"), w = encodeURIComponent(web); if (!os) return pc ? pc(n, geo) : ""; const p = geo ? go(n, geo[0], geo[1], w) : find(n, w); return os === "android" ? `intent://${p}#Intent;scheme=${sc};action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=${pk};end` : sc + "://" + p; };
 /* 답에 붙일 수 있는 우리 가게 */
 const SHOPS = { s7: ["세븐일레븐", "https://pf.kakao.com/_WUJWxj/chat"], gb: ["과빙당", "https://pf.kakao.com/_YhTkG/chat"] };
 /* 설문 줄(r) + 정리한 내용(h) + 사진(g) + 첫 화면 사진(cv) → 손님에게 보이는 내용 하나. 연락처 · 와이파이 비밀번호 · 사장님 이름은 절대 넣지 않음 */
@@ -114,7 +122,7 @@ function buildContent(r, h, g, cv) {
   film.push({ type: "outro", id: "outro", sec: 3.5, photo: SITE + "g/store.jpg", y: 1, zoom: 1, pan: [.5, .5], title: "필요한 건\n펜션까지 배달", lines: ["아래 띠를 누르면 볼 수 있어요"] });
   const sum = film.reduce((n, s) => n + s.sec, 0), k = Math.min(1, 60 / sum); film.forEach(s => s.sec = Math.max(3, Math.round(s.sec * k * 10) / 10));   // 1분 안쪽으로
   const m = h.music || {};
-  return { v: 1, id: String(r.id), name, short: h.short || name.replace(/(키즈|풀빌라|펜션|글램핑|캠핑장|독채|스테이)+$/g, "").trim() || name, en: h.en || "", sub: h.sub || "", in: inn, out, addr, tel: telOf(r, h), style: r.style || "", color: r.color || "",
+  return { v: 1, id: String(r.id), name, short: h.short || name.replace(/(키즈|풀빌라|펜션|글램핑|캠핑장|독채|스테이)+$/g, "").trim() || name, en: h.en || "", sub: h.sub || "", in: inn, out, addr, geo: addr ? geoOf(h.geo) : null, tel: telOf(r, h), style: r.style || "", color: r.color || "",
     covers, cover, vol: Number.isInteger(h.vol) ? h.vol : 100, music: /^[a-z0-9_-]+$/.test(m.id || "") ? { id: m.id, t: String(m.t || "") } : { id: "bliss", t: "Almost Bliss" }, tiles, film, at: h.at || "" };
 }
 /* 사진 주소: d.드라이브번호 또는 https 주소만 */
