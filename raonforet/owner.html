@@ -61,7 +61,9 @@ const TOPICS = {
 const TILES = { stay: "도착·퇴실", pool: "수영장", kids: "키즈 놀이방", bbq: "바비큐·불멍", room: "객실·주방", fun: "즐길거리", more: "알아두세요" };
 const T_IDS = Object.keys(TOPICS), splitLines = s => String(s || "").split("\n").map(x => x.trim()).filter(Boolean);
 /* 영상에는 위에서부터 4줄까지. 긴 줄은 화면에서 두 줄이 되므로 그만큼 덜 넣음 */
-function filmLines(list, max = 4) { const out = []; let n = 0; for (const l of list) { const h = Math.ceil([...l].length / 18); if (out.length >= max || n + h > 5) break; out.push(l); n += h; } return out; }
+function filmLines(list, max = 4, rows = 5, wide = 18) { const out = []; let n = 0; for (const l of list) { const h = Math.ceil([...l].length / wide); if (out.length >= max || n + h > rows) break; out.push(l); n += h; } return out; }
+/* 사장님이 고른 영상 글: 보통 글자로 다 안 들어가면 작은 글자(s)로. 길이는 글 양만큼 */
+function filmFit(list) { const a = filmLines(list); if (a.length === list.length) return { lines: a, s: 0, sec: 2.4 + a.length * 1.2 }; const b = filmLines(list, 4, 7, 22); return { lines: b, s: 1, sec: 2.4 + b.reduce((n, l) => n + Math.ceil([...l].length / 22), 0) }; }
 /* 와이파이 칸: "돼요 (비밀번호 적힌 곳: 거실 벽)". 적힌 곳에 비밀번호처럼 보이는 글자가 있으면 내보내지 않음 */
 const wifiAt = v => { const m = String(v || "").match(/\(비밀번호 적힌 곳:\s*(.+)\)\s*$/), t = m ? m[1].trim() : ""; return /[A-Za-z0-9!@#$%^&*_-]{4,}/.test(t) ? "" : t; };
 const wifiOk = v => { v = String(v || "").split("(")[0]; return /돼|되|가능|있|네|무료/.test(v) && !/안|없|불가/.test(v); };
@@ -84,8 +86,10 @@ function buildContent(r, h, g, cv) {
   /* 영상 장면 */
   const film = [{ type: "intro", id: "intro", sec: 4, photo: cover || anyPhoto, title: h.title || name, lines: ["도착 전에 1분만 보고 오세요"] }];
   T_IDS.filter(id => !["arrive", "leave"].includes(id)).forEach(id => {
-    const lines = filmLines(L(id)); if (!lines.length || !(T[id].f ?? !!TOPICS[id][3])) return;
-    film.push({ id, sec: 2.4 + lines.length * 1.2, photo: ph(id), ...(g[id]?.v || {}), title: tn(id), lines });
+    /* k = 위에서 몇 줄이 영상 글인지 (사장님이 설문에서 고른 만큼). 없으면 들어가는 만큼 */
+    const k = T[id]?.k, own = Number.isInteger(k), { lines, s, sec } = own ? filmFit(L(id).slice(0, k)) : { lines: filmLines(L(id)), s: 0 };
+    if (!(lines.length || own && ph(id)) || !(T[id].f ?? !!TOPICS[id][3])) return;
+    film.push({ id, sec: sec ?? 2.4 + lines.length * 1.2, ...(s ? { s } : {}), photo: ph(id), ...(g[id]?.v || {}), title: tn(id), lines });
   });
   const facts = [["체크인", inn], ["체크아웃", out]].filter(x => x[1]), info = filmLines([nav, ...L("arrive").slice(0, 1), ...L("leave").slice(0, 2)].filter(Boolean));
   if (facts.length || info.length) film.push({ id: "info", sec: 3 + info.length * 1.1, facts, title: "오실 때, 가실 때", lines: info });

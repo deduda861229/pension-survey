@@ -186,7 +186,9 @@ const TOPICS = {
 const TILES = { stay: "도착·퇴실", pool: "수영장", kids: "키즈 놀이방", bbq: "바비큐·불멍", room: "객실·주방", fun: "즐길거리", more: "알아두세요" };
 const T_IDS = Object.keys(TOPICS), splitLines = s => String(s || "").split("\n").map(x => x.trim()).filter(Boolean);
 /* 영상에는 위에서부터 4줄까지. 긴 줄은 화면에서 두 줄이 되므로 그만큼 덜 넣음 */
-function filmLines(list, max = 4) { const out = []; let n = 0; for (const l of list) { const h = Math.ceil([...l].length / 18); if (out.length >= max || n + h > 5) break; out.push(l); n += h; } return out; }
+function filmLines(list, max = 4, rows = 5, wide = 18) { const out = []; let n = 0; for (const l of list) { const h = Math.ceil([...l].length / wide); if (out.length >= max || n + h > rows) break; out.push(l); n += h; } return out; }
+/* 사장님이 고른 영상 글: 보통 글자로 다 안 들어가면 작은 글자(s)로. 길이는 글 양만큼 */
+function filmFit(list) { const a = filmLines(list); if (a.length === list.length) return { lines: a, s: 0, sec: 2.4 + a.length * 1.2 }; const b = filmLines(list, 4, 7, 22); return { lines: b, s: 1, sec: 2.4 + b.reduce((n, l) => n + Math.ceil([...l].length / 22), 0) }; }
 /* 와이파이 칸: "돼요 (비밀번호 적힌 곳: 거실 벽)". 적힌 곳에 비밀번호처럼 보이는 글자가 있으면 내보내지 않음 */
 const wifiAt = v => { const m = String(v || "").match(/\(비밀번호 적힌 곳:\s*(.+)\)\s*$/), t = m ? m[1].trim() : ""; return /[A-Za-z0-9!@#$%^&*_-]{4,}/.test(t) ? "" : t; };
 const wifiOk = v => { v = String(v || "").split("(")[0]; return /돼|되|가능|있|네|무료/.test(v) && !/안|없|불가/.test(v); };
@@ -209,8 +211,10 @@ function buildContent(r, h, g, cv) {
   /* 영상 장면 */
   const film = [{ type: "intro", id: "intro", sec: 4, photo: cover || anyPhoto, title: h.title || name, lines: ["도착 전에 1분만 보고 오세요"] }];
   T_IDS.filter(id => !["arrive", "leave"].includes(id)).forEach(id => {
-    const lines = filmLines(L(id)); if (!lines.length || !(T[id].f ?? !!TOPICS[id][3])) return;
-    film.push({ id, sec: 2.4 + lines.length * 1.2, photo: ph(id), ...(g[id]?.v || {}), title: tn(id), lines });
+    /* k = 위에서 몇 줄이 영상 글인지 (사장님이 설문에서 고른 만큼). 없으면 들어가는 만큼 */
+    const k = T[id]?.k, own = Number.isInteger(k), { lines, s, sec } = own ? filmFit(L(id).slice(0, k)) : { lines: filmLines(L(id)), s: 0 };
+    if (!(lines.length || own && ph(id)) || !(T[id].f ?? !!TOPICS[id][3])) return;
+    film.push({ id, sec: sec ?? 2.4 + lines.length * 1.2, ...(s ? { s } : {}), photo: ph(id), ...(g[id]?.v || {}), title: tn(id), lines });
   });
   const facts = [["체크인", inn], ["체크아웃", out]].filter(x => x[1]), info = filmLines([nav, ...L("arrive").slice(0, 1), ...L("leave").slice(0, 2)].filter(Boolean));
   if (facts.length || info.length) film.push({ id: "info", sec: 3 + info.length * 1.1, facts, title: "오실 때, 가실 때", lines: info });
@@ -232,7 +236,7 @@ const FILM_CSS = `
 .fl-s{position:absolute;inset:0;background:var(--fp);visibility:hidden}
 .fl-ph{position:absolute;left:0;top:0;width:1080px;bottom:720px;overflow:hidden;background:var(--fc)} .fl-ph.full{bottom:0} .fl-ph img{position:absolute;left:0;max-width:none;will-change:transform}
 .fl-pn{position:absolute;left:0;right:0;height:720px;bottom:0;padding:62px 84px 0;border-top:16px solid var(--fa)}
-.fl-pn h3{font-size:92px;font-weight:800;line-height:1.15;letter-spacing:-.03em;margin:0 0 30px} .fl-pn p{font-size:54px;font-weight:500;line-height:1.35;letter-spacing:-.02em;margin:14px 0 0}
+.fl-pn h3{font-size:92px;font-weight:800;line-height:1.15;letter-spacing:-.03em;margin:0 0 30px} .fl-pn p{font-size:54px;font-weight:500;line-height:1.35;letter-spacing:-.02em;margin:14px 0 0} .fl-pn.sm p{font-size:42px;margin-top:10px}
 .fl-fx{position:absolute;left:0;top:0;width:1080px;bottom:720px;background:var(--fc);display:flex;flex-direction:column;justify-content:center;gap:64px;padding:0 84px}
 .fl-fx span{display:block;font-size:50px;font-weight:600} .fl-fx b{display:block;font-size:150px;font-weight:900;line-height:1.1;letter-spacing:-.04em}
 .fl-em{align-items:center;font-size:240px;font-weight:900;color:var(--fa);letter-spacing:-.04em;text-align:center}
@@ -260,7 +264,7 @@ function Film(box) {
         o.lay = () => { if (!im.naturalWidth) return; const z = s.zoom || 1.06, k = Math.max(1080 / im.naturalWidth, bh() / im.naturalHeight) * z, w = im.naturalWidth * k, h = im.naturalHeight * k, [a, b] = s.pan || [.35, .65]; im.style.width = w + "px"; im.style.height = h + "px"; im.style.top = -(h - bh()) * (s.y ?? .5) + "px"; o.pan = [im, -(w - 1080) * a, -(w - 1080) * b]; }; im.onload = () => { o.lay(); draw(); };
         im.onerror = () => { im.remove(); p.className = "fl-fx fl-em"; o.lay = o.pan = null; p.textContent = full ? "" : String(s.title || "").split("\n")[0]; }; im.src = src; p.append(im); el.append(p);
       } else el.append(E("div", "fl-fx fl-em", full ? "" : String(s.title || "").split("\n")[0]));
-      const tx = E("div", full ? "fl-hr " + s.type : "fl-pn"), h = E("h3"); String(s.title || "").split("\n").forEach((x, j) => { if (j) h.append(E("br")); h.append(x); }); tx.append(h);
+      const tx = E("div", full ? "fl-hr " + s.type : s.s ? "fl-pn sm" : "fl-pn"), h = E("h3"); String(s.title || "").split("\n").forEach((x, j) => { if (j) h.append(E("br")); h.append(x); }); tx.append(h);
       const b = i ? .3 : 0; if (i) o.items.push([h, b, 50]);
       (s.lines || []).forEach((l, j) => { const p = E("p", "", l); tx.append(p); o.items.push([p, b + .45 + j * .55, 36]); }); el.append(tx); st.append(el); at += s.sec; o.last = i === all.length - 1; return o;
     });
