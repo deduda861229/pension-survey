@@ -64,12 +64,42 @@ const themeOf = c => THEMES[c] || THEMES["화이트 & 블랙"];
 /* 주제 = 글 칸 하나. [이름, 손님 메뉴 묶음, 설문 장면 코드, 영상에 기본으로 넣기] · 순서 = 영상에 나오는 순서 */
 const TOPICS = {
   kids: ["키즈 놀이방", "kids", ["kids"], 1], room: ["객실", "room", ["room"], 1], kitchen: ["주방", "room", ["kitchen"], 1], heat: ["난방 · 에어컨", "room", ["heat"], 0],
-  pool: ["수영장", "pool", ["pool"], 1], bbq: ["바비큐", "bbq", ["bbq"], 1], fire: ["불멍", "bbq", ["fire"], 0], spa: ["스파 · 기념일", "more", ["couple"], 0],
-  group: ["단체 시설", "more", ["group"], 0], pet: ["반려동물", "more", ["pet"], 0], nature: ["계곡 · 자연", "fun", ["nature"], 1], karaoke: ["노래방", "fun", ["karaoke"], 0],
-  play: ["놀거리", "fun", ["play"], 0], night: ["별 · 야경", "fun", ["night"], 0], food: ["근처 맛집", "fun", ["food"], 0], store: ["근처 마트", "fun", ["store"], 0],
-  arrive: ["도착 · 주차", "stay", ["road", "park", "checkin"], 1], leave: ["퇴실 · 분리수거", "stay", ["trash", "checkout"], 1], quiet: ["조용한 시간", "stay", ["quiet"], 0], more: ["더 알아두세요", "more", ["proud"], 0]
+  pool: ["수영장", "pool", ["pool"], 1], bbq: ["바비큐", "bbq", ["bbq"], 1], fire: ["불멍", "bbq", ["fire"], 0], spa: ["스파 · 기념일", "fun", ["couple"], 0],
+  safe: ["안전 안내", "more", [], 0], trouble: ["안 될 때 이렇게", "room", [], 0], group: ["단체 시설", "more", ["group"], 0], pet: ["반려동물", "more", ["pet"], 0], nature: ["계곡 · 자연", "fun", ["nature"], 1], karaoke: ["노래방", "fun", ["karaoke"], 0],
+  play: ["놀거리", "fun", ["play"], 0], night: ["별 · 야경", "fun", ["night"], 0], food: ["근처 맛집", "fun", ["food"], 0], store: ["근처 마트", "shop", ["store"], 0],
+  early: ["일찍 · 늦게 오실 때", "arrive", [], 0], snow: ["겨울 눈길", "arrive", [], 0], clinic: ["가까운 병원 · 약국", "sos", [], 0],
+  arrive: ["도착 · 주차", "arrive", ["road", "park", "checkin"], 1], leave: ["퇴실 · 분리수거", "leave", ["trash", "checkout"], 1], quiet: ["조용한 시간", "more", ["quiet"], 0], more: ["더 알아두세요", "more", ["proud"], 0]
 };
-const TILES = { stay: "도착·퇴실", pool: "수영장", kids: "키즈 놀이방", bbq: "바비큐·불멍", room: "객실·주방", fun: "즐길거리", more: "알아두세요" };
+/* 손님 메뉴: [이름, 칸] · 칸 = go 가기 전, use 이용 중, out 나갈 때, all 늘 보임. 한 칸에 6개를 넘지 않게 새 주제는 여기 있는 메뉴 안에 넣음 */
+const STAGES = { go: "가기 전", use: "이용 중", out: "나갈 때" };
+const TILES = { fee: ["추가 요금", "go"], pack: ["짐 싸기", "go"], shop: ["장보기", "go"], arrive: ["도착 안내", "go"],
+  pool: ["수영장", "use"], kids: ["키즈 놀이방", "use"], bbq: ["바비큐·불멍", "use"], room: ["객실·주방", "use"], fun: ["즐길거리", "use"], more: ["안전·이용 안내", "use"],
+  leave: ["사장님 부탁", "out"], sos: ["아플 때 · 급할 때", "all"] };
+/* 메뉴가 아닌 기능: 켜고 끄기만 */
+const EXTRAS = { share: ["일행에게 보내기", "go"], now: ["지금 되는 것", "use"], lost: ["두고 가는 것 확인", "out"] };
+/* 요금: 안내 글의 "2만원", "2만 5천원", "15,000원" 을 찾음. 추가 요금은 이 글에 있는 금액만 보여서 두 곳이 달라질 수 없음 */
+const WON = /(\d+(?:\.\d+)?)\s*만(?!\s*명)\s*(?:(\d)\s*천|(\d[\d,]*)(?=\s*원))?\s*원?|(\d+)\s*천\s*원|(\d[\d,]*)\s*원/g;
+const wonV = m => Math.round((+m[1] || 0) * 1e4 + (+m[2] || +m[4] || 0) * 1e3 + +String(m[3] || m[5] || 0).replace(/,/g, ""));
+const wons = s => [...String(s || "").matchAll(WON)].map(wonV);
+const wonT = n => { const a = Math.floor(n / 1e4), b = n % 1e4; return !b ? a + "만원" : b % 1e3 ? n.toLocaleString("ko-KR") + "원" : (a ? a + "만 " : "") + b / 1e3 + "천원"; };
+const feeOk = (f, T) => !!f && !!f.n && f.p > 0 && (!f.t || [f.p, f.p2].filter(Boolean).every(p => wons(T[f.t]?.x).includes(p)));
+/* 이용 시간: "17~22시", "오전 10시~오후 9시". 하나로 딱 정해질 때만. 요일이나 달마다 다르면 안 씀 */
+function hoursOf(lines) {
+  const L = lines.join("\n"), all = [...L.matchAll(/(오전|오후|낮|저녁|밤)?\s*(\d{1,2})(?::(\d\d))?\s*시?\s*(반)?\s*(?:~|-|–|부터)\s*(오전|오후|낮|저녁|밤)?\s*(\d{1,2})(?::(\d\d))?\s*시\s*(반)?/g)];
+  if (all.length !== 1 || /월|주말|평일|요일|공휴일|계절|여름|겨울|성수기|비수기/.test(L.split("\n").find(l => l.includes(all[0][0].trim())) || "")) return null;
+  const [, p, h, m, hf, q, h2, m2, hf2] = all[0], pm = x => /오후|낮|저녁|밤/.test(x || ""); let a = +h + (m ? +m / 60 : hf ? .5 : 0), b = +h2 + (m2 ? +m2 / 60 : hf2 ? .5 : 0);
+  if (!p && !q && b <= 12) return null; if (pm(p) && a < 12) a += 12; if ((pm(q) || (!q && pm(p))) && b < 12) b += 12; return a < b && b <= 24 ? [a, b] : null;
+}
+const NOWS = ["pool", "kids", "bbq", "fire", "spa", "group", "karaoke", "play", "store"];
+/* 짐 싸기의 "펜션에 있어요": 안내 글에서 저절로 찾음. 글에서 빠지면 여기서도 빠짐. "없어요", "챙겨 오세요" 가 있는 줄은 안 봄 */
+const HAVES = ["수건", "드라이어", "빗", "칫솔", "치약", "샴푸", "린스", "바디워시", "비누", "면도기", "구급함", "튜브", "구명조끼", "아기 의자", "아기 욕조", "아기 침대", "젖병 소독기", "정수기", "전자레인지", "냉장고", "인덕션", "밥솥", "커피머신", "커피포트", "토스터", "에어프라이어", "냄비", "프라이팬", "그릇", "수저", "가위", "집게", "숯", "그릴", "보드게임", "장난감", "세탁기", "다리미"];
+const haveAuto = T => { const L = Object.keys(T).filter(id => !["store", "food", "leave", "clinic", "safe", "trouble"].includes(id)).flatMap(id => splitLines(T[id]?.x)).filter(l => !/없|안 ?돼|안 ?됩|챙겨|가져오|준비해 ?(주세|오)|\d\s*(만|천)?\s*원/.test(l)).join("\n"); return HAVES.filter(w => w === "빗" ? /빗(?=[과,과·\s]|이 |$)/m.test(L) : w === "그릴" ? /(^|\s)그릴/m.test(L) : L.includes(w)); };
+const haveOf = h => [...haveAuto(h.topics || {}).filter(x => !(h.pack?.hide || []).includes(x)), ...(h.pack?.more || [])].filter((x, i, L) => L.indexOf(x) === i);
+/* "충전기 (콘센트)" → ["충전기", "콘센트"] */
+const placeOf = s => { const m = String(s).match(/^(.+?)\s*\((.+)\)$/); return m ? [m[1], m[2]] : [String(s), ""]; };
+const LOST = ["충전기 (콘센트)", "옷 · 속옷 (옷걸이)", "세면도구 · 화장품 (욕실)", "냉장고 음식 (주방)", "수영복 · 물안경 (수영장)", "아이 장난감 · 인형 (놀이방)", "안경 · 액세서리 (침대 옆)", "젖병 · 빨대컵 (주방)", "휴대폰 · 태블릿 (이불 속)", "TV 계정 로그아웃 (TV)", "블루투스 스피커"];
+/* 두고 온 물건을 알린 글. 다른 질문과 섞이지 않게 앞에 표시 */
+const LOSTQ = /^\[두고 온 물건\]/;
 const T_IDS = Object.keys(TOPICS), splitLines = s => String(s || "").split("\n").map(x => x.trim()).filter(Boolean);
 /* 영상에는 위에서부터 4줄까지. 긴 줄은 화면에서 두 줄이 되므로 그만큼 덜 넣음 */
 function filmLines(list, max = 4, rows = 5, wide = 18) { const out = []; let n = 0; for (const l of list) { const h = Math.ceil([...l].length / wide); if (out.length >= max || n + h > rows) break; out.push(l); n += h; } return out; }
@@ -102,13 +132,23 @@ function buildContent(r, h, g, cv) {
   const cover = covers.some(c => c.c === cv.on) ? cv.on : covers[0]?.c || anyPhoto;
   const hid = hidden(r), val = k => hid.includes(k) ? "" : String(r[k] || "").trim(), inn = val("ci"), out = val("co"), addr = val("addr"), wifi = val("wifi"), nav = addr ? `내비에 ‘${addr}’ 검색` : "";
   /* 손님 메뉴 */
-  const tiles = Object.keys(TILES).map(k => {
-    const ids = T_IDS.filter(id => TOPICS[id][1] === k), rows = [];
-    if (k === "stay") { if (inn) rows.push(["체크인", [inn + "예요"], "ci"]); if (out) rows.push(["체크아웃", [out + "예요"], "co"]); if (nav) rows.push(["오시는 길", [nav], "addr"]); }
+  const ui = h.ui || {}, off = k => (ui.off || []).includes(k), ord = ui.order || [], at = k => { const i = ord.indexOf(k); return i < 0 ? 99 : i; };
+  const fees = (h.fees || []).filter(f => feeOk(f, T)).map(f => ({ n: f.n, p: f.p, ...(f.c ? { c: f.c } : {}), ...(f.p2 ? { p2: f.p2, c2: f.c2 || "다른 조건" } : {}) }));
+  const have = haveOf(h), bring = (h.pack?.bring || []).filter(x => !have.includes(x)), ban = h.pack?.ban || [], street = String(h.sos?.addr || "").trim();
+  const tiles = Object.keys(TILES).filter(k => !off(k)).sort((a, b) => at(a) - at(b)).map(k => {
+    const ids = T_IDS.filter(id => TOPICS[id][1] === k), rows = [], more = {};
+    if (k === "arrive") { if (inn) rows.push(["체크인", [inn + "예요"], "ci"]); if (nav) rows.push(["오시는 길", [nav], "addr"]); }
+    if (k === "leave" && out) rows.push(["체크아웃", [out + "예요"], "co"]);
+    if (k === "fee" && fees.length) { more.fees = fees; rows.push(["추가 요금", fees.map(f => `${f.n} ${wonT(f.p)}${f.p2 ? `, ${f.c2} ${wonT(f.p2)}` : ""}${f.c ? ` (${f.c})` : ""}`), "fee"]); }
+    if (k === "pack") { if (have.length) rows.push(["펜션에 있어요", have, "have"]); if (ban.length) rows.push(["가져오면 안 돼요", ban, "ban"]); if (bring.length) more.bring = bring; }
+    if (k === "sos") { more.sos = 1; if (street) rows.push(["119에 말할 주소", [street, name], "street"]); }
     ids.forEach(id => { if (L(id).length) rows.push([tn(id), L(id), id]); });
-    if (k === "stay" && wifi) rows.push(["와이파이", !wifiOk(wifi) ? ["쓸 수 없어요"] : wifiAt(wifi) ? ["쓸 수 있어요", "비밀번호 적힌 곳: " + wifiAt(wifi)] : ["쓸 수 있어요. 이름과 비밀번호는 사장님께 물어봐 주세요"], "wifi"]);
-    return { id: k, t: TILES[k], photo: ids.map(ph).find(Boolean) || "", rows };
-  }).filter(t => t.rows.length);
+    if (k === "room" && wifi) rows.push(["와이파이", !wifiOk(wifi) ? ["쓸 수 없어요"] : wifiAt(wifi) ? ["쓸 수 있어요", "비밀번호 적힌 곳: " + wifiAt(wifi)] : ["쓸 수 있어요. 이름과 비밀번호는 사장님께 물어봐 주세요"], "wifi"]);
+    if (k === "shop") more.shop = 1;
+    return { id: k, t: ui.name?.[k] || TILES[k][0], g: TILES[k][1], photo: ids.map(ph).find(Boolean) || "", rows, ...more };
+  }).filter(t => t.rows.length || t.bring || t.shop || t.sos);
+  const now = off("now") ? [] : NOWS.filter(id => !off(TOPICS[id][1])).map(id => [tn(id), hoursOf(L(id))]).filter(x => x[1]).map(([n, x]) => [n, ...x]);
+  const lost = off("lost") ? [] : (h.lost || []).slice(0, 5).map(placeOf);
   /* 영상 장면 */
   const film = [{ type: "intro", id: "intro", sec: 4, photo: cover || anyPhoto, title: h.title || name, lines: ["도착 전에 1분만 보고 오세요"] }];
   T_IDS.filter(id => !["arrive", "leave"].includes(id)).forEach(id => {
@@ -123,7 +163,7 @@ function buildContent(r, h, g, cv) {
   const sum = film.reduce((n, s) => n + s.sec, 0), k = Math.min(1, 60 / sum); film.forEach(s => s.sec = Math.max(3, Math.round(s.sec * k * 10) / 10));   // 1분 안쪽으로
   const m = h.music || {};
   return { v: 1, id: String(r.id), name, short: h.short || name.replace(/(키즈|풀빌라|펜션|글램핑|캠핑장|독채|스테이)+$/g, "").trim() || name, en: h.en || "", sub: h.sub || "", in: inn, out, addr, geo: addr ? geoOf(h.geo) : null, tel: telOf(r, h), style: r.style || "", color: r.color || "",
-    covers, cover, vol: Number.isInteger(h.vol) ? h.vol : 100, music: /^[a-z0-9_-]+$/.test(m.id || "") ? { id: m.id, t: String(m.t || "") } : { id: "bliss", t: "Almost Bliss" }, tiles, film, at: h.at || "" };
+    covers, cover, vol: Number.isInteger(h.vol) ? h.vol : 100, music: /^[a-z0-9_-]+$/.test(m.id || "") ? { id: m.id, t: String(m.t || "") } : { id: "bliss", t: "Almost Bliss" }, tiles, now, lost, share: !off("share"), film, at: h.at || "" };
 }
 /* 사진 주소: d.드라이브번호 또는 https 주소만 */
 const photoUrl = (c, w = 1200) => /^d\.[\w-]{20,80}$/.test(c || "") ? `https://lh3.googleusercontent.com/d/${c.slice(2)}=w${w}` : /^https:\/\/[^\s"'<>]+$/.test(c || "") ? c : "";
@@ -148,14 +188,15 @@ const qWantOk = (q, text) => Q_WANT.every(([a, b]) => !a.test(q) || b.test(text)
 const qIn = (q, text) => { const K = qKeys(q), T = qKeys(text); return K.length ? K.filter(w => qHit(w, T, text)).length / K.length * (qWantOk(q, text) ? 1 : .5) : 0; };
 /* 두 질문이 얼마나 같은지 0~1 */
 const qPlain = s => String(s || "").toLowerCase().replace(/[^0-9a-z가-힣]/g, "");
-const qLike = (q, o, ans) => { if (qPlain(q) === qPlain(o)) return 1; const A = qKeys(q), B = qKeys(o); if (!A.length || !B.length) return 0; const h = A.filter(w => qHit(w, B, o)).length + B.filter(w => qHit(w, A, q)).length; return h / (A.length + B.length) * (Q_WANT.every(([r, t]) => !r.test(q) || r.test(o) || (ans && t.test(ans))) ? 1 : .5); };
+const qLike = (q, o, ans) => { if (qPlain(q) === qPlain(o)) return 1; if (LOSTQ.test(q) || LOSTQ.test(o)) return 0; const A = qKeys(q), B = qKeys(o); if (!A.length || !B.length) return 0; const h = A.filter(w => qHit(w, B, o)).length + B.filter(w => qHit(w, A, q)).length; return h / (A.length + B.length) * (Q_WANT.every(([r, t]) => !r.test(q) || r.test(o) || (ans && t.test(ans))) ? 1 : .5); };
 /* 전화번호·이메일은 묻는 순간 지움 (서버에서도 한 번 더 지움) */
 const qClean = s => String(s || "").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, " ").replace(/\d[\d\s.\-]{6,}\d/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
 /* 답 찾기: 사장님이 답한 질문 → 안내 글. near = 비슷한 안내만 있음, null = 모름 */
 function findAnswer(q, qa, tiles) {
   let best = null; const put = (s, x) => { if (!best || s > best.s) best = { s, ...x }; };
   qa.forEach(x => { const s = Math.max(...[x.q, ...(x.alt || [])].map(o => qLike(q, o, x.a))); if (s >= .5) put(s + (x.c ? -.05 : s >= .75 ? 1 : 0), { t: "", lines: splitLines(x.a), near: s < .75, shop: x.shop }); /* x.c = 공통 답: 그 펜션 안내가 있으면 그쪽이 먼저 */ });
-  tiles.forEach(t => t.rows.forEach(([n, L]) => { const s = qIn(q, n + " " + L.join(" ")); if (s < .5) return; const K = qKeys(q), sc = L.map(l => K.filter(w => qHit(w, qKeys(l), l)).length + (Q_WANT.some(([a, b]) => a.test(q) && b.test(l)) ? 1.5 : 0)), hi = Math.max(...sc);
+  /* 요금표와 짐 목록은 안내 글을 다시 모은 것이라 맨 나중에 봄 */
+  [...tiles].sort((a, b) => /^(fee|pack|sos)$/.test(a.id) - /^(fee|pack|sos)$/.test(b.id)).forEach(t => t.rows.forEach(([n, L]) => { const s = qIn(q, n + " " + L.join(" ")); if (s < .5) return; const K = qKeys(q), sc = L.map(l => K.filter(w => qHit(w, qKeys(l), l)).length + (Q_WANT.some(([a, b]) => a.test(q) && b.test(l)) ? 1.5 : 0)), hi = Math.max(...sc);
     put(s + (qIn(q, n) ? .1 : 0), { t: n, lines: (hi ? L.filter((_, i) => sc[i] >= hi * .7) : L).slice(0, 4), near: s < .6 }); }));
   return best;
 }
@@ -186,7 +227,7 @@ function field(g, box) {
 function paint() {
   const wait = items.filter(x => (!x.st && !x.a) || x.again), done = items.filter(x => x.st === "O" && !x.again), G = groups(wait);
   $("qh").textContent = G.length ? "답을 기다리는 질문 " + G.length + "개" : "답을 기다리는 질문이 없어요"; $("qn").textContent = G.length ? "답을 적고 저장하면, 다음에 물어보는 손님께 바로 나와요. 아는 것만 적으셔도 돼요." : "손님이 안내에 없는 것을 물어보면 여기에 모여요.";
-  $("ql").replaceChildren(...G.map(g => { const c = el("div", undefined, "card"), x = g[0]; c.append(el("b", x.q)); if (x.again) c.append(el("small", x.a ? "이 답으로는 부족했대요. 조금 더 자세히 적어 주세요" : "안내에 있는 답으로는 부족했대요", "new")); if (sum(g) > 1) c.append(el("small", sum(g) + "번 물어봤어요"));
+  $("ql").replaceChildren(...G.map(g => { const c = el("div", undefined, "card"), x = g[0]; c.append(el("b", x.q)); if (LOSTQ.test(x.q)) c.append(el("small", "손님이 두고 온 물건이에요. 찾으셨는지와 받을 방법을 적어 주세요. 답은 이 손님 화면에만 나와요")); if (x.again) c.append(el("small", x.a ? "이 답으로는 부족했대요. 조금 더 자세히 적어 주세요" : "안내에 있는 답으로는 부족했대요", "new")); if (sum(g) > 1) c.append(el("small", sum(g) + "번 물어봤어요"));
     if (g.length > 1) { c.append(el("small", "이렇게도 물어봤어요: " + g.slice(1).map(y => y.q).join(" · "))); const b = el("button", "따로따로 답하기", "txt"); b.type = "button"; b.onclick = () => { g.forEach(y => split.add(y.row)); paint(); }; c.append(b); }
     field(g, c); const s = el("button", "답하지 않을게요", "txt"); s.type = "button"; s.onclick = () => save(g.map(y => ({ row: y.row, q: y.q, a: "", skip: true })), "목록에서 뺐어요"); c.append(s); return c; }));
   $("doneB").hidden = !done.length; $("dh").textContent = "답한 질문 " + done.length + "개"; $("dl").replaceChildren(...done.sort((a, b) => b.n - a.n).map(x => { const c = el("div", undefined, "card"); c.append(el("b", x.q)); field([x], c); const s = el("button", "이 답 내리기", "txt"); s.type = "button"; s.onclick = () => save([{ row: x.row, q: x.q, a: "", skip: true }], "답을 내렸어요"); c.append(s); return c; })); bar();
