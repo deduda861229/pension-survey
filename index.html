@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>펜션 안내 만들기 · 사장님 설문지</title>
+<meta property="og:title" content="펜션 안내 만들기 · 사장님 설문지">
+<meta property="og:description" content="적어 주시면 손님께 보낼 1분 영상과 안내 페이지를 만들어 드려요">
+<meta property="og:image" content="https://deduda861229.github.io/pension-survey/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
   :root { --bg:#EDF1EE; --ink:#222; --sub:#5f5f5f; --acc:#2F6B4F; --accSoft:#E6F0EA; --line:#D9E0DB; --req:#C0392B; }
@@ -256,6 +261,7 @@ const BASIC0 = [
     { id:"name",  type:"text", label:"펜션 이름", req:true, ph:"예) 솔숲 펜션", always:true },
     { id:"owner", type:"text", label:"사장님 호칭", help:"연락드릴 때 이렇게 불러요 · 손님에게는 안 보여요", ph:"예) 김 사장님", inner:true },
     { id:"phone", type:"tel",  label:"연락처", req:true, help:"저희가 연락드릴 번호예요 · 손님에게는 안 보여요", ph:"010-0000-0000", inner:true },
+    { id:"gtel",  type:"tel",  label:"손님에게 보여 줄 전화번호", help:"적으시면 손님 화면에 전화 버튼이 생겨요 · 안 적으셔도 돼요", ph:"예) 0507-0000-0000", inner:true },
     { id:"addr",  type:"text", label:"내비 검색어", help:"주소도 괜찮아요", ph:"예) 가평 설악면 솔숲펜션" },
     { id:"ci",    type:"one",  label:"체크인", req:true, opts:["14시","15시","16시"], other:true },
     { id:"co",    type:"one",  label:"체크아웃", req:true, opts:["10시","11시","12시"], other:true },
@@ -694,11 +700,11 @@ async function submit() {
   btn.disabled = true; btn.textContent = "보내는 중…";
   try {
     const st = STYLES[A.look.s];
-    const chosen = picked(), { f, lookPicked, wifiat, film, ...plain } = A;
+    const chosen = picked(), { f, lookPicked, wifiat, film, gtel, ...plain } = A;
     const res = await post({ kind:"answers", a:{ ...plain, look:{ style:st.name, color:st.colors[A.look.c][0] },
       scenes: chosen.map(s => s.name).join(", "),
       sceneIds: chosen.map(s => s.id).join(","),
-      sceneAns: chosen.map(s => `[영상:${s.id}] ${filmOf(s.id).lines.join(" | ")}`).join("\n"),
+      sceneAns: chosen.map(s => `[영상:${s.id}] ${filmOf(s.id).lines.join(" | ")}`).concat(filled(gtel) ? "[손님전화] " + String(gtel).replace(/[^\d-]/g, "") : []).join("\n"),
       wifi: A.wifi === "돼요" && wifiat ? "돼요 (비밀번호 적힌 곳: " + wifiat + ")" : A.wifi || "",
       feats: featText(), extra: BASIC.filter(b => (b.extra || b.ex) && filled(A[b.id]) && !A.hideApp[b.id]).map(b => `[${b.label}] ${[].concat(A[b.id]).join(", ")}`).join("\n"), hideApp: Object.keys(A.hideApp).filter(k => A.hideApp[k]).join(",") } });
     if (!res.ok) throw new Error(res.error);
