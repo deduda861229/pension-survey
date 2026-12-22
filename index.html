@@ -270,6 +270,9 @@ const BASIC0 = [
     { id:"wifiat", type:"text", label:"와이파이 비밀번호가 적힌 곳", help:"비밀번호 말고, 손님이 볼 수 있는 곳만 적어 주세요", ph:"예) 거실 벽 안내판", when:a=>a.wifi==="돼요", inner:true },
     { id:"trash",  type:"text", label:"분리수거 장소", ph:"예) 주차장 옆 초록 창고" },
     { id:"out",    type:"many", label:"퇴실 때 부탁", help:"여러 개 골라도 돼요", opts:["설거지","쓰레기 분리","이불 정리","키 반납","보일러 끄기","에어컨 끄기"], other:true },
+    { id:"lost",  type:"many", max:5, tag:"두고가는것", inner:true, label:"손님이 자주 두고 가는 것", help:"5개까지 골라 주세요. 손님이 나갈 때 확인하는 목록이 돼요", opts:["충전기","옷 · 속옷","세면도구 · 화장품","냉장고 음식","수영복 · 물안경","아이 장난감 · 인형","안경 · 액세서리","젖병 · 빨대컵","휴대폰 · 태블릿"], other:true },
+    { id:"bring", type:"many", tag:"챙겨올것", inner:true, label:"펜션에 없어서 손님이 챙겨 와야 하는 것", help:"없으면 그냥 두셔도 돼요", opts:["칫솔","치약","수건","샴푸 · 비누","방수 기저귀","여벌 수영복","수영모","쌈장 · 양념"], other:true },
+    { id:"ban",   type:"many", tag:"금지물건", inner:true, label:"가져오면 안 되는 것", help:"없으면 그냥 두셔도 돼요", opts:["개인 그릴 · 숯","전열기구","폭죽","유리병"], other:true },
     { id:"quiet", type:"text", label:"조용히 해야 하는 시간", ph:"예) 밤 10시부터", ex:true },
     { id:"faq",  type:"long", label:"자주 받는 질문과 답", help:"답까지 적어 주시면 손님 안내에 넣어 드려요", ph:"예) 늦게 들어가도 되나요? → 밤 10시까지 돼요" },
     { id:"best", type:"text", label:"펜션 자랑 한마디", help:"손님 안내에 넣어 드려요", ph:"예) 밤에 별이 정말 잘 보여요" }
@@ -470,7 +473,7 @@ function field(q) {
   }
   if (q.type === "one" || q.type === "many") {
     const chips = el("div", "chips"), oth = el("input", "other"); oth.type = "text"; oth.placeholder = "직접 적어 주세요";
-    const multi = q.type === "many";
+    const multi = q.type === "many", full = el("p", "fhint"); full.setAttribute("role", "status");
     let cur = A[q.id] ?? (multi ? [] : "");
     const isOther = v => v && !q.opts.includes(v);
     const sync = () => {
@@ -484,6 +487,7 @@ function field(q) {
     q.opts.forEach(o => {
       const c = el("button", "chip"); c.type = "button"; c.textContent = o; c.dataset.o = o;
       c.onclick = () => {
+        if (multi && q.max && !cur.includes(o) && cur.length >= q.max) { full.textContent = q.max + "개까지예요. 하나를 먼저 빼 주세요"; return; } full.textContent = "";
         if (multi) cur = cur.includes(o) ? cur.filter(x => x !== o) : [...cur, o];
         else { cur = cur === o ? "" : o; oth.classList.remove("show"); }
         A[q.id] = cur; sync(); save();
@@ -495,7 +499,8 @@ function field(q) {
       c.onclick = () => { oth.classList.toggle("show"); if (oth.classList.contains("show")) oth.focus(); else { oth.value = ""; oth.oninput(); } sync(); };
       oth.oninput = () => {
         const v = oth.value.trim();
-        cur = multi ? [...cur.filter(x => q.opts.includes(x)), ...(v ? [v] : [])] : v;
+        const own = multi ? cur.filter(x => q.opts.includes(x)) : []; if (q.max && v && own.length >= q.max) { full.textContent = q.max + "개까지예요. 하나를 먼저 빼 주세요"; return; } full.textContent = "";
+        cur = multi ? [...own, ...(v ? [v] : [])] : v;
         A[q.id] = cur; sync(); save();
       };
       const old = multi ? cur.find(isOther) : (isOther(cur) ? cur : "");
@@ -503,7 +508,7 @@ function field(q) {
       chips.appendChild(c);
     }
     SYNC[q.id] = () => { cur = A[q.id] ?? (multi ? [] : ""); if (q.other && !multi) { const o = isOther(cur); oth.value = o ? cur : ""; oth.classList.toggle("show", !!o); } sync(); };
-    box.append(chips); if (q.other) box.append(oth); sync();
+    box.append(chips); if (q.other) box.append(oth); if (q.max) box.append(full); sync();
   }
   if (q.type === "feats") box.appendChild(featBox(q.cat));
   if (q.type === "idea") {   // 💡 제안 메모: 버튼을 누르면 첫 문장이 들어가요
@@ -700,11 +705,11 @@ async function submit() {
   btn.disabled = true; btn.textContent = "보내는 중…";
   try {
     const st = STYLES[A.look.s];
-    const chosen = picked(), { f, lookPicked, wifiat, film, gtel, ...plain } = A;
+    const chosen = picked(), { f, lookPicked, wifiat, film, gtel, lost, bring, ban, ...plain } = A;
     const res = await post({ kind:"answers", a:{ ...plain, look:{ style:st.name, color:st.colors[A.look.c][0] },
       scenes: chosen.map(s => s.name).join(", "),
       sceneIds: chosen.map(s => s.id).join(","),
-      sceneAns: chosen.map(s => `[영상:${s.id}] ${filmOf(s.id).lines.join(" | ")}`).concat(filled(gtel) ? "[손님전화] " + String(gtel).replace(/[^\d-]/g, "") : []).join("\n"),
+      sceneAns: chosen.map(s => `[영상:${s.id}] ${filmOf(s.id).lines.join(" | ")}`).concat(filled(gtel) ? "[손님전화] " + String(gtel).replace(/[^\d-]/g, "") : []).concat(BASIC.filter(b => b.tag && filled(A[b.id])).map(b => `[${b.tag}] ${A[b.id].map(x => String(x).replace(/[|\n]/g, " ").trim()).join(" | ")}`)).join("\n"),
       wifi: A.wifi === "돼요" && wifiat ? "돼요 (비밀번호 적힌 곳: " + wifiat + ")" : A.wifi || "",
       feats: featText(), extra: BASIC.filter(b => (b.extra || b.ex) && filled(A[b.id]) && !A.hideApp[b.id]).map(b => `[${b.label}] ${[].concat(A[b.id]).join(", ")}`).join("\n"), hideApp: Object.keys(A.hideApp).filter(k => A.hideApp[k]).join(",") } });
     if (!res.ok) throw new Error(res.error);
