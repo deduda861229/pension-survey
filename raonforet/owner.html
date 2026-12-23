@@ -173,7 +173,9 @@ function buildContent(r, h, g, cv) {
     if (k === "shop") { const M = martsOf(h); if (!off("deliv")) more.shop = 1; if (M.length) { more.marts = M; rows.push(["가까운 마트 · 편의점", M.map(m => [m.n, m.d, m.t, m.a].filter(Boolean).join(" · ")), "mart"]); } }
     return { id: k, t: ui.name?.[k] || TILES[k][0], g: TILES[k][1], photo: ids.map(ph).find(Boolean) || "", rows, ...more };
   }).filter(t => t.rows.length || t.bring || t.shop || t.sos);
-  const now = off("now") ? [] : NOWS.filter(id => !off(TOPICS[id][1])).map(id => [tn(id), hoursOf(L(id))]).filter(x => x[1]).map(([n, x]) => [n, ...x]);
+  /* 시간이 숯불에만 붙은 글이면 "숯불"로: 방 안 전기그릴도 그 시간까지인 줄 알지 않게 */
+  const nowN = id => id === "bbq" && /^숯/.test(L(id).find(l => hoursOf([l])) || "") ? "숯불" : tn(id);
+  const now = off("now") ? [] : NOWS.filter(id => !off(TOPICS[id][1])).map(id => [nowN(id), hoursOf(L(id))]).filter(x => x[1]).map(([n, x]) => [n, ...x]);
   const lost = off("lost") ? [] : (h.lost || []).slice(0, 5).map(placeOf);
   /* 영상 장면 */
   const film = [{ type: "intro", id: "intro", sec: 4, photo: cover || anyPhoto, title: h.title || name, lines: ["도착 전에 1분만 보고 오세요"] }];
