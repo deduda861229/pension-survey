@@ -274,10 +274,13 @@ const BASIC0 = [
     { id:"trouble", type:"long", sec:"ask", ex:true, label:"온수 · 보일러 · 와이파이가 안 될 때 먼저 해 볼 것", ph:"예) 온수가 안 나오면 1분쯤 틀어 두세요" },
     { id:"snow",    type:"text", sec:"ask", ex:true, label:"겨울에 눈이 오면 조심할 길", help:"11월부터 3월까지만 손님에게 보여요", ph:"예) 입구 언덕이 얼어요. 체인을 챙겨 주세요" },
     { id:"street",  type:"text", sec:"ask", tag:"도로명주소", inner:true, label:"119에 말할 도로명 주소", help:"손님이 급할 때 이 주소를 보고 말할 수 있어요", ph:"예) 가평군 북면 ○○로 123" },
-    { id:"mart",    type:"long", sec:"ask", tag:"주변마트", inner:true, label:"가까운 마트 · 편의점", help:"한 줄에 하나씩, 4곳까지 · 이름 뒤에 쉼표를 찍고 여는 시간을 적어 주세요", ph:"예) ○○마트 북면점, 9~19시" }
+    { id:"mart",    type:"long", sec:"ask", tag:"주변마트", inner:true, label:"가까운 마트 · 편의점", help:"한 줄에 하나씩, 4곳까지 · 이름 뒤에 쉼표를 찍고 여는 시간을 적어 주세요", ph:"예) ○○마트 북면점, 9~19시" },
+    /* sec:"promo" = 유튜브 홍보 허락. 손님 화면에는 안 나가고 관리 앱의 쇼츠 칸에만 보임 */
+    { id:"promo", type:"one",  sec:"promo", tag:"홍보쇼츠", inner:true, label:"사진으로 짧은 홍보 영상을 만들어도 될까요?", help:"유튜브 ‘주말갚영’ 채널에 올리는 영상이에요. 안 하셔도 손님 안내는 똑같이 만들어 드려요", opts:["좋아요","먼저 보여 주세요","안 할래요"] },
+    { id:"book",  type:"text", sec:"promo", tag:"예약주소", inner:true, label:"예약받는 인터넷 주소", help:"홍보 영상 설명에 적어 드려요. 없으면 비워 두세요", ph:"예) 네이버 예약이나 홈페이지 주소", when:a=>!!a.promo && a.promo!=="안 할래요" }
 ];
 const sectionsOf = () => [
-  { title:T.basicTitle, common:true, items:BASIC.filter(b => b.sec !== "ask") },
+  { title:T.basicTitle, common:true, items:BASIC.filter(b => !b.sec) },
   ...(BASIC.some(b => b.sec === "ask") ? [{ title:"🙋 손님이 자주 찾는 안내", sub:"늦게 올 때 · 온수가 안 될 때 · 눈길 · 119 주소 · 마트", acc:true, cat:"ask", items:BASIC.filter(b => b.sec === "ask") }] : []),
   ...FEATS.map(c => ({ title:c.title, sub:c.sub, acc:true, cat:c.id, items:[{ id:"cat_" + c.id, type:"feats", cat:c }] })),
   { title:"📷 1분 영상과 사진", items:[
@@ -289,6 +292,7 @@ const sectionsOf = () => [
   { title:T.ideaTitle, idea:true, items:[
     { id:"idea", type:"idea", label:"편하게 적어 주세요", help:T.ideaHelp }
   ]},
+  { title:"📣 유튜브 홍보", sub:"안 고르셔도 돼요", acc:true, cat:"promo", items:BASIC.filter(b => b.sec === "promo") },
   { title:"✅ 동의", items:[
     { id:"agree", type:"agree", label:"정보 사용 동의", req:true, text:T.agreeText }
   ]}
@@ -603,7 +607,7 @@ function featBox(cat) {
 function badges() {
   document.querySelectorAll("section.acc").forEach(sec => {
     const k = sec.dataset.k, bd = sec.querySelector(".bd"); let n = 0;
-    if (A.f[k]) n = Object.values(A.f[k]).filter(x => x.on).length; if (k === "ask") n = BASIC.filter(b => b.sec === "ask" && filled(A[b.id])).length;
+    if (A.f[k]) n = Object.values(A.f[k]).filter(x => x.on).length; if (k === "ask" || k === "promo") n = BASIC.filter(b => b.sec === k && (!b.when || b.when(A)) && filled(A[b.id])).length;
     bd.textContent = k === "look" ? "" : (n ? `✓ ${n}` : ""); bd.classList.toggle("has", n > 0);
   });
 }
@@ -745,11 +749,11 @@ async function submit() {
   btn.disabled = true; btn.textContent = "보내는 중…";
   try {
     const st = SKINS[A.look.s];
-    const chosen = picked(), { f, lookPicked, wifiat, film, gtel, lost, bring, ban, street, mart, ...plain } = A;
+    const chosen = picked(), { f, lookPicked, wifiat, film, gtel, lost, bring, ban, street, mart, promo, book, ...plain } = A;
     const res = await post({ kind:"answers", a:{ ...plain, look:{ style:st.n, color:st.c[A.look.c] },
       scenes: chosen.map(s => s.name).join(", "),
       sceneIds: chosen.map(s => s.id).join(","),
-      sceneAns: chosen.map(s => `[영상:${s.id}] ${filmOf(s.id).lines.join(" | ")}`).concat(filled(gtel) ? "[손님전화] " + String(gtel).replace(/[^\d-]/g, "") : []).concat(BASIC.filter(b => b.tag && filled(A[b.id])).map(b => `[${b.tag}] ${(Array.isArray(A[b.id]) ? A[b.id] : String(A[b.id]).split("\n").filter(x => x.trim())).map(x => String(x).replace(/[|\n]/g, " ").trim()).join(" | ")}`)).join("\n"),
+      sceneAns: chosen.map(s => `[영상:${s.id}] ${filmOf(s.id).lines.join(" | ")}`).concat(filled(gtel) ? "[손님전화] " + String(gtel).replace(/[^\d-]/g, "") : []).concat(BASIC.filter(b => b.tag && (!b.when || b.when(A)) && filled(A[b.id])).map(b => `[${b.tag}] ${(Array.isArray(A[b.id]) ? A[b.id] : String(A[b.id]).split("\n").filter(x => x.trim())).map(x => String(x).replace(/[|\n]/g, " ").trim()).join(" | ")}`)).join("\n"),
       wifi: A.wifi === "돼요" && wifiat ? "돼요 (비밀번호 적힌 곳: " + wifiat + ")" : A.wifi || "",
       feats: featText(), extra: BASIC.filter(b => (b.extra || b.ex) && filled(A[b.id]) && !A.hideApp[b.id]).map(b => `[${b.label}] ${[].concat(A[b.id]).join(", ")}`).join("\n"), hideApp: Object.keys(A.hideApp).filter(k => A.hideApp[k]).join(",") } });
     if (!res.ok) throw new Error(res.error);
