@@ -63,6 +63,14 @@ button { font:inherit; color:inherit; cursor:pointer; border:0; background:none;
 .up::after { content:""; position:absolute; left:0; right:0; top:100%; height:calc(12px + env(safe-area-inset-bottom)); background:#fff; }
 .down { display:block; width:100%; min-height:44px; padding:9px 0 7px; font-family:var(--cute); font-size:18px; line-height:1.3; color:var(--ink); } .down::before { content:""; display:block; width:44px; height:5px; border-radius:9px; background:var(--head); margin:0 auto 6px; }
 .ups { display:flex; gap:8px; } .ups button { flex:1; display:flex; align-items:center; justify-content:center; gap:5px; min-height:46px; padding:4px; font-family:var(--cute); font-size:16px; color:var(--ink); background:var(--soft); border-radius:15px; white-space:nowrap; } .ups svg { flex:none; width:25px; height:25px; }
+/* 유튜브 쇼츠 단추: 작은 문이 저절로 열리며 수영장(없으면 첫 화면) 사진이 보임. 관리 앱에 주소를 넣은 펜션만 나옴 */
+.yt { display:flex; align-items:center; gap:13px; min-height:62px; margin:4px 0 9px; padding:7px 10px 7px 12px; border-radius:16px; background:var(--ink); color:#fff; text-decoration:none; } .yt:active { transform:scale(.98); }
+.yt .dr { position:relative; flex:none; align-self:flex-end; width:58px; height:80px; margin:-28px 0 -7px; border:3px solid #fff; border-bottom:0; background:linear-gradient(#FFD23F 55%, #1E9BE8 0); perspective:260px; }
+.yt img { display:block; width:100%; height:100%; object-fit:cover; } .yt .lf { position:absolute; inset:0; background:#FF4F7B; transform-origin:100% 50%; transform:rotateY(68deg); animation:lf 4.5s cubic-bezier(.5,0,.2,1) infinite; } .yt .lf::after { content:""; position:absolute; left:5px; top:50%; width:6px; height:6px; border-radius:50%; background:#fff; }
+.yt .tx { flex:1; min-width:0; } .yt b, .yt small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .yt b { font-family:var(--cute); font-weight:400; font-size:21px; line-height:1.25; } .yt small { font-size:14px; line-height:1.35; }
+.yt .pl { flex:none; display:grid; place-items:center; width:52px; height:37px; border-radius:11px; background:#F03; animation:pl 4.5s ease-in-out infinite; } .yt .pl svg { width:18px; height:18px; fill:#fff; }
+@keyframes lf { 0%,14% { transform:rotateY(0); } 34%,84% { transform:rotateY(76deg); } 100% { transform:rotateY(0); } }
+@keyframes pl { 0%,34%,58%,100% { transform:none; } 41%,51% { transform:scale(1.13); } 46% { transform:scale(1.02); } }
 @keyframes up { 0%,60%,100% { transform:none; } 74% { transform:translateY(-7px); } 87% { transform:translateY(1px); } }
 
 /* 3. 안내 메뉴 */
@@ -155,7 +163,7 @@ html, body { overscroll-behavior:none; }
 .apps { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:4px 0 14px; } .apps > * { display:flex; flex-direction:column; align-items:center; gap:9px; padding:12px 2px; border-radius:20px; color:var(--ink); font-size:16px; font-weight:700; text-decoration:none; white-space:nowrap; } .apps > :active { background:var(--soft); }
 .apps img { width:68px; height:68px; border-radius:16px; box-shadow:0 2px 8px rgba(0,0,0,.16); } #nvN:empty { display:none; } #nvN { margin-bottom:14px; text-align:center; font-size:15px; line-height:1.5; color:var(--sub); } #nvN a { color:var(--ink); font-weight:700; }
 .close { display:block; width:100%; min-height:50px; border:2px solid var(--line); border-radius:999px; color:var(--sub); }
-@media (prefers-reduced-motion: reduce) { :root { --band:86px; } .flip { height:auto; } .fs { position:static; margin:2px 0 2px 14px; animation:none; } .up { animation:none; } }
+@media (prefers-reduced-motion: reduce) { :root { --band:86px; } .flip { height:auto; } .fs { position:static; margin:2px 0 2px 14px; animation:none; } .up, .yt .lf, .yt .pl { animation:none; } }
 /* ===== 컨셉 다섯 가지의 모양. 색은 공용.js 의 THEMES, 이름과 글씨체는 SKINS =====
    귀여움(cute)은 손님.html 의 기본 모양 그대로라 여기에 없음. 나머지 넷은 기본 모양 위에 덮어씀.
    크기(여백·높이·글자 크기)는 :where 로 적어서, 작은 화면용 .t1 · .t2 규칙이 늘 이기게 함 */
@@ -168,7 +176,7 @@ html, body { overscroll-behavior:none; }
 
 /* 넷이 같이 쓰는 것: 모서리 · 글자 굵기 · 납작한 단추 */
 [data-skin]:not([data-skin=cute]) :is(.box, .tile, .ph, .mart button) { border-radius:var(--rc); }
-[data-skin]:not([data-skin=cute]) :is(.go, .wide1, .askb, .ask, .quick a, .quick button, .kakao, .close, .qs button, .opt button, .two input, .two button, .ups button, .tabs button, .m, #s-wait button) { border-radius:var(--rb); }
+[data-skin]:not([data-skin=cute]) :is(.go, .yt, .wide1, .askb, .ask, .quick a, .quick button, .kakao, .close, .qs button, .opt button, .two input, .two button, .ups button, .tabs button, .m, #s-wait button) { border-radius:var(--rb); }
 [data-skin]:not([data-skin=cute]) :is(.up, .cbox, .sheet) { border-radius:var(--rs) var(--rs) 0 0; }
 [data-skin]:not([data-skin=cute]) #lo .sheet { border-radius:var(--rs); }
 [data-skin]:not([data-skin=cute]) :is(.tile, .tabs button, #menu h2, .box h3, .lab, .bar h2, .rows dt, .chd h2, .sheet h2, .down, .ups button, .wide1, .sum, .sum b) { font-weight:var(--fw); }
@@ -310,7 +318,7 @@ html, body { overscroll-behavior:none; }
         <button class="snd" data-snd>🔇 소리 켜기</button>
       </div>
       <p class="credit" id="credit"></p>
-      <div class="up"><button class="down" id="down">위로 밀면 안내가 나와요</button><div class="ups" id="ups"></div></div>
+      <div class="up"><button class="down" id="down">위로 밀면 안내가 나와요</button><a class="yt" id="yt" target="_blank" rel="noopener" hidden></a><div class="ups" id="ups"></div></div>
     </div>
     <div id="menu" hidden>
       <button class="sosb" id="sosB" hidden></button><button class="snd mini" data-snd></button>
@@ -455,6 +463,9 @@ const navUrl = (k, name, geo, os, web) => { const [, sc, pk, , go, find, pc] = N
 const martsOf = h => (h.marts || []).filter(m => m && String(m.n || "").trim()).slice(0, 4).map(m => { const o = { n: String(m.n).trim() }, g = geoOf(m.g); for (const k of ["d", "t", "a"]) if (String(m[k] || "").trim()) o[k] = String(m[k]).trim(); if (g) o.g = g; return o; });
 /* 답에 붙일 수 있는 우리 가게 */
 const SHOPS = { s7: ["세븐일레븐", "https://pf.kakao.com/_WUJWxj/chat"], gb: ["과빙당", "https://pf.kakao.com/_YhTkG/chat"] };
+/* 유튜브 주소 → 영상 번호 11자리. 쇼츠·일반·짧은 주소 모두 됨. 유튜브가 아니면 "" */
+const ytId = u => { u = String(u || "").trim(); return (/^[\w-]{11}$/.test(u) ? u : (u.match(/^(?:https?:\/\/)?(?:(?:www|m)\.)?(?:youtube\.com\/(?:shorts\/|live\/|embed\/|watch\?(?:[^#]*&)?v=)|youtu\.be\/)([\w-]{11})(?![\w-])/) || [])[1]) || ""; };
+const YT_T = "이 문을 열면?";
 /* 설문 줄(r) + 정리한 내용(h) + 사진(g) + 첫 화면 사진(cv) → 손님에게 보이는 내용 하나. 연락처 · 와이파이 비밀번호 · 사장님 이름은 절대 넣지 않음 */
 function buildContent(r, h, g, cv) {
   const T = h.topics || {}, L = id => splitLines(T[id]?.x), ph = id => g[id]?.c || "", name = String(r.name || "").trim(), tn = id => T[id]?.n || TOPICS[id][0];
@@ -493,7 +504,7 @@ function buildContent(r, h, g, cv) {
   const sum = film.reduce((n, s) => n + s.sec, 0), k = Math.min(1, 60 / sum); film.forEach(s => s.sec = Math.max(3, Math.round(s.sec * k * 10) / 10));   // 1분 안쪽으로
   const m = h.music || {};
   return { v: 1, id: String(r.id), name, short: h.short || name.replace(/(키즈|풀빌라|펜션|글램핑|캠핑장|독채|스테이)+$/g, "").trim() || name, en: h.en || "", sub: h.sub || "", in: inn, out, addr, geo: addr ? geoOf(h.geo) : null, tel: telOf(r, h), style: r.style || "", color: r.color || "",
-    covers, cover, vol: Number.isInteger(h.vol) ? h.vol : 100, music: /^[a-z0-9_-]+$/.test(m.id || "") ? { id: m.id, t: String(m.t || "") } : { id: "bliss", t: "Almost Bliss" }, tiles, now, lost, share: !off("share"), ...(off("deliv") ? { deliv: false } : {}), film, at: h.at || "" };
+    covers, cover, vol: Number.isInteger(h.vol) ? h.vol : 100, music: /^[a-z0-9_-]+$/.test(m.id || "") ? { id: m.id, t: String(m.t || "") } : { id: "bliss", t: "Almost Bliss" }, tiles, now, lost, share: !off("share"), ...(off("deliv") ? { deliv: false } : {}), ...(ytId(h.yt?.id) ? { yt: { id: ytId(h.yt.id), t: String(h.yt.t || "").trim() || YT_T } } : {}), film, at: h.at || "" };
 }
 /* 사진 주소: d.드라이브번호 또는 https 주소만 */
 const photoUrl = (c, w = 1200) => /^d\.[\w-]{20,80}$/.test(c || "") ? `https://lh3.googleusercontent.com/d/${c.slice(2)}=w${w}` : /^https:\/\/[^\s"'<>]+$/.test(c || "") ? c : "";
@@ -650,7 +661,7 @@ function apply(c) {
   document.querySelector('meta[name="theme-color"]').content = { cute: th[1], hotel: th[0], simple: th[2], rustic: th[1], modern: th[4] || th[0] }[SKIN]; ups(); paint();
   /* 배달 지역이 아닌 펜션은 배달 띠를 뺌 (관리 앱에서 끔). 안 적혀 있으면 켜진 것 */
   const nod = c.deliv === false; $("dock").classList.toggle("nod", nod); if (nod) R.setProperty("--band", "0px"); else R.removeProperty("--band");
-  cover(); menu(); film.load(c);
+  cover(); menu(); short(); film.load(c);
   const src = SITE + "music/" + c.music.id + ".mp3"; if (bgm.src !== src) { const on = !bgm.paused; bgm.src = src; if (on) sound(); }
   setVol(c.vol / 100);
   show();
@@ -776,6 +787,15 @@ const drawCredit = () => {
 };
 $("sosB").onclick = () => location.hash = "sos";
 $("panel").onclick = e => { const b = e.target.closest(".tile"); if (b?.dataset.id) location.hash = b.dataset.id; };
+/* 유튜브 쇼츠 단추 */
+function short() {
+  const a = $("yt"), id = /^[\w-]{11}$/.test(C.yt?.id || "") ? C.yt.id : ""; a.hidden = !id; if (!id) { a.replaceChildren(); a.removeAttribute("href"); return; }
+  a.href = "https://www.youtube.com/shorts/" + id; a.setAttribute("aria-label", C.yt.t + " " + C.short + " 쇼츠, 유튜브에서 보기");
+  const im = el("img"), dr = el("span", undefined, "dr"), tx = el("span", undefined, "tx"), pl = el("span", undefined, "pl"), src = [photoUrl(C.tiles.find(t => t.id === "pool")?.photo), photoUrl(C.cover), `https://i.ytimg.com/vi/${id}/hqdefault.jpg`].filter(Boolean); im.alt = ""; im.referrerPolicy = "no-referrer"; im.onerror = () => { src.shift(); if (src.length) im.src = src[0]; else im.remove(); }; im.src = src[0];
+  dr.append(im, el("span", undefined, "lf")); tx.append(el("b", C.yt.t), el("small", C.short + " 쇼츠 보기")); pl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500v17L21 12z"/></svg>'; a.replaceChildren(dr, tx, pl);
+}
+/* 유튜브 소리와 겹치지 않게 배경 음악을 멈춤. 돌아오면 다시 나옴 */
+$("yt").onclick = e => { e.stopPropagation(); bgm.pause(); };
 let stopped = false; const IP = Pager($("iG"), $("iN"));
 /* 영상 ↔ 안내: 주소만 바꾸고 화면을 한 장처럼 넘김 */
 function flipTo(h, axis = "Y") { history.replaceState(history.state, "", "#" + h); show(); const e = $(h === "home" ? "film" : "menu"), d = h === "home" ? -1 : 1; if (e.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) e.animate([{ transform: `translate${axis}(${60 * d}%)`, opacity: .3 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.22,.8,.3,1)" }); }
