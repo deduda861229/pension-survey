@@ -8,13 +8,13 @@
 <title>손님께 보낼 글</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
-:root { --ink:#1F5247; --acc:#2F7D6D; --paper:#F5FCFA; --head:#8FD3C1; --soft:#DDF3EC; --line:#B9DCD2; --sub:#4C6E66; }
+:root { --ink:#1F5247; --acc:#2F7D6D; --paper:#F5FCFA; --head:#8FD3C1; --soft:#DDF3EC; --line:color-mix(in srgb, var(--head) 55%, #fff); --sub:color-mix(in srgb, var(--ink) 78%, #fff); }
 * { box-sizing:border-box; margin:0; padding:0; }
 body { font-family:"Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background:var(--paper); color:#22332F; font-size:18px; line-height:1.5; word-break:keep-all; }
 button, input, textarea { font:inherit; color:inherit; }
 :focus-visible { outline:3px solid var(--acc); outline-offset:2px; }
 header { background:var(--head); color:var(--ink); padding:calc(20px + env(safe-area-inset-top)) 20px 18px; }
-h1, h2, .step { font-family:Jua, "Malgun Gothic", sans-serif; font-weight:400; }
+h1, h2, .step { font-family:var(--cute, Jua), "Malgun Gothic", sans-serif; font-weight:400; }
 h1 { font-size:27px; line-height:1.2; }
 header p { margin-top:4px; }
 main { max-width:520px; margin:0 auto; padding:6px 20px calc(40px + env(safe-area-inset-bottom)); }
@@ -58,9 +58,25 @@ const THEMES = {
   "포레스트 & 브라스": ["#1F3A2E","#B99A6B","#F8FAF8","#E6EEE9"], "블랙 & 골드": ["#1C1B19","#C4A66D","#FAFAF8","#EFEBE2"],
   "화이트 & 블랙": ["#111111","#C4C4C4","#FFFFFF","#F2F2F2"], "화이트 & 블루": ["#14345E","#8DB4E2","#FFFFFF","#EEF3F9"],
   "황토 & 나무": ["#5A3519","#D0A06C","#F7F0E4","#EFE0C8"], "논밭 초록": ["#3A5121","#B4C27A","#F5F3E7","#E6E8CC"],
-  "블루": ["#0F416F","#85B7EB","#FFFFFF","#E6F0FA"], "그린": ["#12543A","#7FCFA7","#FFFFFF","#E3F4EC"]
+  "블루": ["#0F416F","#85B7EB","#FFFFFF","#E6F0FA","#185FA5"], "그린": ["#12543A","#7FCFA7","#FFFFFF","#E3F4EC","#1D7A52"]
 };
 const themeOf = c => THEMES[c] || THEMES["화이트 & 블랙"];
+/* 컨셉 다섯 가지: n 이름, o 옛 이름, d 설명, f 제목 글씨체, u 글씨체 주소, c 고를 수 있는 색 (번호는 설문지 관리자 설정에 저장된 번호라 바꾸지 않음). 모양은 테마.css, 그림은 아이콘.json */
+const SKINS = {
+  hotel: { n: "호텔", d: "어두운 바탕에 금빛 선, 조용하고 고급스럽게", f: '"Noto Serif KR", "Nanum Myeongjo", var(--body, serif)', u: "Noto+Serif+KR:wght@600", c: { 0: "블랙 & 골드", 2: "포레스트 & 브라스" } },
+  simple: { n: "심플", d: "여백과 글자만, 깔끔하게", f: "", u: "", c: { 0: "화이트 & 블랙", 1: "화이트 & 블루" } },
+  cute: { n: "귀여움", d: "동글동글, 아이와 함께 오는 펜션에", f: "Jua, var(--body, sans-serif)", u: "Jua", c: { 0: "딸기우유", 1: "민트초코" } },
+  rustic: { n: "전통", o: "시골", d: "한옥 문살과 현판, 따뜻한 나무 느낌", f: '"Song Myung", "Nanum Myeongjo", var(--body, serif)', u: "Song+Myung", c: { 0: "황토 & 나무", 1: "논밭 초록" } },
+  modern: { n: "모던", d: "큰 색 면과 굵은 글씨, 시원하게", f: '"IBM Plex Sans KR", var(--body, sans-serif)', u: "IBM+Plex+Sans+KR:wght@700", c: { 0: "블루", 1: "그린" } }
+};
+const skinOf = (s, c) => Object.keys(SKINS).find(k => SKINS[k].n === s || SKINS[k].o === s) || Object.keys(SKINS).find(k => Object.values(SKINS[k].c).includes(c)) || "simple";
+/* 글씨체는 그 컨셉을 볼 때만 불러옴 */
+const skinFont = k => { const u = SKINS[k].u; if (!u || document.querySelector(`link[data-font="${k}"]`)) return; const l = document.createElement("link"); l.rel = "stylesheet"; l.dataset.font = k; l.href = "https://fonts.googleapis.com/css2?family=" + u + "&display=swap"; document.head.append(l); };
+/* 화면 하나에 컨셉과 색을 입힘 (손님 · 사장님 화면, 설문지와 관리 앱의 미리보기가 모두 이것을 씀) */
+function skinOn(e, style, color) {
+  const k = skinOf(style, color), th = themeOf(color); e.dataset.skin = k; [["--ink", th[0]], ["--head", th[1]], ["--paper", th[2]], ["--soft", th[3]], ["--acc", th[4] || th[0]]].forEach(([a, v]) => e.style.setProperty(a, v));
+  if (SKINS[k].f) e.style.setProperty("--cute", SKINS[k].f); else e.style.removeProperty("--cute"); skinFont(k); return k;
+}
 /* 주제 = 글 칸 하나. [이름, 손님 메뉴 묶음, 설문 장면 코드, 영상에 기본으로 넣기] · 순서 = 영상에 나오는 순서 */
 const TOPICS = {
   kids: ["키즈 놀이방", "kids", ["kids"], 1], room: ["객실", "room", ["room"], 1], kitchen: ["주방", "room", ["kitchen"], 1], heat: ["난방 · 에어컨", "room", ["heat"], 0],
@@ -76,7 +92,7 @@ const TILES = { fee: ["추가 요금", "go"], pack: ["짐 싸기", "go"], shop: 
   pool: ["수영장", "use"], kids: ["키즈 놀이방", "use"], bbq: ["바비큐·불멍", "use"], room: ["객실·주방", "use"], fun: ["즐길거리", "use"], more: ["안전·이용 안내", "use"],
   leave: ["사장님 부탁", "out"], sos: ["아플 때 · 급할 때", "all"] };
 /* 메뉴가 아닌 기능: 켜고 끄기만 */
-const EXTRAS = { share: ["일행에게 보내기", "go"], now: ["지금 되는 것", "use"], lost: ["두고 가는 것 확인", "out"] };
+const EXTRAS = { deliv: ["우리 가게 배달 안내", "go"], share: ["일행에게 보내기", "go"], now: ["지금 되는 것", "use"], lost: ["두고 가는 것 확인", "out"] };
 /* 요금: 안내 글의 "2만원", "2만 5천원", "15,000원" 을 찾음. 추가 요금은 이 글에 있는 금액만 보여서 두 곳이 달라질 수 없음 */
 const WON = /(\d+(?:\.\d+)?)\s*만(?!\s*명)\s*(?:(\d)\s*천|(\d[\d,]*)(?=\s*원))?\s*원?|(\d+)\s*천\s*원|(\d[\d,]*)\s*원/g;
 const wonV = m => Math.round((+m[1] || 0) * 1e4 + (+m[2] || +m[4] || 0) * 1e3 + +String(m[3] || m[5] || 0).replace(/,/g, ""));
@@ -123,6 +139,8 @@ const NAVS = {
 };
 /* os: "android" · "ios" · "" (컴퓨터). 안드로이드는 앱이 없으면 저절로 설치 화면이 열림 */
 const navUrl = (k, name, geo, os, web) => { const [, sc, pk, , go, find, pc] = NAVS[k], n = encodeURIComponent(name).replace(/'/g, "%27"), w = encodeURIComponent(web); if (!os) return pc ? pc(n, geo) : ""; const p = geo ? go(n, geo[0], geo[1], w) : find(n, w); return os === "android" ? `intent://${p}#Intent;scheme=${sc};action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=${pk};end` : sc + "://" + p; };
+/* 주변 마트 · 편의점: n 이름, d 거리, t 여는 시간, a 주소, g "위도, 경도" (내비용). 손님 "장보기" 에 4곳까지 */
+const martsOf = h => (h.marts || []).filter(m => m && String(m.n || "").trim()).slice(0, 4).map(m => { const o = { n: String(m.n).trim() }, g = geoOf(m.g); for (const k of ["d", "t", "a"]) if (String(m[k] || "").trim()) o[k] = String(m[k]).trim(); if (g) o.g = g; return o; });
 /* 답에 붙일 수 있는 우리 가게 */
 const SHOPS = { s7: ["세븐일레븐", "https://pf.kakao.com/_WUJWxj/chat"], gb: ["과빙당", "https://pf.kakao.com/_YhTkG/chat"] };
 /* 설문 줄(r) + 정리한 내용(h) + 사진(g) + 첫 화면 사진(cv) → 손님에게 보이는 내용 하나. 연락처 · 와이파이 비밀번호 · 사장님 이름은 절대 넣지 않음 */
@@ -144,7 +162,7 @@ function buildContent(r, h, g, cv) {
     if (k === "sos") { more.sos = 1; if (street) rows.push(["119에 말할 주소", [street, name], "street"]); }
     ids.forEach(id => { if (L(id).length) rows.push([tn(id), L(id), id]); });
     if (k === "room" && wifi) rows.push(["와이파이", !wifiOk(wifi) ? ["쓸 수 없어요"] : wifiAt(wifi) ? ["쓸 수 있어요", "비밀번호 적힌 곳: " + wifiAt(wifi)] : ["쓸 수 있어요. 이름과 비밀번호는 사장님께 물어봐 주세요"], "wifi"]);
-    if (k === "shop") more.shop = 1;
+    if (k === "shop") { const M = martsOf(h); if (!off("deliv")) more.shop = 1; if (M.length) { more.marts = M; rows.push(["가까운 마트 · 편의점", M.map(m => [m.n, m.d, m.t, m.a].filter(Boolean).join(" · ")), "mart"]); } }
     return { id: k, t: ui.name?.[k] || TILES[k][0], g: TILES[k][1], photo: ids.map(ph).find(Boolean) || "", rows, ...more };
   }).filter(t => t.rows.length || t.bring || t.shop || t.sos);
   const now = off("now") ? [] : NOWS.filter(id => !off(TOPICS[id][1])).map(id => [tn(id), hoursOf(L(id))]).filter(x => x[1]).map(([n, x]) => [n, ...x]);
@@ -159,11 +177,11 @@ function buildContent(r, h, g, cv) {
   });
   const facts = [["체크인", inn], ["체크아웃", out]].filter(x => x[1]), info = filmLines([nav, ...L("arrive").slice(0, 1), ...L("leave").slice(0, 2)].filter(Boolean));
   if (facts.length || info.length) film.push({ id: "info", sec: 3 + info.length * 1.1, facts, title: "오실 때, 가실 때", lines: info });
-  film.push({ type: "outro", id: "outro", sec: 3.5, photo: SITE + "g/store.jpg", y: 1, zoom: 1, pan: [.5, .5], title: "필요한 건\n펜션까지 배달", lines: ["아래 띠를 누르면 볼 수 있어요"] });
+  if (!off("deliv")) film.push({ type: "outro", id: "outro", sec: 3.5, photo: SITE + "g/store.jpg", y: 1, zoom: 1, pan: [.5, .5], title: "필요한 건\n펜션까지 배달", lines: ["아래 띠를 누르면 볼 수 있어요"] });
   const sum = film.reduce((n, s) => n + s.sec, 0), k = Math.min(1, 60 / sum); film.forEach(s => s.sec = Math.max(3, Math.round(s.sec * k * 10) / 10));   // 1분 안쪽으로
   const m = h.music || {};
   return { v: 1, id: String(r.id), name, short: h.short || name.replace(/(키즈|풀빌라|펜션|글램핑|캠핑장|독채|스테이)+$/g, "").trim() || name, en: h.en || "", sub: h.sub || "", in: inn, out, addr, geo: addr ? geoOf(h.geo) : null, tel: telOf(r, h), style: r.style || "", color: r.color || "",
-    covers, cover, vol: Number.isInteger(h.vol) ? h.vol : 100, music: /^[a-z0-9_-]+$/.test(m.id || "") ? { id: m.id, t: String(m.t || "") } : { id: "bliss", t: "Almost Bliss" }, tiles, now, lost, share: !off("share"), film, at: h.at || "" };
+    covers, cover, vol: Number.isInteger(h.vol) ? h.vol : 100, music: /^[a-z0-9_-]+$/.test(m.id || "") ? { id: m.id, t: String(m.t || "") } : { id: "bliss", t: "Almost Bliss" }, tiles, now, lost, share: !off("share"), ...(off("deliv") ? { deliv: false } : {}), film, at: h.at || "" };
 }
 /* 사진 주소: d.드라이브번호 또는 https 주소만 */
 const photoUrl = (c, w = 1200) => /^d\.[\w-]{20,80}$/.test(c || "") ? `https://lh3.googleusercontent.com/d/${c.slice(2)}=w${w}` : /^https:\/\/[^\s"'<>]+$/.test(c || "") ? c : "";
@@ -204,7 +222,7 @@ function findAnswer(q, qa, tiles) {
 /* ===== 사장님용: 펜션마다 글 하나, 주소 하나 ===== */
 const P0 = "", SNAP = null, PID = P0 || (new URLSearchParams(location.search).get("p") || "").replace(/[^\w-]/g, "").slice(0, 40);
 const $ = id => document.getElementById(id), URL1 = SITE + (P0 ? "raonforet/" : "g/?p=" + encodeURIComponent(PID)); let ok1 = false;
-const apply = c => { ok1 = true; $("pn").textContent = c.name; $("msg").value = guestMsg(c, URL1); };
+const apply = c => { ok1 = true; const k = skinOn(document.documentElement, c.style, c.color), dark = k === "hotel" || k === "modern", H = document.querySelector("header").style; H.background = `var(--${k === "hotel" ? "ink" : k === "modern" ? "acc" : k === "simple" ? "soft" : "head"})`; H.color = dark ? "#fff" : ""; document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.querySelector("header")).backgroundColor; $("pn").textContent = c.name; $("msg").value = guestMsg(c, URL1); };
 $("see").href = URL1;
 async function copy(t, b) { const old = b.dataset.t ??= b.textContent; let ok = true; try { await navigator.clipboard.writeText(t); } catch (e) { const x = document.createElement("textarea"); x.value = t; x.style.cssText = "position:fixed;opacity:0"; document.body.append(x); x.select(); try { ok = document.execCommand("copy"); } catch (e2) { ok = false; } x.remove(); } b.textContent = ok ? "복사했어요. 붙여 넣으세요" : "위 글을 길게 눌러 복사해 주세요"; setTimeout(() => { b.textContent = old; }, 2500); }
 $("copy").onclick = e => { if (ok1) copy($("msg").value, e.currentTarget); }; $("link").onclick = e => copy(URL1, e.currentTarget);
