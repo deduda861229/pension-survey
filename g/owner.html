@@ -151,7 +151,6 @@ const martsOf = h => (h.marts || []).filter(m => m && String(m.n || "").trim()).
 const SHOPS = { s7: ["세븐일레븐", "https://pf.kakao.com/_WUJWxj/chat"], gb: ["과빙당", "https://pf.kakao.com/_YhTkG/chat"] };
 /* 유튜브 주소 → 영상 번호 11자리. 쇼츠·일반·짧은 주소 모두 됨. 유튜브가 아니면 "" */
 const ytId = u => { u = String(u || "").trim(); return (/^[\w-]{11}$/.test(u) ? u : (u.match(/^(?:https?:\/\/)?(?:(?:www|m)\.)?(?:youtube\.com\/(?:shorts\/|live\/|embed\/|watch\?(?:[^#]*&)?v=)|youtu\.be\/)([\w-]{11})(?![\w-])/) || [])[1]) || ""; };
-const YT_T = "이 문을 열면?";
 /* 설문 줄(r) + 정리한 내용(h) + 사진(g) + 첫 화면 사진(cv) → 손님에게 보이는 내용 하나. 연락처 · 와이파이 비밀번호 · 사장님 이름은 절대 넣지 않음 */
 function buildContent(r, h, g, cv) {
   const T = h.topics || {}, L = id => splitLines(T[id]?.x), ph = id => g[id]?.c || "", name = String(r.name || "").trim(), tn = id => T[id]?.n || TOPICS[id][0];
@@ -190,7 +189,7 @@ function buildContent(r, h, g, cv) {
   const sum = film.reduce((n, s) => n + s.sec, 0), k = Math.min(1, 60 / sum); film.forEach(s => s.sec = Math.max(3, Math.round(s.sec * k * 10) / 10));   // 1분 안쪽으로
   const m = h.music || {};
   return { v: 1, id: String(r.id), name, short: h.short || name.replace(/(키즈|풀빌라|펜션|글램핑|캠핑장|독채|스테이)+$/g, "").trim() || name, en: h.en || "", sub: h.sub || "", in: inn, out, addr, geo: addr ? geoOf(h.geo) : null, tel: telOf(r, h), style: r.style || "", color: r.color || "",
-    covers, cover, vol: Number.isInteger(h.vol) ? h.vol : 100, music: /^[a-z0-9_-]+$/.test(m.id || "") ? { id: m.id, t: String(m.t || "") } : { id: "bliss", t: "Almost Bliss" }, tiles, now, lost, share: !off("share"), ...(off("deliv") ? { deliv: false } : {}), ...(ytId(h.yt?.id) ? { yt: { id: ytId(h.yt.id), t: String(h.yt.t || "").trim() || YT_T } } : {}), film, at: h.at || "" };
+    covers, cover, vol: Number.isInteger(h.vol) ? h.vol : 100, music: /^[a-z0-9_-]+$/.test(m.id || "") ? { id: m.id, t: String(m.t || "") } : { id: "bliss", t: "Almost Bliss" }, tiles, now, lost, share: !off("share"), ...(off("deliv") ? { deliv: false } : {}), ...(ytId(h.yt?.id) ? { yt: { id: ytId(h.yt.id) } } : {}), film, at: h.at || "" };
 }
 /* 사진 주소: d.드라이브번호 또는 https 주소만 */
 const photoUrl = (c, w = 1200) => /^d\.[\w-]{20,80}$/.test(c || "") ? `https://lh3.googleusercontent.com/d/${c.slice(2)}=w${w}` : /^https:\/\/[^\s"'<>]+$/.test(c || "") ? c : "";
