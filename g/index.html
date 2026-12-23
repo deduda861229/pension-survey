@@ -364,16 +364,22 @@ const THEMES = {
   "포레스트 & 브라스": ["#1F3A2E","#B99A6B","#F8FAF8","#E6EEE9"], "블랙 & 골드": ["#1C1B19","#C4A66D","#FAFAF8","#EFEBE2"],
   "화이트 & 블랙": ["#111111","#C4C4C4","#FFFFFF","#F2F2F2"], "화이트 & 블루": ["#14345E","#8DB4E2","#FFFFFF","#EEF3F9"],
   "황토 & 나무": ["#5A3519","#D0A06C","#F7F0E4","#EFE0C8"], "논밭 초록": ["#3A5121","#B4C27A","#F5F3E7","#E6E8CC"],
-  "블루": ["#0F416F","#85B7EB","#FFFFFF","#E6F0FA","#185FA5"], "그린": ["#12543A","#7FCFA7","#FFFFFF","#E3F4EC","#1D7A52"]
+  "블루": ["#0F416F","#85B7EB","#FFFFFF","#E6F0FA","#185FA5"], "그린": ["#12543A","#7FCFA7","#FFFFFF","#E3F4EC","#1D7A52"],
+  /* 12-23 되살린 색: 12-20 에 컨셉마다 2개로 줄였던 것을 다시 5개로 */
+  "네이비 & 샴페인": ["#1B2A41","#C9B37E","#F8F9FA","#E8ECF2"], "버건디 & 로즈골드": ["#4A1C24","#D4A593","#FBF9F9","#F3E9E8"], "차콜 & 실버": ["#2E3133","#B9BCC0","#F9F9F9","#ECEDEE"],
+  "화이트 & 그린": ["#1E4634","#8FC3A8","#FFFFFF","#EEF5F1"], "화이트 & 테라코타": ["#6E3219","#E0A88C","#FFFFFF","#F8EFEA"], "그레이 & 머스터드": ["#3A3A3A","#D9B24A","#FFFFFF","#F9EFD2"],
+  "레몬": ["#5E4A0E","#F2CF55","#FFFDF3","#FFF4C2","#806108"], "하늘": ["#17426D","#A9CFF5","#F6FAFE","#DCEBFA","#2F669F"], "라벤더": ["#4B3577","#CDB9F2","#FAF8FE","#EAE2FA","#7253B3"],
+  "기와 & 먹": ["#2F3338","#B7B5AF","#F4F2EC","#E3E1DA"], "감 & 볏짚": ["#7A3315","#E0B25C","#F8F1E3","#F4E2BF"], "들꽃 보라": ["#4F3760","#D8A7B1","#F6F1EE","#EDDFE6"],
+  "오렌지": ["#7A3110","#F5B48F","#FFFFFF","#FDEEE6","#B94A1A"], "퍼플": ["#352A80","#B3AAF0","#FFFFFF","#EEECFB","#5B4BC4"], "블랙": ["#1E1E1E","#BDBDBD","#FFFFFF","#EFEFEF"]
 };
 const themeOf = c => THEMES[c] || THEMES["화이트 & 블랙"];
 /* 컨셉 다섯 가지: n 이름, o 옛 이름, d 설명, f 제목 글씨체, u 글씨체 주소, c 고를 수 있는 색 (번호는 설문지 관리자 설정에 저장된 번호라 바꾸지 않음). 모양은 테마.css, 그림은 아이콘.json */
 const SKINS = {
-  hotel: { n: "호텔", d: "어두운 바탕에 금빛 선, 조용하고 고급스럽게", f: '"Noto Serif KR", "Nanum Myeongjo", var(--body, serif)', u: "Noto+Serif+KR:wght@600", c: { 0: "블랙 & 골드", 2: "포레스트 & 브라스" } },
-  simple: { n: "심플", d: "여백과 글자만, 깔끔하게", f: "", u: "", c: { 0: "화이트 & 블랙", 1: "화이트 & 블루" } },
-  cute: { n: "귀여움", d: "동글동글, 아이와 함께 오는 펜션에", f: "Jua, var(--body, sans-serif)", u: "Jua", c: { 0: "딸기우유", 1: "민트초코" } },
-  rustic: { n: "전통", o: "시골", d: "한옥 문살과 현판, 따뜻한 나무 느낌", f: '"Song Myung", "Nanum Myeongjo", var(--body, serif)', u: "Song+Myung", c: { 0: "황토 & 나무", 1: "논밭 초록" } },
-  modern: { n: "모던", d: "큰 색 면과 굵은 글씨, 시원하게", f: '"IBM Plex Sans KR", var(--body, sans-serif)', u: "IBM+Plex+Sans+KR:wght@700", c: { 0: "블루", 1: "그린" } }
+  hotel: { n: "호텔", d: "어두운 바탕에 금빛 선, 조용하고 고급스럽게", f: '"Noto Serif KR", "Nanum Myeongjo", var(--body, serif)', u: "Noto+Serif+KR:wght@600", c: { 0: "블랙 & 골드", 1: "네이비 & 샴페인", 2: "포레스트 & 브라스", 3: "버건디 & 로즈골드", 4: "차콜 & 실버" } },
+  simple: { n: "심플", d: "여백과 글자만, 깔끔하게", f: "", u: "", c: { 0: "화이트 & 블랙", 1: "화이트 & 블루", 2: "화이트 & 그린", 3: "화이트 & 테라코타", 4: "그레이 & 머스터드" } },
+  cute: { n: "귀여움", d: "동글동글, 아이와 함께 오는 펜션에", f: "Jua, var(--body, sans-serif)", u: "Jua", c: { 0: "딸기우유", 1: "민트초코", 2: "레몬", 3: "하늘", 4: "라벤더" } },
+  rustic: { n: "전통", o: "시골", d: "한옥 문살과 현판, 따뜻한 나무 느낌", f: '"Song Myung", "Nanum Myeongjo", var(--body, serif)', u: "Song+Myung", c: { 0: "황토 & 나무", 1: "논밭 초록", 2: "기와 & 먹", 3: "감 & 볏짚", 4: "들꽃 보라" } },
+  modern: { n: "모던", d: "큰 색 면과 굵은 글씨, 시원하게", f: '"IBM Plex Sans KR", var(--body, sans-serif)', u: "IBM+Plex+Sans+KR:wght@700", c: { 0: "블루", 1: "그린", 2: "오렌지", 3: "퍼플", 4: "블랙" } }
 };
 const skinOf = (s, c) => Object.keys(SKINS).find(k => SKINS[k].n === s || SKINS[k].o === s) || Object.keys(SKINS).find(k => Object.values(SKINS[k].c).includes(c)) || "simple";
 /* 글씨체는 그 컨셉을 볼 때만 불러옴 */
