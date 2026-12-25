@@ -99,6 +99,7 @@ const TILES = { fee: ["추가 요금", "go"], pack: ["짐 싸기", "go"], shop: 
   pool: ["수영장", "use"], kids: ["키즈 놀이방", "use"], bbq: ["바비큐·불멍", "use"], room: ["객실·주방", "use"], fun: ["즐길거리", "use"], more: ["안전·이용 안내", "use"],
   leave: ["사장님 부탁", "out"], sos: ["아플 때 · 급할 때", "all"] };
 /* 메뉴가 아닌 기능: 켜고 끄기만 */
+const ADSEC = 11.2;   // 우리 가게 광고 10.3초 + 멈춘 모습
 const EXTRAS = { deliv: ["우리 가게 배달 안내", "go"], share: ["일행에게 보내기", "go"], now: ["지금 되는 것", "use"], lost: ["두고 가는 것 확인", "out"] };
 /* 요금: 안내 글의 "2만원", "2만 5천원", "15,000원" 을 찾음. 추가 요금은 이 글에 있는 금액만 보여서 두 곳이 달라질 수 없음 */
 const WON = /(\d+(?:\.\d+)?)\s*만(?!\s*명)\s*(?:(\d)\s*천|(\d[\d,]*)(?=\s*원))?\s*원?|(\d+)\s*천\s*원|(\d[\d,]*)\s*원/g;
@@ -188,8 +189,8 @@ function buildContent(r, h, g, cv) {
   });
   const facts = [["체크인", inn], ["체크아웃", out]].filter(x => x[1]), info = filmLines([nav, ...L("arrive").slice(0, 1), ...L("leave").slice(0, 2)].filter(Boolean));
   if (facts.length || info.length) film.push({ id: "info", sec: 3 + info.length * 1.1, facts, title: "오실 때, 가실 때", lines: info });
-  if (!off("deliv")) film.push({ type: "outro", id: "outro", sec: 4.4, ad: 1, photo: SITE + "g/ad.jpg", y: .5, zoom: 1, pan: [.5, .5], title: "필요한 건\n펜션까지 배달", lines: ["눌러서 둘러보기"] });   // 우리 가게 홍보 영상 3.6초 + 멈춘 모습. 누르면 가게 창이 열림
-  const own = film.filter(s => !s.ad), adS = film.length > own.length ? 4.4 : 0, sum = own.reduce((n, s) => n + s.sec, 0), k = Math.min(1, (60 - adS) / sum); own.forEach(s => s.sec = Math.max(3, Math.round(s.sec * k * 10) / 10));   // 1분 안쪽으로
+  if (!off("deliv")) film.push({ type: "outro", id: "outro", sec: ADSEC, ad: 1, photo: SITE + "g/ad.jpg", y: .5, zoom: 1, pan: [.5, .5], title: "필요한 건\n펜션까지 배달", lines: ["눌러서 둘러보기"] });   // 글과 소리는 필름.js 와 손님.html. 누르면 가게 창이 열림
+  const own = film.filter(s => !s.ad), adS = film.length > own.length ? 4.4 : 0, sum = own.reduce((n, s) => n + s.sec, 0), k = Math.min(1, (60 - adS) / sum); own.forEach(s => s.sec = Math.max(3, Math.round(s.sec * k * 10) / 10));   // 펜션 안내는 55.6초 안쪽, 광고까지 67초쯤
   const m = h.music || {};
   return { v: 1, id: String(r.id), name, ...(ord.some(k => TILES[k]?.[1] === "go") ? { ord: 1 } : {}), short: h.short || name.replace(/(키즈|풀빌라|펜션|글램핑|캠핑장|독채|스테이)+$/g, "").trim() || name, en: h.en || "", sub: h.sub || "", in: inn, out, addr, geo: addr ? geoOf(h.geo) : null, tel: telOf(r, h), style: r.style || "", color: r.color || "",
     covers, cover, vol: Number.isInteger(h.vol) ? h.vol : 100, music: /^[a-z0-9_-]+$/.test(m.id || "") ? { id: m.id, t: String(m.t || "") } : { id: "bliss", t: "Almost Bliss" }, tiles, now, lost, share: !off("share"), ...(off("deliv") ? { deliv: false } : {}), ...(ytId(h.yt?.id) ? { yt: { id: ytId(h.yt.id) } } : {}), film, at: h.at || "" };

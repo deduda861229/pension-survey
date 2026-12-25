@@ -219,7 +219,7 @@ html, body { overscroll-behavior:none; }
 </style>
 </head>
 <body>
-<audio id="bgm" loop preload="none"></audio>
+<audio id="bgm" loop preload="none"></audio><audio id="adA" preload="none"></audio>
 <div class="app" id="app">
   <section class="scr" id="s-wait"><p>안내를 불러오고 있어요</p><button id="retry" hidden>다시 불러오기</button></section>
   <section class="scr" id="s-cover">
@@ -332,6 +332,7 @@ const TILES = { fee: ["추가 요금", "go"], pack: ["짐 싸기", "go"], shop: 
   pool: ["수영장", "use"], kids: ["키즈 놀이방", "use"], bbq: ["바비큐·불멍", "use"], room: ["객실·주방", "use"], fun: ["즐길거리", "use"], more: ["안전·이용 안내", "use"],
   leave: ["사장님 부탁", "out"], sos: ["아플 때 · 급할 때", "all"] };
 /* 메뉴가 아닌 기능: 켜고 끄기만 */
+const ADSEC = 11.2;   // 우리 가게 광고 10.3초 + 멈춘 모습
 const EXTRAS = { deliv: ["우리 가게 배달 안내", "go"], share: ["일행에게 보내기", "go"], now: ["지금 되는 것", "use"], lost: ["두고 가는 것 확인", "out"] };
 /* 요금: 안내 글의 "2만원", "2만 5천원", "15,000원" 을 찾음. 추가 요금은 이 글에 있는 금액만 보여서 두 곳이 달라질 수 없음 */
 const WON = /(\d+(?:\.\d+)?)\s*만(?!\s*명)\s*(?:(\d)\s*천|(\d[\d,]*)(?=\s*원))?\s*원?|(\d+)\s*천\s*원|(\d[\d,]*)\s*원/g;
@@ -421,8 +422,8 @@ function buildContent(r, h, g, cv) {
   });
   const facts = [["체크인", inn], ["체크아웃", out]].filter(x => x[1]), info = filmLines([nav, ...L("arrive").slice(0, 1), ...L("leave").slice(0, 2)].filter(Boolean));
   if (facts.length || info.length) film.push({ id: "info", sec: 3 + info.length * 1.1, facts, title: "오실 때, 가실 때", lines: info });
-  if (!off("deliv")) film.push({ type: "outro", id: "outro", sec: 4.4, ad: 1, photo: SITE + "g/ad.jpg", y: .5, zoom: 1, pan: [.5, .5], title: "필요한 건\n펜션까지 배달", lines: ["눌러서 둘러보기"] });   // 우리 가게 홍보 영상 3.6초 + 멈춘 모습. 누르면 가게 창이 열림
-  const own = film.filter(s => !s.ad), adS = film.length > own.length ? 4.4 : 0, sum = own.reduce((n, s) => n + s.sec, 0), k = Math.min(1, (60 - adS) / sum); own.forEach(s => s.sec = Math.max(3, Math.round(s.sec * k * 10) / 10));   // 1분 안쪽으로
+  if (!off("deliv")) film.push({ type: "outro", id: "outro", sec: ADSEC, ad: 1, photo: SITE + "g/ad.jpg", y: .5, zoom: 1, pan: [.5, .5], title: "필요한 건\n펜션까지 배달", lines: ["눌러서 둘러보기"] });   // 글과 소리는 필름.js 와 손님.html. 누르면 가게 창이 열림
+  const own = film.filter(s => !s.ad), adS = film.length > own.length ? 4.4 : 0, sum = own.reduce((n, s) => n + s.sec, 0), k = Math.min(1, (60 - adS) / sum); own.forEach(s => s.sec = Math.max(3, Math.round(s.sec * k * 10) / 10));   // 펜션 안내는 55.6초 안쪽, 광고까지 67초쯤
   const m = h.music || {};
   return { v: 1, id: String(r.id), name, ...(ord.some(k => TILES[k]?.[1] === "go") ? { ord: 1 } : {}), short: h.short || name.replace(/(키즈|풀빌라|펜션|글램핑|캠핑장|독채|스테이)+$/g, "").trim() || name, en: h.en || "", sub: h.sub || "", in: inn, out, addr, geo: addr ? geoOf(h.geo) : null, tel: telOf(r, h), style: r.style || "", color: r.color || "",
     covers, cover, vol: Number.isInteger(h.vol) ? h.vol : 100, music: /^[a-z0-9_-]+$/.test(m.id || "") ? { id: m.id, t: String(m.t || "") } : { id: "bliss", t: "Almost Bliss" }, tiles, now, lost, share: !off("share"), ...(off("deliv") ? { deliv: false } : {}), ...(ytId(h.yt?.id) ? { yt: { id: ytId(h.yt.id) } } : {}), film, at: h.at || "" };
@@ -477,12 +478,14 @@ const FILM_CSS = `
 .fl-hr{position:absolute;left:0;right:0;padding:0 84px;color:#fff} .fl-hr h3{font-size:112px;font-weight:900;line-height:1.15;letter-spacing:-.04em;margin:0} .fl-hr p{font-size:58px;font-weight:600;line-height:1.35;margin:26px 0 0}
 .fl-hr.intro{bottom:0;padding-top:260px;padding-bottom:190px;background:linear-gradient(transparent,rgba(8,28,24,.82) 45%)}
 .fl-hr.outro{top:0;padding-top:190px;padding-bottom:240px;background:linear-gradient(rgba(8,28,24,.85) 55%,transparent)}
-.fl-ad{position:absolute;inset:0;background:#2b2f55;color:#fff} .fl-ad>video,.fl-ad>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%} .fl-at{position:absolute;left:84px;right:84px;top:calc(var(--at,96px)*var(--fk,2.77))}
-.fl-at p{display:flex;align-items:center;gap:15px;margin:0 0 30px;font-size:41px;font-weight:600;letter-spacing:-.04em;white-space:nowrap} .fl-at p i{width:14px} .fl-at p img{width:64px;height:64px;border-radius:50%;background:#fff;object-fit:contain} .fl-at p img.s7{border-radius:16px;padding:6px} .fl-at div{margin:0;font:800 118px/1.14 "Pretendard Variable",sans-serif;letter-spacing:-.05em}
+.fl-ad{position:absolute;inset:0;background:#120d08;color:#fff} .fl-ad>video,.fl-ad>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%} 
+.fl-ac{position:absolute;left:84px;right:84px;bottom:calc(var(--low,24px)*var(--fk,2.77) + 216px);opacity:0;font-family:"Pretendard Variable",sans-serif;letter-spacing:-.05em;text-shadow:0 2px 20px rgba(0,0,0,.45)} .fl-ac.q{font-size:132px;font-weight:800;line-height:1.1;white-space:nowrap} .fl-ac div{font-size:110px;font-weight:800;line-height:1.1} .fl-ac p{display:flex;align-items:center;gap:12px;margin:20px 0 0;font-size:38px;font-weight:600;letter-spacing:-.04em;white-space:nowrap} .fl-ac p b{font-size:56px;font-weight:700;color:#ffd56b;margin-right:22px} .fl-ac p i{width:10px} .fl-ac p img{width:56px;height:56px;border-radius:50%;background:#fff;object-fit:contain} .fl-ac p img.s7{border-radius:15px;padding:6px}
 .fl-ab{position:absolute;left:50%;bottom:calc(var(--low,24px)*var(--fk,2.77) + 44px);display:flex;align-items:center;gap:20px;padding:0 54px;height:132px;border-radius:66px;background:#fff;color:#17191c;font-size:50px;font-weight:700;letter-spacing:-.04em;white-space:nowrap;box-shadow:0 14px 40px rgba(0,0,0,.3)} .fl-ab svg{width:34px;height:34px}
 .adon :is(.yt,.flt,.nx){visibility:hidden!important} .adon .fbox .snd:not(:root[data-skin="s"] *){color:#fff!important;text-shadow:0 1px 5px rgba(0,0,0,.45)} .adon .fl-bar i{background:rgba(255,255,255,.45)!important} .adon .fl-bar i::before{background:#fff!important}
 .fl-bar{position:absolute;left:12px;right:12px;top:8px;display:flex;gap:3px;z-index:3;pointer-events:none} .fl-bar i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.55);box-shadow:0 0 2px rgba(0,0,0,.35);overflow:hidden} .fl-bar i::before{content:"";display:block;height:100%;width:100%;transform-origin:0 0;transform:scaleX(var(--p,0));background:#0b4f43}
 `;
+/* 광고 글: [나오는 때, 사라지는 때, 종류, 글]. 때는 올릴 것\g\ad.mp4 에 맞춤 */
+const ADCAP = [[-1, 2.2, "q", "술 더 없어?"], [3.45, 5.06, "e", "편의점 상품"], [5.32, 6.92, "q", "아이스크림 없나?"], [8.44, 1e9, "e", "눈꽃빙수"]];
 function Film(box) {
   const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
   const root = E("div", "fl"), st = E("div", "fl-st"), bar = E("div", "fl-bar"); root.append(st, bar); box.prepend(root);
@@ -494,14 +497,14 @@ function Film(box) {
     const c = themeOf(D.color); [["--fi", c[0]], ["--fa", c[1]], ["--fp", c[2]], ["--fc", c[3]]].forEach(([k, v]) => root.style.setProperty(k, v));
     st.replaceChildren(); bar.replaceChildren(); let at = 0;
     S = (D.film || []).map((s, i, all) => {
-      const el = E("div", "fl-s"), full = s.type === "intro" || s.type === "outro", bh = () => full ? H : H - 720, o = { el, at, sec: s.sec, items: [], pan: null, seg: E("i") }; el.style.zIndex = i + 1; bar.append(o.seg);
+      const el = E("div", "fl-s"), full = s.type === "intro" || s.type === "outro", bh = () => full ? H : H - 720, o = { el, at, sec: s.ad ? ADSEC : s.sec, items: [], pan: null, seg: E("i") }; el.style.zIndex = i + 1; bar.append(o.seg);
       const src = photoUrl(s.photo);
       if (s.ad) {   /* 우리 가게 홍보: 글과 그림이 스타일과 상관없이 늘 같음 */
-        const a = E("div", "fl-ad"), v = E("video"), im = E("img"), tx = E("div", "fl-at"), nm = E("p"), h = E("div"), b = E("div", "fl-ab", s.lines?.[0] || "");
-        v.muted = v.defaultMuted = v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.preload = "none"; v.dataset.src = src.replace(/\.jpg$/, ".mp4"); im.alt = ""; im.src = src; im.onerror = () => im.remove(); v.onerror = () => { v.remove(); o.v = null; };
-        (typeof ADLOGO === "undefined" ? [] : ADLOGO).forEach((u, j) => { const g = E("img", j ? "" : "s7"); g.alt = ""; g.src = u; if (j) nm.append(E("i")); nm.append(g, ["세븐일레븐 편의점", "과빙당 눈꽃빙수"][j]); }); String(s.title).split("\n").forEach((x, j) => { if (j) h.append(E("br")); h.append(x); });
-        b.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l8 8-8 8"/></svg>'); tx.append(nm, h); a.append(im, v, tx, b); el.append(a); st.append(el);
-        o.v = v; o.ad = 1; o.items.push([nm, 1.55, 34], [h, 1.7, 34]); o.b = b; at += s.sec; o.last = i === all.length - 1; return o;
+        const a = E("div", "fl-ad"), v = E("video"), im = E("img"), b = E("div", "fl-ab", s.lines?.[0] || "");
+        v.muted = v.defaultMuted = v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.preload = "none"; v.dataset.src = src.replace(/\.jpg$/, ".mp4"); im.alt = ""; im.src = src; im.onerror = () => im.remove(); v.onerror = () => { v.remove(); o.v = null; }; v.onloadeddata = () => { o.got = 1; draw(); }; v.onseeked = () => { if (!on) draw(); };
+        o.caps = ADCAP.map(([x0, x1, k, x]) => { const d = E("div", "fl-ac " + k, k === "q" ? x : undefined); if (k === "e") { const h = E("div", "", x), p = E("p"); h.append(E("br"), "펜션까지 배달"); p.append(E("b", "", "밤 11시까지")); (typeof ADLOGO === "undefined" ? [] : ADLOGO).forEach((u, j) => { const g = E("img", j ? "" : "s7"); g.alt = ""; g.src = u; if (j) p.append(E("i")); p.append(g, ["세븐일레븐", "과빙당"][j]); }); d.append(h, p); } return [d, x0, x1, k]; });
+        b.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l8 8-8 8"/></svg>'); a.append(im, v, ...o.caps.map(x => x[0]), b); el.append(a); st.append(el);
+        o.v = v; o.ad = 1; o.b = b; at += ADSEC; o.last = i === all.length - 1; return o;
       }
       if (s.facts?.length && !src) { const f = E("div", "fl-fx"); s.facts.forEach((x, j) => { const d = E("div"); d.append(E("span", "", x[0]), E("b", "", x[1])); f.append(d); o.items.push([d, .35 + j * .45, 70]); }); el.append(f); }
       else if (src) {
@@ -519,11 +522,12 @@ function Film(box) {
     const cur = S.findLast(o => t >= o.at); (root.closest("#film") || box).classList.toggle("adon", !!cur?.ad);
     S.forEach((o, i) => {
       const x = t - o.at, vis = x >= 0 && x < o.sec + (o.last ? .01 : .5); o.el.style.visibility = vis ? "visible" : "hidden"; o.el.setAttribute("aria-hidden", !vis);
-      if (o.v) { const v = o.v, near = x > -6; if (near && v.dataset.src) { v.src = v.dataset.src; delete v.dataset.src; v.preload = "auto"; v.load(); } if (still.matches) v.style.visibility = "hidden"; else if (!vis) { if (!v.paused) v.pause(); } else { const q = Math.min(x, (v.duration || 3.6) - .02); if (Math.abs(v.currentTime - q) > (on ? .3 : .04) && v.readyState) v.currentTime = q; if (on && x < (v.duration || 3.6) - .05) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); v.style.visibility = v.readyState > 1 ? "visible" : "hidden"; } }
+      if (o.v) { const v = o.v, near = x > -6; if (near && v.dataset.src) { v.src = v.dataset.src; delete v.dataset.src; v.preload = "auto"; v.load(); } if (still.matches) v.style.visibility = "hidden"; else if (!vis) { if (!v.paused) v.pause(); if (x < 0 && o.got && v.currentTime > .05 && !v.seeking) v.currentTime = 0; } else { const q = Math.min(x, (v.duration || 10.29) - .02); if (Math.abs(v.currentTime - q) > (on ? .3 : .04) && v.readyState) v.currentTime = q; if (on && x < (v.duration || 10.29) - .05) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); v.style.visibility = o.got ? "visible" : "hidden"; } }
       o.seg.style.setProperty("--p", Math.max(0, Math.min(1, x / o.sec)).toFixed(3)); if (!vis) return;
       o.el.style.opacity = i ? Math.min(1, x / (o.ad ? .22 : .5)) : 1;
+      if (o.caps) { const on = o.v && o.v.style.visibility === "visible", q = on ? x : 99; o.caps.forEach(([e, a, z, k]) => { const p = q >= z ? 0 : k === "q" ? +(q >= a) * Math.min(1, (z - q) / .12) : ease((q - a) / .45); e.style.opacity = p; e.style.visibility = p ? "visible" : "hidden"; e.style.transform = k === "e" ? `translateY(${((1 - p) * 34).toFixed(1)}px)` : ""; }); }   /* 영상이 안 나오면 마지막 사진과 마지막 글 */
       if (o.pan) o.pan[0].style.transform = `translate3d(${(o.pan[1] + (o.pan[2] - o.pan[1]) * (still.matches ? .5 : Math.min(1, x / (o.sec + .5)))).toFixed(1)}px,0,0)`;
-      if (o.b) { const p = still.matches ? 1 : ease((x - 2.3) / .5); o.b.style.opacity = p; o.b.style.transform = `translate(-50%,${((1 - p) * 40).toFixed(1)}px)`; }
+      if (o.b) { const p = still.matches ? 1 : ease((x - 3.6) / .5); o.b.style.opacity = p; o.b.style.transform = `translate(-50%,${((1 - p) * 40).toFixed(1)}px)`; }
       o.items.forEach(([e, d, y]) => { const p = still.matches ? 1 : ease((x - d) / .6); e.style.opacity = p; e.style.transform = `translateY(${((1 - p) * y).toFixed(1)}px)`; });
     });
   }
@@ -531,7 +535,8 @@ function Film(box) {
   function tick(n) { raf = 0; if (!on) return; t += Math.min(.1, (n - last) / 1000); last = n; if (t >= total) t = 0; draw(); raf = requestAnimationFrame(tick); }
   const api = {
     load, get paused() { return !on; }, get time() { return t; }, get total() { return total; }, get scenes() { return S.map(o => o.sec); }, get scene() { return S.findLastIndex(o => t >= o.at); },
-    play() { if (on) return; on = true; last = performance.now(); if (!raf) raf = requestAnimationFrame(tick); cb(); }, pause() { on = false; cb(); },
+    /* 광고를 보는 중이면 광고가 시작된 뒤 몇 초인지, 아니면 -1 */
+    get adAt() { const o = S.findLast(o => t >= o.at); return on && o?.ad && o.v && o.got && !still.matches ? t - o.at : -1; }, play() { if (on) return; on = true; last = performance.now(); if (!raf) raf = requestAnimationFrame(tick); cb(); }, pause() { on = false; cb(); },
     seek(x) { t = Math.max(0, Math.min(total - .01, x)); draw(); }, step(d) { const i = api.scene + d; api.seek(i < 0 || i >= S.length ? 0 : S[i].at + .001); }, onchange(f) { cb = f; }
   };
   return api;
@@ -941,7 +946,7 @@ function feeBox(t) {
 }
 const delivBox = () => box("펜션까지 배달해 드려요", ...Object.values(SHOPS).map(([n, u], i) => { const a = linkB(n + " 둘러보기", u, "wide1"); a.style.margin = i ? "10px 0 0" : "12px 0 0"; return a; }));
 const drawCredit = () => {
-  const a = el("a", "CC BY 4.0"); a.href = "https://creativecommons.org/licenses/by/4.0/deed.ko"; a.target = "_blank"; a.rel = "noopener"; $("credit").replaceChildren(`음악: ${C.music.t} - Kevin MacLeod (incompetech.com) (1분으로 편집) · `, a);
+  const a = el("a", "CC BY 4.0"); a.href = "https://creativecommons.org/licenses/by/4.0/deed.ko"; a.target = "_blank"; a.rel = "noopener"; $("credit").replaceChildren(`음악: ${C.music.t} - Kevin MacLeod (incompetech.com) (1분으로 편집) · ` + (C.film?.some(s => s.ad) ? "광고\u00a0음악:\u00a0Sneaky Snitch - Kevin MacLeod (편집) · " : ""), a);
 };
 $("sosB").onclick = () => location.hash = "sos";
 $("panel").onclick = e => { const b = e.target.closest(".tile,.lx"); if (b?.dataset.id) location.hash = b.dataset.id; };
@@ -977,18 +982,29 @@ $("prev").onclick = () => film.step(-1); $("nxt").onclick = () => onAd() ? openS
 film.onchange(() => { $("pause").textContent = film.paused ? "▶" : "❚❚"; $("pause").setAttribute("aria-label", film.paused ? "영상 이어 보기" : "영상 멈추기"); });
 /* 배경 음악: 화면을 옮겨도 안 끊김. 아이폰은 audio.volume 이 안 먹어서 그때만 다른 방법으로 줄임 */
 function setVol(x) { if (vol0 === undefined) { want = x > 0; } vol0 = x; vol = x || 1; bgm.volume = vol; if (gain) gain.gain.value = vol; }
-var vol0;
+var vol0, adOn = false, adReady = false; const adA = $("adA"), sndOn = () => !bgm.paused || adOn;
 const sound = () => {
   if (Math.abs(bgm.volume - vol) > .01 && !actx) try { actx = new (window.AudioContext || window.webkitAudioContext)(); gain = actx.createGain(); gain.gain.value = vol; bgm.crossOrigin = "anonymous"; actx.createMediaElementSource(bgm).connect(gain); gain.connect(actx.destination); } catch (e) {}
   if (actx && actx.state !== "running") actx.resume().catch(() => {});
+  if (adOn) { adA.play().catch(() => {}); return paint(); }
+  if (!adReady && C?.film?.some(s => s.ad)) { adReady = true; adA.src = SITE + "g/ad.m4a"; adA.muted = true; adA.play().then(() => { if (!adOn) { adA.pause(); adA.currentTime = 0; } }).catch(() => {}).finally(() => { adA.muted = false; }); }   /* 아이폰: 누른 순간 한 번 켜 둬야 나중에 저절로 나옴 */
   const p = bgm.play(); if (p) p.catch(() => {});
 };
 const onCover = () => !$("s-home").classList.contains("on") && !$("s-info").classList.contains("on");
-const paint = () => snds.forEach(b => { const on = !bgm.paused, t = on ? "소리 끄기" : "소리 켜기"; const w = b.classList.contains("mini") ? "" : " " + t; b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/>' + (on ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="m16 9.500 5 5m0-5-5 5"/>') + "</svg>"; b.append(w.trim()); b.setAttribute("aria-label", t); });
-snds.forEach(b => b.onclick = () => { want = bgm.paused; if (want) sound(); else bgm.pause(); });
-bgm.onplay = bgm.onpause = paint; paint();
-document.addEventListener("visibilitychange", () => { if (document.hidden) bgm.pause(); else if (want && !onCover()) sound(); });
-document.addEventListener("click", e => { if (want && bgm.paused && !e.target.closest("[data-snd]") && !onCover()) sound(); });
+const paint = () => snds.forEach(b => { const on = sndOn(), t = on ? "소리 끄기" : "소리 켜기"; const w = b.classList.contains("mini") ? "" : " " + t; b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/>' + (on ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="m16 9.500 5 5m0-5-5 5"/>') + "</svg>"; b.append(w.trim()); b.setAttribute("aria-label", t); });
+snds.forEach(b => b.onclick = () => { want = !sndOn(); if (want) sound(); else { bgm.pause(); adStop(); } });
+bgm.onplay = bgm.onpause = adA.onplay = adA.onpause = paint; paint();
+/* 광고가 나오는 동안에는 펜션 음악을 줄여 멈추고 광고 소리로 바꿈. 광고 소리가 안 켜지면 펜션 음악이 그대로 이어짐 */
+function adStop() { adOn = false; adA.pause(); bgm.volume = vol; if (gain) gain.gain.value = vol; }
+const adFade = () => { let n = 5; const f = () => { if (!adOn) return; n--; bgm.volume = vol * n / 5; if (gain) gain.gain.value = vol * n / 5; if (n) setTimeout(f, 70); else bgm.pause(); }; f(); };
+setInterval(() => {
+  const x = film.adAt, go = want && adReady && x >= 0 && x < 10.1 && $("s-home").classList.contains("on") && !document.hidden;
+  if (go && !adOn && !bgm.paused) { adA.volume = Math.min(1, vol * 2); adA.currentTime = x; adOn = true; adA.play().then(adFade).catch(() => { adStop(); adReady = false; }); }
+  else if (go && adOn) { if (Math.abs(adA.currentTime - x) > .35 && adA.readyState > 2) adA.currentTime = x; }
+  else if (!go && adOn) { adStop(); if (want && !document.hidden && !onCover()) sound(); }
+}, 100);
+document.addEventListener("visibilitychange", () => { if (document.hidden) { bgm.pause(); adStop(); } else if (want && !onCover()) sound(); });
+document.addEventListener("click", e => { if (want && !sndOn() && !e.target.closest("[data-snd]") && !onCover()) sound(); });
 /* 문답 창: 사장님이 답해 둔 것과 안내 글에서 찾고, 모르면 질문함에 쌓음 → 사장님이 답하면 다음부터 바로 나옴 */
 let QA = [], mine = []; const QK = "qa:" + PID, MK = "myq:" + PID, jget = k => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }, jput = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 QA = jget(QK); mine = jget(MK);
