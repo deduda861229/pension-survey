@@ -50,7 +50,7 @@ button { font:inherit; color:inherit; cursor:pointer; border:0; background:none;
 .fbox { position:relative; flex:1; min-height:0; aspect-ratio:9/16; max-width:100%; }
 .skip { position:absolute; z-index:2; top:70px; bottom:0; width:38%; } .skip.l { left:0; } .skip.r { right:0; width:62%; }
 .snd { z-index:4; } .snd.pz { right:auto; left:10px; width:44px; padding:0; }
-#s-wait { min-height:100vh; min-height:100svh; padding:40vh 24px 0; text-align:center; } #s-wait button { margin-top:16px; min-height:52px; padding:0 24px; border-radius:999px; background:var(--acc); color:#fff; font-weight:700; }
+#s-wait p { white-space:pre-line; word-break:keep-all; } #s-wait { min-height:100vh; min-height:100svh; padding:40vh 24px 0; text-align:center; } #s-wait button { margin-top:16px; min-height:52px; padding:0 24px; border-radius:999px; background:var(--acc); color:#fff; font-weight:700; }
 .snd { position:absolute; right:10px; top:20px; min-height:44px; padding:0 16px; border-radius:999px; background:rgba(10,45,40,.72); color:#fff; font-size:15px; font-weight:700; }
 /* 메뉴·안내 화면의 작은 소리 단추 */
 .snd.mini { width:44px; padding:0; font-size:19px; }
@@ -583,7 +583,7 @@ let C = null, vol = 1, want = true, actx = null, gain = null;
 async function fetchLive() {
   const u = `https://docs.google.com/spreadsheets/d/${LIVE}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent(`select B where A='${PID}'`)}`;
   const s = await (await fetch(u, { credentials: "omit", cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined })).text();
-  const v = JSON.parse(s.slice(s.indexOf("{"), s.lastIndexOf("}") + 1)).table?.rows?.[0]?.c?.[0]?.v; if (!v) throw Error("none");
+  const o = JSON.parse(s.slice(s.indexOf("{"), s.lastIndexOf("}") + 1)), v = o.table?.rows?.[0]?.c?.[0]?.v; if (!v) throw Error(o.status === "ok" && !P0 ? "closed" : "none");   // 시트는 잘 읽혔는데 이 펜션이 비어 있음 = 아직 안 올렸거나 지운 펜션
   const c = JSON.parse(v); if (c.v !== 1 || !c.name || !Array.isArray(c.tiles) || !Array.isArray(c.film)) throw Error("bad"); return c;
 }
 let old = null; try { old = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
@@ -591,7 +591,10 @@ if (old && SNAP && (SNAP.at || "") > (old.at || "")) old = null;
 function boot() {
   $("retry").hidden = true; if (!C && (old || SNAP)) apply(old || SNAP);
   fetchLive().then(c => { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} if (JSON.stringify(c) !== JSON.stringify(C)) apply(c); })
-    .catch(() => { if (!C) { document.querySelector("#s-wait p").textContent = PID ? "안내를 불러오지 못했어요. 인터넷 연결을 확인해 주세요." : "링크가 올바르지 않아요. 사장님께 다시 받아 주세요."; $("retry").hidden = !PID; } });
+    .catch(e => {
+      /* 지운 펜션: 휴대폰에 남아 있던 지난 내용도 치우고 닫힌 화면으로 */
+      if (e.message === "closed") { try { localStorage.removeItem(KEY); if (C && localStorage.getItem(KEY) === null) return location.reload(); } catch (x) {} if (!C) { document.querySelector("#s-wait p").textContent = "아직 준비 중이거나 닫힌 안내예요.\n펜션에 물어봐 주세요."; $("retry").hidden = false; } return; }
+      if (!C) { document.querySelector("#s-wait p").textContent = PID ? "안내를 불러오지 못했어요. 인터넷 연결을 확인해 주세요." : "링크가 올바르지 않아요. 사장님께 다시 받아 주세요."; $("retry").hidden = !PID; } });
 }
 $("retry").onclick = () => { document.querySelector("#s-wait p").textContent = "안내를 불러오고 있어요"; boot(); };
 
