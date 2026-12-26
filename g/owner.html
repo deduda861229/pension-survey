@@ -41,6 +41,7 @@ details { margin-top:22px; border-top:2px solid var(--soft); } summary { min-hei
     <details id="doneB" hidden><summary id="dh"></summary><p class="note">고치면 손님에게 나오는 답도 바뀌어요.</p><div id="dl"></div></details>
     <div id="bar" hidden><p id="bt" role="status"></p><button class="big main" id="saveQ" type="button">답 저장하기</button></div>
   </section>
+  <details id="wifiB"><summary>객실 와이파이 QR</summary><p class="note">손님이 카메라로 비추면 와이파이가 연결돼요. 만들어서 객실에 붙여 주세요.</p><a class="big" id="wifi" target="_blank" rel="noopener">QR 만들기</a></details>
   <details id="msgB" open><summary>손님께 보낼 글</summary>
   <textarea id="msg" rows="8" aria-label="손님께 보낼 글">불러오고 있어요</textarea>
   <button class="big kk" id="share" type="button" hidden>카톡으로 보내기</button>
@@ -96,11 +97,11 @@ const TOPICS = {
 /* 손님 메뉴: [이름, 칸] · 칸 = go 가기 전, use 이용 중, out 나갈 때, all 늘 보임. 한 칸에 6개를 넘지 않게 새 주제는 여기 있는 메뉴 안에 넣음 */
 const STAGES = { go: "가기 전", use: "이용 중", out: "나갈 때" };
 const TILES = { fee: ["추가 요금", "go"], pack: ["짐 싸기", "go"], shop: ["장보기", "go"], arrive: ["도착 안내", "go"],
-  pool: ["수영장", "use"], kids: ["키즈 놀이방", "use"], bbq: ["바비큐·불멍", "use"], room: ["객실·주방", "use"], fun: ["즐길거리", "use"], more: ["안전·이용 안내", "use"],
+  pool: ["수영장", "use"], kids: ["키즈 놀이방", "use"], bbq: ["바비큐·불멍", "use"], room: ["객실·주방", "use"], fun: ["즐길거리", "use"], more: ["안전·이용 안내", "use"], deliv: ["편의점·빙수 배달", "use"],
   leave: ["사장님 부탁", "out"], sos: ["아플 때 · 급할 때", "all"] };
 /* 메뉴가 아닌 기능: 켜고 끄기만 */
 const ADSEC = 11.2;   // 우리 가게 광고 10.3초 + 멈춘 모습
-const EXTRAS = { deliv: ["우리 가게 배달 안내", "go"], share: ["일행에게 보내기", "go"], now: ["지금 되는 것", "use"], lost: ["두고 가는 것 확인", "out"] };
+const EXTRAS = { share: ["일행에게 보내기", "go"], now: ["지금 되는 것", "use"], lost: ["두고 가는 것 확인", "out"] };
 /* 요금: 안내 글의 "2만원", "2만 5천원", "15,000원" 을 찾음. 추가 요금은 이 글에 있는 금액만 보여서 두 곳이 달라질 수 없음 */
 const WON = /(\d+(?:\.\d+)?)\s*만(?!\s*명)\s*(?:(\d)\s*천|(\d[\d,]*)(?=\s*원))?\s*원?|(\d+)\s*천\s*원|(\d[\d,]*)\s*원/g;
 const wonV = m => Math.round((+m[1] || 0) * 1e4 + (+m[2] || +m[4] || 0) * 1e3 + +String(m[3] || m[5] || 0).replace(/,/g, ""));
@@ -149,16 +150,32 @@ const NAVS = {
 const navUrl = (k, name, geo, os, web) => { const [, sc, pk, , go, find, pc] = NAVS[k], n = encodeURIComponent(name).replace(/'/g, "%27"), w = encodeURIComponent(web); if (!os) return pc ? pc(n, geo) : ""; const p = geo ? go(n, geo[0], geo[1], w) : find(n, w); return os === "android" ? `intent://${p}#Intent;scheme=${sc};action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=${pk};end` : sc + "://" + p; };
 /* 주변 마트 · 편의점: n 이름, d 거리, t 여는 시간, a 주소, g "위도, 경도" (내비용). 손님 "장보기" 에 4곳까지 */
 const martsOf = h => (h.marts || []).filter(m => m && String(m.n || "").trim()).slice(0, 4).map(m => { const o = { n: String(m.n).trim() }, g = geoOf(m.g); for (const k of ["d", "t", "a"]) if (String(m[k] || "").trim()) o[k] = String(m[k]).trim(); if (g) o.g = g; return o; });
-/* 답에 붙일 수 있는 우리 가게 */
-const SHOPS = { s7: ["세븐일레븐", "https://pf.kakao.com/_WUJWxj/chat"], gb: ["과빙당", "https://pf.kakao.com/_YhTkG/chat"] };
+/* 배달 가게: 모든 펜션이 같이 씀. 관리 앱의 "우리 가게"에서 고치면 공개용 시트의 shops 줄에 저장되고, 손님 화면이 열릴 때마다 읽음. 아래는 아직 저장한 적이 없을 때 쓰는 처음 값
+   on 보이기 · n 이름 · b 무슨 배달 · u 주문 화면 · t 전화 · k 카톡 · o 여는 시간 · c 닫는 시간 · d 한 줄 소개 */
+const ORDER = "https://deduda861229.github.io/";
+let SHOPL = [{ id: "s7", on: 1, n: "세븐일레븐", b: "편의점 배달", u: ORDER + "seven_order/", t: "", k: "https://pf.kakao.com/_WUJWxj/chat", o: "10:00", c: "23:00", d: "깜빡한 물건, 음료와 얼음, 라면" },
+  { id: "gb", on: 1, n: "과빙당", b: "빙수 배달", u: ORDER + "bingsu_order/", t: "", k: "https://pf.kakao.com/_YhTkG/chat", o: "10:00", c: "23:00", d: "눈꽃빙수, 케이크, 구워 먹는 간식" }];
+const webOk = u => { u = String(u || "").trim(); if (u && !/^[a-z][a-z\d+.-]*:/i.test(u)) u = "https://" + u; return /^https:\/\/[^\s"'<>\/]+\.[^\s"'<>]+$/.test(u) ? u : ""; }, hmOk = x => { const m = String(x || "").match(/^(\d{1,2}):(\d\d)$/); return m && +m[1] < 25 && +m[2] < 60 ? x : ""; };
+const shopOk = x => { const s = (k, n) => String(x[k] ?? "").replace(/\s+/g, " ").trim().slice(0, n), t = s("t", 20).replace(/[\s.)]+/g, "-").replace(/[^\d-]/g, ""); return { id: s("id", 12), on: x.on ? 1 : 0, n: s("n", 16), b: s("b", 14), u: webOk(x.u), t: t.replace(/-/g, "").length > 7 ? t : "", k: webOk(x.k), o: hmOk(x.o), c: hmOk(x.c), d: s("d", 40) }; };
+/* 시트에서 읽은 글 → 가게 목록. 이상하면 null (쓰던 것을 그대로 씀) */
+const shopsOf = v => { try { const L = JSON.parse(v); if (!Array.isArray(L) || !L.length) return null; const O = L.map(shopOk).filter(x => /^\w+$/.test(x.id) && x.n); return O.length ? O : null; } catch (e) { return null; } };
+const shopBy = id => SHOPL.find(x => x.id === id), shopsFor = c => c.deliv === false ? [] : SHOPL.filter(x => x.on && (x.u || x.t || x.k) && !(c.shopOff || []).includes(x.id));
+/* 단추 이름: 보이는 가게에 맞춤. "편의점·빙수 배달", 하나면 "편의점 배달" */
+const delivName = L => { const W = L.map(x => (x.b || x.n).replace(/\s*배달$/, "")), t = W.join("·") + " 배달"; return W.length < 3 && t.length <= 12 ? t : "배달 가게"; };
+/* 우리 주문 화면에는 어느 펜션인지 같이 넘김 */
+const orderUrl = (x, c) => x.u.startsWith(ORDER) ? x.u + (x.u.includes("?") ? "&" : "?") + "pension=" + encodeURIComponent(c.pn || c.name) : x.u;
+/* 여는 시간: 새벽까지 하는 가게도 됨. h 는 지금 시각 */
+const shopTime = (x, h) => { const v = s => { const [a, b] = s.split(":"); return +a + b / 60; }, T = n => { n %= 24; return (Math.floor(n) || 24) + "시" + (n % 1 ? " " + Math.round(n % 1 * 60) + "분" : ""); }; if (!x.o || !x.c) return null; const a = v(x.o); let b = v(x.c); if (b === a) return { t: "24시간", open: true }; if (b < a) b += 24; return { t: `${T(a)}부터 ${b > 24 ? "새벽 " : ""}${T(b)}까지`, open: h >= a && h < b || h + 24 < b }; };
 /* 유튜브 주소 → 영상 번호 11자리. 쇼츠·일반·짧은 주소 모두 됨. 유튜브가 아니면 "" */
 const ytId = u => { u = String(u || "").trim(); return (/^[\w-]{11}$/.test(u) ? u : (u.match(/^(?:https?:\/\/)?(?:(?:www|m)\.)?(?:youtube\.com\/(?:shorts\/|live\/|embed\/|watch\?(?:[^#]*&)?v=)|youtu\.be\/)([\w-]{11})(?![\w-])/) || [])[1]) || ""; };
-/* 설문 줄(r) + 정리한 내용(h) + 사진(g) + 첫 화면 사진(cv) → 손님에게 보이는 내용 하나. 연락처 · 와이파이 비밀번호 · 사장님 이름은 절대 넣지 않음 */
+/* 설문 줄(r) + 정리한 내용(h) + 사진(g) + 첫 화면 사진(cv) → 손님에게 보이는 내용 하나. 연락처 · 사장님 이름은 절대 넣지 않음. 와이파이 비밀번호는 사장님이 허락한 펜션만 (h.wifi.ok) */
 function buildContent(r, h, g, cv) {
   const T = h.topics || {}, L = id => splitLines(T[id]?.x), ph = id => g[id]?.c || "", name = String(r.name || "").trim(), tn = id => T[id]?.n || TOPICS[id][0];
   const covers = (cv.list || []).map(c => ({ c: c.c, n: c.n })), anyPhoto = ["pool", "room", "nature", "kitchen", "kids", "bbq"].map(ph).find(Boolean) || "";
   const cover = covers.some(c => c.c === cv.on) ? cv.on : covers[0]?.c || anyPhoto;
   const hid = hidden(r), val = k => hid.includes(k) ? "" : String(r[k] || "").trim(), inn = val("ci"), out = val("co"), addr = val("addr"), wifi = val("wifi"), nav = addr ? `내비에 ‘${addr}’ 검색` : "";
+  /* 손님이 복사할 와이파이 {n 이름, p 비밀번호}: 사장님이 허락했고(ok) 둘 다 있을 때만 */
+  const wc = h.wifi?.ok && h.wifi.n && h.wifi.p && !hid.includes("wifi") && !(wifi && !wifiOk(wifi)) ? { n: h.wifi.n, p: h.wifi.p } : null;
   /* 손님 메뉴 */
   const ui = h.ui || {}, off = k => (ui.off || []).includes(k), ord = ui.order || [], at = k => { const i = ord.indexOf(k); return i < 0 ? 99 : i; };
   const fees = (h.fees || []).filter(f => feeOk(f, T)).map(f => ({ n: f.n, p: f.p, ...(f.c ? { c: f.c } : {}), ...(f.p2 ? { p2: f.p2, c2: f.c2 || "다른 조건" } : {}) }));
@@ -171,10 +188,12 @@ function buildContent(r, h, g, cv) {
     if (k === "pack") { if (have.length) rows.push(["펜션에 있어요", have, "have"]); if (ban.length) rows.push(["가져오면 안 돼요", ban, "ban"]); if (bring.length) more.bring = bring; }
     if (k === "sos") { more.sos = 1; if (street) rows.push(["119에 말할 주소", [street, name], "street"]); }
     ids.forEach(id => { if (L(id).length) rows.push([tn(id), L(id), id]); });
-    if (k === "room" && wifi) rows.push(["와이파이", !wifiOk(wifi) ? ["쓸 수 없어요"] : wifiAt(wifi) ? ["쓸 수 있어요", "비밀번호 적힌 곳: " + wifiAt(wifi)] : ["쓸 수 있어요. 이름과 비밀번호는 사장님께 물어봐 주세요"], "wifi"]);
-    if (k === "shop") { const M = martsOf(h); if (!off("deliv")) more.shop = 1; if (M.length) { more.marts = M; rows.push(["가까운 마트 · 편의점", M.map(m => [m.n, m.d, m.t, m.a].filter(Boolean).join(" · ")), "mart"]); } }
+    if (k === "room" && wc) more.wifi = wc;
+    /* ui.wq = 객실에 와이파이 QR 을 붙인 펜션 (관리 앱에서 켬) */
+    if (k === "room" && (wifi || wc || ui.wq && !hid.includes("wifi"))) rows.push(["와이파이", wifi && !wifiOk(wifi) ? ["쓸 수 없어요"] : wc || ui.wq ? [...(wc ? ["이름: " + wc.n, "단추를 누르면 QR과 비밀번호가 나와요"] : ["쓸 수 있어요"]), ...(ui.wq ? ["객실에 붙은 QR을 휴대폰 카메라로 비추면 비밀번호 없이 연결돼요"] : [])] : wifiAt(wifi) ? ["쓸 수 있어요", "비밀번호 적힌 곳: " + wifiAt(wifi)] : ["쓸 수 있어요. 이름과 비밀번호는 사장님께 물어봐 주세요"], "wifi"]);
+    if (k === "shop") { const M = martsOf(h); if (!off("deliv")) more.shop = 1;   /* 마트 아래에 배달 두 줄 */ if (M.length) { more.marts = M; rows.push(["가까운 마트 · 편의점", M.map(m => [m.n, m.d, m.t, m.a].filter(Boolean).join(" · ")), "mart"]); } }
     return { id: k, t: ui.name?.[k] || TILES[k][0], g: TILES[k][1], photo: ids.map(ph).find(Boolean) || "", rows, ...more };
-  }).filter(t => t.rows.length || t.bring || t.shop || t.sos);
+  }).filter(t => t.rows.length || t.bring || t.sos || t.id === "deliv");
   /* 시간이 숯불에만 붙은 글이면 "숯불"로: 방 안 전기그릴도 그 시간까지인 줄 알지 않게 */
   const nowN = id => id === "bbq" && /^숯/.test(L(id).find(l => hoursOf([l])) || "") ? "숯불" : tn(id);
   const now = off("now") ? [] : NOWS.filter(id => !off(TOPICS[id][1])).map(id => [nowN(id), hoursOf(L(id))]).filter(x => x[1]).map(([n, x]) => [n, ...x]);
@@ -189,15 +208,19 @@ function buildContent(r, h, g, cv) {
   });
   const facts = [["체크인", inn], ["체크아웃", out]].filter(x => x[1]), info = filmLines([nav, ...L("arrive").slice(0, 1), ...L("leave").slice(0, 2)].filter(Boolean));
   if (facts.length || info.length) film.push({ id: "info", sec: 3 + info.length * 1.1, facts, title: "오실 때, 가실 때", lines: info });
-  if (!off("deliv")) film.push({ type: "outro", id: "outro", sec: ADSEC, ad: 1, photo: SITE + "g/ad.jpg", y: .5, zoom: 1, pan: [.5, .5], title: "필요한 건\n펜션까지 배달", lines: ["눌러서 둘러보기"] });   // 글과 소리는 필름.js 와 손님.html. 누르면 가게 창이 열림
+  if (!off("deliv")) film.push({ type: "outro", id: "outro", sec: ADSEC, ad: 1, photo: SITE + "g/ad.jpg", y: .5, zoom: 1, pan: [.5, .5], title: "필요한 건\n펜션까지 배달", lines: ["눌러서 둘러보기"] });   // 글과 소리는 필름.js 와 손님.html. 누르면 배달 화면이 열림
   const own = film.filter(s => !s.ad), adS = film.length > own.length ? 4.4 : 0, sum = own.reduce((n, s) => n + s.sec, 0), k = Math.min(1, (60 - adS) / sum); own.forEach(s => s.sec = Math.max(3, Math.round(s.sec * k * 10) / 10));   // 펜션 안내는 55.6초 안쪽, 광고까지 67초쯤
   const m = h.music || {};
   return { v: 1, id: String(r.id), name, ...(ord.some(k => TILES[k]?.[1] === "go") ? { ord: 1 } : {}), short: h.short || name.replace(/(키즈|풀빌라|펜션|글램핑|캠핑장|독채|스테이)+$/g, "").trim() || name, en: h.en || "", sub: h.sub || "", in: inn, out, addr, geo: addr ? geoOf(h.geo) : null, tel: telOf(r, h), style: r.style || "", color: r.color || "",
-    covers, cover, vol: Number.isInteger(h.vol) ? h.vol : 100, music: /^[a-z0-9_-]+$/.test(m.id || "") ? { id: m.id, t: String(m.t || "") } : { id: "bliss", t: "Almost Bliss" }, tiles, now, lost, share: !off("share"), ...(off("deliv") ? { deliv: false } : {}), ...(ytId(h.yt?.id) ? { yt: { id: ytId(h.yt.id) } } : {}), film, at: h.at || "" };
+    covers, cover, vol: Number.isInteger(h.vol) ? h.vol : 100, music: /^[a-z0-9_-]+$/.test(m.id || "") ? { id: m.id, t: String(m.t || "") } : { id: "bliss", t: "Almost Bliss" }, tiles, now, lost, share: !off("share"), ...(off("deliv") ? { deliv: false } : { ...(ui.shopOff?.length ? { shopOff: ui.shopOff } : {}), ...(ui.pn ? { pn: ui.pn } : {}) }), ...(ytId(h.yt?.id) ? { yt: { id: ytId(h.yt.id) } } : {}), film, at: h.at || "" };
 }
 /* 사진 주소: d.드라이브번호 또는 https 주소만 */
 const photoUrl = (c, w = 1200) => /^d\.[\w-]{20,80}$/.test(c || "") ? `https://lh3.googleusercontent.com/d/${c.slice(2)}=w${w}` : /^https:\/\/[^\s"'<>]+$/.test(c || "") ? c : "";
 /* 손님께 보내는 글: 펜션마다 하나. 모든 손님께 똑같이 붙여 넣음 (이름 · 날짜 없음) */
+/* 객실에 붙일 와이파이 QR 을 만드는 화면 (비밀번호는 그 화면 안에서만 씀) */
+/* 휴대폰이 읽는 와이파이 글: 특별한 뜻이 있는 글자 앞에는 \ 를 붙임 */
+const wEsc = s => s.replace(/([\\;,:"])/g, "\\$1"), wifiText = (id, pw) => `WIFI:T:${pw ? "WPA" : "nopass"};S:${wEsc(id)};${pw ? `P:${wEsc(pw)};` : ""};`;
+const wifiUrl = id => SITE + "g/wifi.html?p=" + encodeURIComponent(id);
 const guestMsg = (c, url) => { const t = [c.in && "체크인 " + c.in, c.out && "체크아웃 " + c.out].filter(Boolean).join(" · "); return `[${c.name}] 예약 감사합니다 😊\n\n${t ? t + "\n\n" : ""}도착 전에 1분만 보고 오세요 👇\n${url}`; };
 
 /* ===== 질문 알아듣기: 말이 달라도 같은 뜻이면 찾음. AI 를 부르지 않아서 빠르고, 적혀 있지 않은 말은 하지 않음 ===== */
@@ -235,7 +258,7 @@ function findAnswer(q, qa, tiles) {
 const P0 = "", SNAP = null, PID = P0 || (new URLSearchParams(location.search).get("p") || "").replace(/[^\w-]/g, "").slice(0, 40);
 const $ = id => document.getElementById(id), URL1 = SITE + (P0 ? "raonforet/" : "g/?p=" + encodeURIComponent(PID)); let ok1 = false;
 const apply = c => { ok1 = true; const E = document.documentElement, k = skinOn(E, c.style, c.color), th = themeOf(c.color), dark = k !== "cute" && k !== "simple", H = document.querySelector("header").style; [["--ink", th[0]], ["--head", th[1]], ["--paper", th[2]], ["--soft", th[3]], ["--acc", th[4] || th[0]]].forEach(([a, v]) => E.style.setProperty(a, v)); if (SKINS[k].f) E.style.setProperty("--cute", SKINS[k].f); else E.style.setProperty("--cute", "inherit"); H.background = `var(--${k === "hotel" ? "ink" : dark ? "acc" : "soft"})`; H.color = dark ? "#fff" : ""; document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.querySelector("header")).backgroundColor; $("pn").textContent = c.name; $("msg").value = guestMsg(c, URL1); };
-$("see").href = URL1;
+$("see").href = URL1; $("wifi").href = wifiUrl(PID);
 async function copy(t, b) { const old = b.dataset.t ??= b.textContent; let ok = true; try { await navigator.clipboard.writeText(t); } catch (e) { const x = document.createElement("textarea"); x.value = t; x.style.cssText = "position:fixed;opacity:0"; document.body.append(x); x.select(); try { ok = document.execCommand("copy"); } catch (e2) { ok = false; } x.remove(); } b.textContent = ok ? "복사했어요. 붙여 넣으세요" : "위 글을 길게 눌러 복사해 주세요"; setTimeout(() => { b.textContent = old; }, 2500); }
 $("copy").onclick = e => { if (ok1) copy($("msg").value, e.currentTarget); }; $("link").onclick = e => copy(URL1, e.currentTarget);
 if (navigator.share) { $("share").hidden = false; $("share").onclick = async () => { if (ok1) try { await navigator.share({ text: $("msg").value }); } catch (e) {} }; }
