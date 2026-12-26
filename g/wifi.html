@@ -2353,6 +2353,7 @@ var qrcode = function() {
 /* ===== 공용: 관리 화면 · 손님 페이지 · 영상 파일이 모두 이 규칙을 같이 써요 ===== */
 const LIVE = "1RaRC5LSBEoYt9K0VlvDZu0NgzTI-M7P3wKTMO7hSryA";              // 공개용 시트 (손님에게 보이는 내용만)
 const SITE = "https://deduda861229.github.io/pension-survey/";
+const pageUrl = id => SITE + "p/" + encodeURIComponent(id) + "/";   // 손님 주소. 카톡 그림이 펜션마다 다르게 나오는 주소 (그림은 카톡 그림 로봇이 만듦). 옛 주소 g/?p= 도 계속 열림
 /* 테마: 진한 글자, 포인트, 바탕, 카드 (버튼 색을 따로 정한 것은 5번째) */
 const THEMES = {
   "민트초코": ["#4A3020","#83E1BE","#EAF9F3","#CCF1E1","#4A3020"], "딸기우유": ["#4A3020","#FFB3C1","#FFF1F3","#FFDDE3","#4A3020"],
