@@ -1,0 +1,45 @@
+name: 카톡 미리보기 그림
+# 새 펜션이 올라오면 카톡 미리보기 그림과 주소를 저절로 만듦
+on:
+  schedule:
+    - cron: "7,17,27,37,47,57 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["og/**", ".github/workflows/og.yml"]
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: og
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            og
+            p
+      - id: check
+        run: node og/make.mjs --check
+      - if: steps.check.outputs.need == '1'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save playwright-core@1.66.1
+          OG_PW="$RUNNER_TEMP/pw/x.js" node og/make.mjs
+      - name: 올리기
+        if: always() && steps.check.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 60일 동안 조용하면 GitHub 가 자동 실행을 꺼서, 40일마다 날짜를 한 번 적음
+          if [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt 3456000 ]; then date -u +%F > og/alive.txt; fi
+          git add -A og p 2>/dev/null || git add -A og
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "카톡 미리보기 그림 자동 갱신"
+          git push || { git pull --rebase -q && git push; }
+          # 로봇이 올린 것은 페이지가 저절로 새로 고쳐지지 않아 직접 부탁함
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
