@@ -2389,17 +2389,55 @@ function skinOn(e, style, color) {
 /* 주제 = 글 칸 하나. [이름, 손님 메뉴 묶음, 설문 장면 코드, 영상에 기본으로 넣기] · 순서 = 영상에 나오는 순서 */
 const TOPICS = {
   kids: ["키즈 놀이방", "kids", ["kids"], 1], room: ["객실", "room", ["room"], 1], kitchen: ["주방", "room", ["kitchen"], 1], heat: ["난방 · 에어컨", "room", ["heat"], 0],
-  pool: ["수영장", "pool", ["pool"], 1], bbq: ["바비큐", "bbq", ["bbq"], 1], fire: ["불멍", "bbq", ["fire"], 0], spa: ["스파 · 기념일", "fun", ["couple"], 0],
-  safe: ["안전 안내", "more", [], 0], trouble: ["안 될 때 이렇게", "room", [], 0], group: ["단체 시설", "more", ["group"], 0], pet: ["반려동물", "more", ["pet"], 0], nature: ["계곡 · 자연", "fun", ["nature"], 1], karaoke: ["노래방", "fun", ["karaoke"], 0],
-  play: ["놀거리", "fun", ["play"], 0], night: ["별 · 야경", "fun", ["night"], 0], food: ["근처 맛집", "fun", ["food"], 0], store: ["근처 마트", "shop", ["store"], 0],
-  early: ["일찍 · 늦게 오실 때", "arrive", [], 0], snow: ["겨울 눈길", "arrive", [], 0], clinic: ["가까운 병원 · 약국", "sos", [], 0],
-  arrive: ["도착 · 주차", "arrive", ["road", "park", "checkin"], 1], leave: ["퇴실 · 분리수거", "leave", ["trash", "checkout"], 1], quiet: ["조용한 시간", "more", ["quiet"], 0], more: ["더 알아두세요", "more", ["proud"], 0]
+  pool: ["수영장", "pool", ["pool"], 1], bbq: ["바비큐", "bbq", ["bbq"], 1], fire: ["불멍", "bbq", ["fire"], 0], spa: ["스파 · 기념일", "spa", ["couple"], 0],
+  safe: ["안전 안내", "guide", [], 0], trouble: ["안 될 때 이렇게", "room", [], 0], group: ["단체 시설", "group", ["group"], 0], pet: ["반려동물", "guide", ["pet"], 0], camp: ["캠핑 즐기기", "camp", ["camp"], 0], house: ["우리만 쓰는 곳", "ours", ["house"], 0], nature: ["계곡 · 자연", "nature", ["nature"], 1], karaoke: ["노래방", "play", ["karaoke"], 0],
+  play: ["놀거리", "play", ["play"], 0], night: ["별 · 야경", "nature", ["night"], 0], food: ["근처 가 볼 곳", "nature", ["food"], 0], inn: ["펜션 매점 · 조식", "etc", [], 0], store: ["근처 마트", "shop", ["store"], 0],
+  early: ["일찍 · 늦게 오실 때", "arrive", [], 0], snow: ["겨울 눈길", "arrive", [], 0], idc: ["신분증 · 미성년자", "arrive", [], 0], pickup: ["픽업", "arrive", [], 0], clinic: ["가까운 병원 · 약국", "sos", [], 0],
+  arrive: ["도착 · 주차", "arrive", ["road", "park", "checkin"], 1], leave: ["퇴실 · 분리수거", "leave", ["trash", "checkout"], 1], quiet: ["조용한 시간", "guide", ["quiet"], 0], smoke: ["담배", "guide", [], 0], people: ["인원 · 방문객", "guide", [], 0], more: ["더 알아두세요", "guide", ["proud"], 0], recv: ["배달 받는 곳", "deliv", [], 0]
 };
-/* 손님 메뉴: [이름, 칸] · 칸 = go 가기 전, use 이용 중, out 나갈 때, all 늘 보임. 한 칸에 6개를 넘지 않게 새 주제는 여기 있는 메뉴 안에 넣음 */
+/* 손님 메뉴: [이름, 칸] · 칸 = go 가기 전, use 이용 중, out 나갈 때, all 늘 보임.
+   이용 중 = 기본 안내 3칸(room · bbq · guide) + 우리 펜션 스페셜 최대 3칸(주인공, 대표 시설, 부대시설) + 배달(늘 마지막) → 7칸까지. 펜션마다 어떤 칸이 나오는지는 frameOf 가 정함.
+   방향과 규칙: 2_확인·물어보기/손님 안내의 방향과 규칙 (현석님 확정 2026-12-26) */
 const STAGES = { go: "가기 전", use: "이용 중", out: "나갈 때" };
 const TILES = { fee: ["추가 요금", "go"], pack: ["짐 싸기", "go"], shop: ["장보기", "go"], arrive: ["도착 안내", "go"],
-  pool: ["수영장", "use"], kids: ["키즈 놀이방", "use"], bbq: ["바비큐·불멍", "use"], room: ["객실·주방", "use"], fun: ["즐길거리", "use"], more: ["안전·이용 안내", "use"], deliv: ["편의점·빙수 배달", "use"],
+  room: ["객실·주방", "use"], bbq: ["바비큐·불멍", "use"], guide: ["이용 안내", "use"],
+  kids: ["키즈 놀이방", "use"], pool: ["수영장", "use"], spa: ["스파", "use"], pet: ["반려견과 함께", "use"], group: ["단체 시설", "use"], camp: ["캠핑 즐기기", "use"], ours: ["우리만의 집", "use"], nature: ["계곡·자연", "use"], play: ["놀거리", "use"], etc: ["부대시설", "use"], deliv: ["편의점·빙수 배달", "use"],
   leave: ["사장님 부탁", "out"], sos: ["아플 때 · 급할 때", "all"] };
+/* 펜션 종류(큰 종류는 이 8가지로 고정): [이름, 주인공, 대표 시설 후보(앞에서부터 하나), 사장님께 더 여쭤볼 것] */
+const TYPES = {
+  kids: ["키즈", "kids", ["pool", "spa", "nature"], ["놀이방은 몇 살까지 놀 수 있나요?", "아기 의자, 욕조, 침대가 있나요?"]],
+  pet: ["애견", "pet", ["pool", "spa", "nature"], ["반려견은 몸무게와 마릿수 제한이 있나요? 요금은 얼마인가요?", "반려견이 못 들어가는 곳이 있나요?", "배변패드나 밥그릇이 있나요?"]],
+  spa: ["커플·스파", "spa", ["pool", "nature"], ["스파는 어느 객실에서 되나요?", "스파에 물을 받는 데 얼마나 걸리고, 몇 번까지 쓸 수 있나요?", "스파에 입욕제를 넣어도 되나요?"]],
+  pool: ["풀빌라", "pool", ["spa", "kids", "nature"], ["따뜻한 물은 얼마이고 언제까지 신청하나요?", "수영장은 얼마나 깊은가요?", "아이만 들어가도 되나요?"]],
+  group: ["단체·MT", "group", ["pool", "spa", "nature"], ["방은 어떻게 나눠 쓰나요?", "노래와 마이크는 몇 시까지 되나요?", "차를 몇 대까지 세울 수 있나요?"]],
+  camp: ["글램핑·캠핑", "camp", ["pool", "spa", "kids", "pet", "nature"], ["화장실, 샤워실, 개수대는 어디에 있나요?", "전기는 얼마나 쓸 수 있고 난방은 어떻게 하나요?", "비바람이 불 때와 밤에 차를 옮길 때 어떻게 하나요?"]],
+  house: ["독채·단독", "ours", ["pool", "spa", "nature"], ["어디까지 우리만 쓰나요?", "밤 몇 시까지 소리를 내도 되나요?"]],
+  base: ["기본형", "nature", ["pool", "spa"], ["계곡에는 어디로 내려가나요?", "물놀이해도 되나요? 비 온 뒤에는 어떤가요?"]]
+};
+const typeId = v => { const s = String(v || "").replace(/[\s·,&]/g, ""); return TYPES[v] ? v : s ? Object.keys(TYPES).find(k => TYPES[k][0].replace("·", "") === s) || Object.keys(TYPES).find(k => TYPES[k][0].split("·").some(w => s.includes(w))) || "" : ""; };
+/* 관리 앱에서 고른 것 → 사장님이 설문에서 고른 것 → 기본형 */
+const typeOf = (r, h) => typeId(h?.type) || typeId((String(r?.sceneAns || "").match(/^\[펜션종류\]\s*(.+)$/m) || [])[1]) || "base";
+/* 옛 뼈대로 두는 펜션: 라온포레는 바꿔 달라고 하실 때까지 옛 화면 그대로 (현석님 12-24) */
+const OLDP = ["1221-114455"], OLDTILE = { pool: ["수영장", "use"], kids: ["키즈 놀이방", "use"], bbq: ["바비큐·불멍", "use"], room: ["객실·주방", "use"], fun: ["즐길거리", "use"], more: ["안전·이용 안내", "use"], deliv: ["편의점·빙수 배달", "use"] };
+const OLDH = { spa: "fun", nature: "fun", karaoke: "fun", play: "fun", night: "fun", food: "fun", safe: "more", group: "more", pet: "more", quiet: "more", more: "more", smoke: "more", people: "more", inn: "more", recv: "more", camp: "room", house: "room" };
+/* 겨울에는 못 쓰는 수영장: 여는 달이 적혀 있으면 대표 시설이 아니라 부대시설로 (메뉴를 계절마다 바꾸지 않으려고) */
+const seasonal = x => /\d\s*월|여름|하절기|성수기/.test(x) && !/사계절|일\s?년 내내|연중|1년 내내/.test(x);
+/* 이 펜션의 뼈대: type 종류, home 주제 → 칸, tiles 칸 → [이름, 어느 때] (나오는 순서). 빠지는 주제가 없음 */
+function frameOf(r, h) {
+  const T = h.topics || {}, on = id => splitLines(T[id]?.x).length > 0, home = Object.fromEntries(T_IDS.map(id => [id, TOPICS[id][1]])), pick = L => Object.fromEntries(L.map(k => [k, TILES[k]]));
+  if (OLDP.includes(String(r.id))) return { type: "", old: 1, home: { ...home, ...OLDH }, tiles: { ...pick(["fee", "pack", "shop", "arrive"]), ...OLDTILE, ...pick(["leave", "sos"]) } };
+  const type = typeOf(r, h), [, a, B] = TYPES[type]; if (type === "pet") home.pet = "pet"; if (type !== "house") home.house = "room"; /* 독채가 아니면 "우리만 쓰는 곳"은 객실 이야기 */ if ((h.ui?.off || []).includes("deliv")) home.recv = "guide";
+  const has = [...new Set(["kids", "pool", "spa", "pet", "group", "camp", "house", "nature", "night", "karaoke", "play"].filter(on).map(id => home[id]))].filter(k => k !== "guide" && k !== "room");
+  const s = has.includes(a) ? [a] : [], b = B.find(k => k !== a && has.includes(k) && !(k === "pool" && seasonal(T.pool.x))); if (b) s.push(b);
+  const rest = has.filter(k => !s.includes(k)); T_IDS.forEach(id => { if (rest.includes(home[id])) home[id] = "etc"; }); if (home.food === "nature" && !s.includes("nature")) home.food = "etc";   // 맛집만 있으면 계곡·자연 칸을 만들지 않음
+  const tiles = pick(["arrive", "pack", "fee", "shop", "room", "bbq", "guide", ...s, "etc", "deliv", "leave", "sos"]); if (type === "camp") tiles.room = ["숙소·공용시설", "use"];
+  /* 부대시설 칸에 펜션 밖의 것(자연, 맛집)만 있을 때의 이름 */ const E = T_IDS.filter(id => home[id] === "etc" && on(id)); if (E.length && E.every(id => ["nature", "night", "food"].includes(id))) tiles.etc = ["주변 즐길거리", "use"];
+  return { type, home, tiles };
+}
+/* 모든 시설은 같은 순서로: 어떤 곳 → 어디서 → 언제 → 얼마 → 준비된 것 → 지킬 것. 영상 글의 순서는 사장님이 적은 그대로 */
+const FACTS = ["이런 곳이에요", "어디서", "언제", "얼마", "준비된 것", "지킬 것"], FACT_T = ["kids", "pool", "spa", "pet", "group", "camp", "house", "nature", "karaoke", "play", "bbq", "fire"];
+const factOf = l => /\d\s*(만|천)?\s*원|만원|천원|무료|공짜/.test(l) && !/빌려|대여/.test(l) ? 3 : /객실(에는|에만|만|마다|앞)|호(에는|에만|만)\s|개별|공용|단독|전용|바로 앞|옆에|앞에|층에|걸어서|차로/.test(l) && !/금지|안 ?돼|안 ?되|마세요/.test(l) ? 1 : /금지|안 ?돼|안 ?되|수 없|마세요|주세요|조심|주의|보호자|어른과|꼭 /.test(l) ? 5 : /\d\s*시|\d\s*월|:\d\d|시간|언제든|여름|겨울/.test(l) ? 2 : /있어요|빌려|드려요|준비|대여/.test(l) ? 4 : 0;
+const factSort = L => L.map((l, i) => [factOf(l), i, l]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
 /* 메뉴가 아닌 기능: 켜고 끄기만 */
 const ADSEC = 11.2;   // 우리 가게 광고 10.3초 + 멈춘 모습
 const EXTRAS = { share: ["일행에게 보내기", "go"], now: ["지금 되는 것", "use"], lost: ["두고 가는 것 확인", "out"] };
@@ -2407,7 +2445,7 @@ const EXTRAS = { share: ["일행에게 보내기", "go"], now: ["지금 되는 �
 const WON = /(\d+(?:\.\d+)?)\s*만(?!\s*명)\s*(?:(\d)\s*천|(\d[\d,]*)(?=\s*원))?\s*원?|(\d+)\s*천\s*원|(\d[\d,]*)\s*원/g;
 const wonV = m => Math.round((+m[1] || 0) * 1e4 + (+m[2] || +m[4] || 0) * 1e3 + +String(m[3] || m[5] || 0).replace(/,/g, ""));
 const wons = s => [...String(s || "").matchAll(WON)].map(wonV);
-const wonT = n => { const a = Math.floor(n / 1e4), b = n % 1e4; return !b ? a + "만원" : b % 1e3 ? n.toLocaleString("ko-KR") + "원" : (a ? a + "만 " : "") + b / 1e3 + "천원"; };
+const wonT = n => { if (!n) return "0원"; const a = Math.floor(n / 1e4), b = n % 1e4; return !b ? a + "만원" : b % 1e3 ? n.toLocaleString("ko-KR") + "원" : (a ? a + "만 " : "") + b / 1e3 + "천원"; };
 const feeOk = (f, T) => !!f && !!f.n && f.p > 0 && (!f.t || [f.p, f.p2].filter(Boolean).every(p => wons(T[f.t]?.x).includes(p)));
 /* 이용 시간: "17~22시", "오전 10시~오후 9시". 하나로 딱 정해질 때만. 요일이나 달마다 다르면 안 씀 */
 function hoursOf(lines) {
@@ -2449,7 +2487,22 @@ const NAVS = {
 };
 /* os: "android" · "ios" · "" (컴퓨터). 안드로이드는 앱이 없으면 저절로 설치 화면이 열림 */
 const navUrl = (k, name, geo, os, web) => { const [, sc, pk, , go, find, pc] = NAVS[k], n = encodeURIComponent(name).replace(/'/g, "%27"), w = encodeURIComponent(web); if (!os) return pc ? pc(n, geo) : ""; const p = geo ? go(n, geo[0], geo[1], w) : find(n, w); return os === "android" ? `intent://${p}#Intent;scheme=${sc};action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=${pk};end` : sc + "://" + p; };
-/* 주변 마트 · 편의점: n 이름, d 거리, t 여는 시간, a 주소, g "위도, 경도" (내비용). 손님 "장보기" 에 4곳까지 */
+/* ===== 장보기 규칙 (현석님 확정 2026-12-27) =====
+   ① 모든 펜션에 큰 마트 네 곳이 똑같이 나옴. 이름·주소·위치는 여기 MART4 한 곳만 고치면 됨
+   ② 손님은 펜션으로 "가는 길"에 장을 봄 → 가평 시내에서 펜션까지 지나는 차례로 세우고, 시간은 "펜션까지 N분"(카카오내비 길찾기 값)
+   ③ 5분 넘게 돌아가는 마트는 길에서 빼고 "조금 돌아가는 마트"로 아래에 따로
+   ④ 모양은 스타일/화면.js 의 martRoad 하나를 모든 스타일이 같이 씀. 색과 글씨는 스타일 값(--acc, --soft …)을 따라감
+   펜션마다 다른 것은 h.mk 한 줄뿐: "위도,경도 [from:시작하는_곳] plus:미터/초[/돌아가는 분] …"  →  만드는 법: node "마트 거리 재기.mjs" 위도,경도 */
+const MART4 = [{ k: "plus", n: "플러스마트 가평점", a: "가평군 가평읍 가화로 37", g: [37.822767, 127.515389] }, { k: "joeun", n: "조은마트", a: "가평군 가평읍 가화로 42", g: [37.823934, 127.516278] },
+  { k: "nong", n: "하나로마트 가평군농협", a: "가평군 가평읍 가화로 120", g: [37.8301, 127.514167] }, { k: "buk", n: "하나로마트 가평농협북면점", a: "가평군 북면 가화로 992", g: [37.883816, 127.548829] }];
+/* 잰 값 → { from, buk: [미터, 분, 돌아가는 분], … }. 펜션 위치가 그 뒤에 바뀌었으면 틀린 값이므로 안 씀 */
+const mkOf = h => { const s = String(h.mk || ""), a = geoOf(s.replace(",", ", ")), b = geoOf(h.geo), o = { from: (s.match(/from:(\S+)/)?.[1] || "가평_시내").replace(/_/g, " ") }; if (!a || !b || Math.abs(a[0] - b[0]) > .001 || Math.abs(a[1] - b[1]) > .001) return null; for (const [, k, m, t, x] of s.matchAll(/([a-z]+):(\d+)\/(\d+)(?:\/(\d+))?/g)) o[k] = [+m, Math.max(1, Math.ceil(t / 60)), +x || 0]; return MART4.every(m => o[m.k]) ? o : null; };
+/* 가는 길에 지나는 차례(펜션에서 먼 곳부터) → 돌아가는 마트(x: 1)는 뒤에. 아직 안 쟀으면 시간 없이 */
+const marts4 = h => { const D = mkOf(h); return D ? MART4.map(({ k, ...m }) => ({ s: D[k][2] > 5 ? D[k][2] : -D[k][0], m: { ...m, d: `펜션까지 ${D[k][1]}분`, ...(D[k][2] > 5 ? { x: 1 } : {}) } })).sort((a, b) => a.s - b.s).map(x => x.m) : MART4.map(({ k, ...m }) => m); };
+const shortOf = (h, name) => h.short || name.replace(/(키즈|풀빌라|펜션|글램핑|캠핑장|독채|스테이)+$/g, "").trim() || name;
+/* 이 펜션만 따로 적은 마트를 쓰는지: 라온포레(옛 화면)와, 관리 앱에서 켠 펜션(ui.mown) */
+const martOwn = (r, h) => frameOf(r, h).old || !!h.ui?.mown;
+/* 펜션마다 따로 적은 마트 · 편의점: n 이름, d 거리, t 여는 시간, a 주소, g "위도, 경도" (내비용). 손님 "장보기" 에 4곳까지 */
 const martsOf = h => (h.marts || []).filter(m => m && String(m.n || "").trim()).slice(0, 4).map(m => { const o = { n: String(m.n).trim() }, g = geoOf(m.g); for (const k of ["d", "t", "a"]) if (String(m[k] || "").trim()) o[k] = String(m[k]).trim(); if (g) o.g = g; return o; });
 /* 배달 가게: 모든 펜션이 같이 씀. 관리 앱의 "우리 가게"에서 고치면 공개용 시트의 shops 줄에 저장되고, 손님 화면이 열릴 때마다 읽음. 아래는 아직 저장한 적이 없을 때 쓰는 처음 값
    on 보이기 · n 이름 · b 무슨 배달 · u 주문 화면 · t 전화 · k 카톡 · o 여는 시간 · c 닫는 시간 · d 한 줄 소개 */
@@ -2478,26 +2531,27 @@ function buildContent(r, h, g, cv) {
   /* 손님이 복사할 와이파이 {n 이름, p 비밀번호}: 사장님이 허락했고(ok) 둘 다 있을 때만 */
   const wc = h.wifi?.ok && h.wifi.n && h.wifi.p && !hid.includes("wifi") && !(wifi && !wifiOk(wifi)) ? { n: h.wifi.n, p: h.wifi.p } : null;
   /* 손님 메뉴 */
-  const ui = h.ui || {}, off = k => (ui.off || []).includes(k), ord = ui.order || [], at = k => { const i = ord.indexOf(k); return i < 0 ? 99 : i; };
+  const F = frameOf(r, h), ui = h.ui || {}, off = k => (ui.off || []).includes(k), ord = ui.order || [], at = k => { if (k === "deliv" && !F.old) return 999; /* 배달은 늘 마지막 */ const i = ord.indexOf(k); return i < 0 ? 99 : i; };
   const fees = (h.fees || []).filter(f => feeOk(f, T)).map(f => ({ n: f.n, p: f.p, ...(f.c ? { c: f.c } : {}), ...(f.p2 ? { p2: f.p2, c2: f.c2 || "다른 조건" } : {}) }));
   const have = haveOf(h), bring = (h.pack?.bring || []).filter(x => !have.includes(x)), ban = h.pack?.ban || [], street = String(h.sos?.addr || "").trim();
-  const tiles = Object.keys(TILES).filter(k => !off(k)).sort((a, b) => at(a) - at(b)).map(k => {
-    const ids = T_IDS.filter(id => TOPICS[id][1] === k), rows = [], more = {};
+  const tiles = Object.keys(F.tiles).filter(k => !off(k)).sort((a, b) => at(a) - at(b)).map(k => {
+    const ids = T_IDS.filter(id => F.home[id] === k), rows = [], more = {};
     if (k === "arrive") { if (inn) rows.push(["체크인", [inn + "예요"], "ci"]); if (nav) rows.push(["오시는 길", [nav], "addr"]); }
     if (k === "leave" && out) rows.push(["체크아웃", [out + "예요"], "co"]);
     if (k === "fee" && fees.length) { more.fees = fees; rows.push(["추가 요금", fees.map(f => `${f.n} ${wonT(f.p)}${f.p2 ? `, ${f.c2} ${wonT(f.p2)}` : ""}${f.c ? ` (${f.c})` : ""}`), "fee"]); }
     if (k === "pack") { if (have.length) rows.push(["펜션에 있어요", have, "have"]); if (ban.length) rows.push(["가져오면 안 돼요", ban, "ban"]); if (bring.length) more.bring = bring; }
     if (k === "sos") { more.sos = 1; if (street) rows.push(["119에 말할 주소", [street, name], "street"]); }
-    ids.forEach(id => { if (L(id).length) rows.push([tn(id), L(id), id]); });
+    ids.forEach(id => { if (L(id).length) rows.push([tn(id), !F.old && FACT_T.includes(id) ? factSort(L(id)) : L(id), id]); });
     if (k === "room" && wc) more.wifi = wc;
     /* ui.wq = 객실에 와이파이 QR 을 붙인 펜션 (관리 앱에서 켬) */
     if (k === "room" && (wifi || wc || ui.wq && !hid.includes("wifi"))) rows.push(["와이파이", wifi && !wifiOk(wifi) ? ["쓸 수 없어요"] : wc || ui.wq ? [...(wc ? ["이름: " + wc.n, "단추를 누르면 QR과 비밀번호가 나와요"] : ["쓸 수 있어요"]), ...(ui.wq ? ["객실에 붙은 QR을 휴대폰 카메라로 비추면 비밀번호 없이 연결돼요"] : [])] : wifiAt(wifi) ? ["쓸 수 있어요", "비밀번호 적힌 곳: " + wifiAt(wifi)] : ["쓸 수 있어요. 이름과 비밀번호는 사장님께 물어봐 주세요"], "wifi"]);
-    if (k === "shop") { const M = martsOf(h); if (!off("deliv")) more.shop = 1;   /* 마트 아래에 배달 두 줄 */ if (M.length) { more.marts = M; rows.push(["가까운 마트 · 편의점", M.map(m => [m.n, m.d, m.t, m.a].filter(Boolean).join(" · ")), "mart"]); } }
-    return { id: k, t: ui.name?.[k] || TILES[k][0], g: TILES[k][1], photo: ids.map(ph).find(Boolean) || "", rows, ...more };
+    if (k === "shop") { const own = martOwn(r, h), M = own ? martsOf(h) : marts4(h), D4 = own ? null : mkOf(h); if (!off("deliv")) more.shop = 1;   /* 마트 아래에 배달 두 줄 */ if (M.length) { more.marts = M; if (!own) more.road = D4 && M.some(m => !m.x) ? { a: D4.from, b: shortOf(h, name) } : {}; /* 네 곳이면 맨 앞에: "마트 어디 있어요?" 에 픽업 글보다 먼저 나오게 */ rows[own ? "push" : "unshift"]([own ? "가까운 마트 · 편의점" : more.road.a ? "펜션 가는 길 마트" : "가까운 마트", M.map(m => [m.n, m.d, m.x && "조금 돌아가요", m.t, m.a].filter(Boolean).join(" · ")), "mart"]); } }
+    return { id: k, t: ui.name?.[k] || F.tiles[k][0], g: F.tiles[k][1], photo: ids.map(ph).find(Boolean) || "", rows, ...more };
   }).filter(t => t.rows.length || t.bring || t.sos || t.id === "deliv");
+  /* 미리 신청하기: 관리 앱에서 켠 펜션만. 처음에는 모두 꺼져 있음 */ const bk = !F.old && h.book?.on ? { type: typeOf(r, h) } : null; if (bk) tiles.splice(tiles.findIndex(t => t.id === "fee") + 1, 0, { id: "book", t: "미리 신청하기", g: "go", photo: "", rows: [["미리 신청하기", ["바비큐, 불멍 시간 고르기"], "book"]] });
   /* 시간이 숯불에만 붙은 글이면 "숯불"로: 방 안 전기그릴도 그 시간까지인 줄 알지 않게 */
   const nowN = id => id === "bbq" && /^숯/.test(L(id).find(l => hoursOf([l])) || "") ? "숯불" : tn(id);
-  const now = off("now") ? [] : NOWS.filter(id => !off(TOPICS[id][1])).map(id => [nowN(id), hoursOf(L(id))]).filter(x => x[1]).map(([n, x]) => [n, ...x]);
+  const now = off("now") ? [] : NOWS.filter(id => !off(F.home[id])).map(id => [nowN(id), hoursOf(L(id))]).filter(x => x[1]).map(([n, x]) => [n, ...x]);
   const lost = off("lost") ? [] : (h.lost || []).slice(0, 5).map(placeOf);
   /* 영상 장면 */
   const film = [{ type: "intro", id: "intro", sec: 4, photo: cover || anyPhoto, title: h.title || name, lines: ["도착 전에 1분만 보고 오세요"] }];
@@ -2512,7 +2566,7 @@ function buildContent(r, h, g, cv) {
   if (!off("deliv")) film.push({ type: "outro", id: "outro", sec: ADSEC, ad: 1, photo: SITE + "g/ad.jpg", y: .5, zoom: 1, pan: [.5, .5], title: "필요한 건\n펜션까지 배달", lines: ["눌러서 둘러보기"] });   // 글과 소리는 필름.js 와 손님.html. 누르면 배달 화면이 열림
   const own = film.filter(s => !s.ad), adS = film.length > own.length ? 4.4 : 0, sum = own.reduce((n, s) => n + s.sec, 0), k = Math.min(1, (60 - adS) / sum); own.forEach(s => s.sec = Math.max(3, Math.round(s.sec * k * 10) / 10));   // 펜션 안내는 55.6초 안쪽, 광고까지 67초쯤
   const m = h.music || {};
-  return { v: 1, id: String(r.id), name, ...(ord.some(k => TILES[k]?.[1] === "go") ? { ord: 1 } : {}), short: h.short || name.replace(/(키즈|풀빌라|펜션|글램핑|캠핑장|독채|스테이)+$/g, "").trim() || name, en: h.en || "", sub: h.sub || "", in: inn, out, addr, geo: addr ? geoOf(h.geo) : null, tel: telOf(r, h), style: r.style || "", color: r.color || "",
+  return { v: 1, id: String(r.id), name, ...(bk ? { bk } : {}), ...(ord.some(k => TILES[k]?.[1] === "go") ? { ord: 1 } : {}), short: shortOf(h, name), en: h.en || "", sub: h.sub || "", in: inn, out, addr, geo: addr ? geoOf(h.geo) : null, tel: telOf(r, h), style: r.style || "", color: r.color || "",
     covers, cover, vol: Number.isInteger(h.vol) ? h.vol : 100, music: /^[a-z0-9_-]+$/.test(m.id || "") ? { id: m.id, t: String(m.t || "") } : { id: "bliss", t: "Almost Bliss" }, tiles, now, lost, share: !off("share"), ...(off("deliv") ? { deliv: false } : { ...(ui.shopOff?.length ? { shopOff: ui.shopOff } : {}), ...(ui.pn ? { pn: ui.pn } : {}) }), ...(ytId(h.yt?.id) ? { yt: { id: ytId(h.yt.id) } } : {}), film, at: h.at || "" };
 }
 /* 사진 주소: d.드라이브번호 또는 https 주소만 */
